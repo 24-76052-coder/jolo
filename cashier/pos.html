@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Trippers Coffee counter POS for fast, friendly service.">
+  <title>Trippers Coffee · Counter POS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/cashier/css/pos.css">
+  <link rel="stylesheet" href="/shared/css/theme.css">
+  <link rel="stylesheet" href="/shared/css/manage.css">
+  <link rel="stylesheet" href="/cashier/css/queue.css">
+  <script src="/shared/js/theme.js" defer></script>
+  <script src="/shared/js/constants.js" defer></script>
+  <script src="/shared/js/catalog.js" defer></script>
+  <script src="/shared/js/api.js" defer></script>
+  <script src="/shared/js/data-store.js" defer></script>
+  <script src="/shared/js/auth.js" defer></script>
+  <script src="/shared/js/ui.js" defer></script>
+  <script src="/shared/js/shell.js" defer></script>
+  <script src="/shared/js/page.js" defer></script>
+  <script src="/cashier/js/queue.js" defer></script>
+  <script src="/cashier/js/pos.js" defer></script>
+</head>
+<body data-page="pos" class="pos-page">
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar" aria-label="Primary navigation" data-shell-sidebar></aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <section class="workspace">
+      <header class="topbar" data-shell-topbar></header>
+
+      <main class="main-content" id="order-view">
+        <section class="page-intro">
+          <div>
+            <p class="eyebrow" id="today-label">&nbsp;</p>
+            <h1>Make someone’s day <em>better.</em></h1>
+            <p class="intro-copy">Build an order, make it personal, and send them on their way.</p>
+          </div>
+          <div class="intro-actions">
+            <div class="order-mode" role="group" aria-label="Order mode">
+              <button class="mode-button active" type="button" data-mode="counter"><span class="mode-icon">▣</span> Counter</button>
+              <button class="mode-button" type="button" data-mode="drive"><span class="mode-icon">⌁</span> Drive-thru</button>
+            </div>
+            <button class="outline-action" id="hold-order" type="button"><span>Ⅱ</span> Hold order</button>
+          </div>
+        </section>
+
+        <section class="metrics-row" aria-label="Live store snapshot">
+          <article class="metric-card">
+            <div class="metric-icon metric-icon-green">◷</div>
+            <div><span>Open tickets</span><strong id="metric-open-tickets">0</strong><small id="metric-open-copy">From live orders</small></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-icon metric-icon-gold">₱</div>
+            <div><span>Net sales today</span><strong id="metric-sales">₱0.00</strong><small id="metric-sales-copy">POS sales recorded today</small></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-icon metric-icon-coral">◒</div>
+            <div><span>Average ticket</span><strong id="metric-average">₱0.00</strong><small id="metric-average-copy">Per completed POS order today</small></div>
+          </article>
+          <article class="metric-card metric-card-highlight">
+            <div class="metric-icon metric-icon-cream">✦</div>
+            <div><span>Ready to serve</span><strong id="metric-ready">0</strong><small class="highlight-copy">Orders waiting for pickup</small></div>
+            <span class="metric-badge">LIVE</span>
+          </article>
+        </section>
+
+        <section class="register-layout" aria-label="Order station">
+          <section class="menu-panel panel">
+            <div class="panel-header menu-panel-header">
+              <div>
+                <p class="panel-kicker">Build an order</p>
+                <h2>Menu</h2>
+              </div>
+              <div class="menu-header-meta"><span class="live-pill"><i></i> Menu live</span></div>
+            </div>
+            <div class="category-tabs" id="category-tabs" role="tablist" aria-label="Menu categories"></div>
+            <div class="menu-toolbar">
+              <label class="menu-search" for="menu-search"><span aria-hidden="true">⌕</span><input id="menu-search" type="search" placeholder="Search menu" autocomplete="off"><kbd>⌘ K</kbd></label>
+              <div class="menu-toolbar-actions"><button class="filter-button" type="button" id="popular-filter">Popular</button><button class="filter-button" type="button" id="clear-filters">Clear</button></div>
+            </div>
+            <div class="menu-grid" id="menu-grid" aria-live="polite"></div>
+            <div class="menu-empty" id="menu-empty" hidden><span>⌕</span><h3>No menu items found</h3><p>Try another search or category.</p></div>
+          </section>
+
+          <aside class="order-panel panel" aria-labelledby="order-title">
+            <div class="order-panel-top">
+              <div><p class="panel-kicker">Current ticket</p><h2 id="order-title">New order <span class="order-number" id="order-number">#1042</span></h2></div>
+              <button class="clear-order" id="clear-order" type="button">Clear</button>
+            </div>
+            <div class="customer-fields">
+              <label class="field-label" for="customer-name">Customer <span>optional</span></label>
+              <div class="customer-input-wrap"><span>◎</span><input id="customer-name" type="text" placeholder="Add a name for the ticket" autocomplete="off"></div>
+            </div>
+            <div class="order-items" id="order-items"></div>
+            <div class="order-empty" id="order-empty">
+              <div class="empty-cup" aria-hidden="true"><span>☕</span></div>
+              <h3>Your ticket is ready.</h3>
+              <p>Tap any menu item to start a new order.</p>
+            </div>
+            <div class="order-summary" id="order-summary">
+              <div class="summary-line"><span>Subtotal</span><strong id="order-subtotal">₱0.00</strong></div>
+              <div class="summary-line"><span>Tax <small id="tax-rate-label">8%</small></span><strong id="order-tax">₱0.00</strong></div>
+              <div class="summary-line summary-total"><span>Total</span><strong id="order-total">₱0.00</strong></div>
+              <button class="charge-button" id="charge-button" type="button" disabled><span>Charge</span><strong id="charge-amount">₱0.00</strong><span class="charge-arrow">→</span></button>
+              <button class="hold-link" id="hold-link" type="button"><span>Ⅱ</span> Save as held order</button>
+            </div>
+          </aside>
+        </section>
+
+        <section class="bottom-row">
+          <section class="quick-section panel" aria-labelledby="quick-title">
+            <div class="panel-header compact-header"><div><p class="panel-kicker">Shortcuts</p><h2 id="quick-title">Quick actions</h2></div><span class="shortcut-hint">⌘ K to search</span></div>
+            <div class="quick-actions">
+              <button type="button" class="quick-action" data-quick-action="new"><span class="quick-action-icon quick-green">＋</span><span><strong>New order</strong><small>Start a clean ticket</small></span><b>⌘N</b></button>
+              <button type="button" class="quick-action" data-quick-action="drawer"><span class="quick-action-icon quick-gold">◫</span><span><strong>Check drawer</strong><small>Today’s recorded sales</small></span><b>⌘D</b></button>
+              <a type="button" class="quick-action" href="/cashier/orders.html"><span class="quick-action-icon quick-coral">◒</span><span><strong>Order queue</strong><small>See every active order</small></span><b>↗</b></a>
+              <button type="button" class="quick-action" data-quick-action="pause"><span class="quick-action-icon quick-lilac">Ⅱ</span><span><strong>Pause register</strong><small>Take a quick break</small></span><b>⌘P</b></button>
+            </div>
+          </section>
+          <section class="recent-section panel" aria-labelledby="recent-title">
+            <div class="panel-header compact-header"><div><p class="panel-kicker">Live feed</p><h2 id="recent-title">Recent orders</h2></div><a class="view-all-button" href="/cashier/orders.html">View all <span>→</span></a></div>
+            <div class="recent-orders" id="recent-orders"></div>
+          </section>
+          <section class="staff-queue panel" aria-labelledby="staff-queue-title">
+            <div class="panel-header compact-header"><div><p class="panel-kicker">Kitchen &amp; delivery</p><h2 id="staff-queue-title">Live order queue</h2></div><button class="view-all-button" type="button" id="queue-refresh">↻ Refresh</button></div>
+            <div class="staff-queue-columns">
+              <div class="queue-column"><h3>Incoming <small id="queue-new-count">0</small></h3><div id="queue-new" class="queue-list"></div></div>
+              <div class="queue-column"><h3>Preparing <small id="queue-preparing-count">0</small></h3><div id="queue-preparing" class="queue-list"></div></div>
+              <div class="queue-column"><h3>Ready for pickup <small id="queue-ready-count">0</small></h3><div id="queue-ready" class="queue-list"></div></div>
+              <div class="queue-column"><h3>On the way <small id="queue-delivery-count">0</small></h3><div id="queue-delivery" class="queue-list"></div></div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden></div>
+
+  <section class="customizer-modal" id="customizer-modal" role="dialog" aria-modal="true" aria-labelledby="customizer-title" aria-hidden="true">
+    <button class="modal-close-button" id="customizer-close" type="button" aria-label="Close customization">×</button>
+    <div class="customizer-art" id="customizer-art"></div>
+    <div class="customizer-body">
+      <p class="panel-kicker" id="customizer-category">Menu</p>
+      <h2 id="customizer-title">Item</h2>
+      <p class="customizer-description" id="customizer-description"></p>
+      <div class="customizer-options" id="customizer-options"></div>
+      <label class="notes-label" for="item-notes">Special instructions <span>optional</span></label>
+      <textarea id="item-notes" rows="2" placeholder="Anything else we should know?"></textarea>
+      <div class="customizer-footer">
+        <div class="quantity-stepper" aria-label="Quantity"><button type="button" data-custom-quantity="decrease" aria-label="Decrease quantity">−</button><span id="customizer-quantity">1</span><button type="button" data-custom-quantity="increase" aria-label="Increase quantity">+</button></div>
+        <button class="primary-button customizer-add" id="add-custom-item" type="button"><span>Add to order</span><strong id="customizer-price">₱0.00</strong></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="payment-modal" id="payment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-title" aria-hidden="true">
+    <button class="modal-close-button" id="payment-close" type="button" aria-label="Close payment">×</button>
+    <div class="payment-view" id="payment-view">
+      <div class="payment-heading"><div><p class="panel-kicker">Secure checkout</p><h2 id="payment-title">Take payment</h2></div><span class="payment-lock">⌑</span></div>
+      <div class="payment-total-card"><span>Amount due</span><strong id="payment-total">₱0.00</strong><small>Order <span id="payment-order-number">#1042</span> · <span id="payment-item-count">0 items</span></small></div>
+      <div class="payment-methods" role="radiogroup" aria-label="Payment method">
+        <button class="payment-method active" type="button" data-payment-method="card"><span class="payment-method-icon">▱</span><span><strong>Card</strong><small>Tap, dip or swipe</small></span><i>✓</i></button>
+        <button class="payment-method" type="button" data-payment-method="cash"><span class="payment-method-icon">₱</span><span><strong>Cash</strong><small>Record payment</small></span><i>✓</i></button>
+        <button class="payment-method" type="button" data-payment-method="mobile"><span class="payment-method-icon">⌁</span><span><strong>Mobile</strong><small>Wallet or QR</small></span><i>✓</i></button>
+      </div>
+      <div class="payment-detail" id="payment-detail"></div>
+      <button class="primary-button confirm-payment" id="confirm-payment" type="button"><span>Complete sale</span><strong id="confirm-payment-amount">₱0.00</strong><span>→</span></button>
+      <p class="payment-note">Demo mode · no card information is collected</p>
+    </div>
+    <div class="payment-success" id="payment-success" hidden>
+      <div class="success-mark"><span>✓</span></div>
+      <p class="panel-kicker">Payment approved</p>
+      <h2>Order sent to the bar.</h2>
+      <p>Thanks for making someone’s day a little brighter.</p>
+      <div class="receipt-number"><span>Order number</span><strong id="receipt-number">#1042</strong></div>
+      <div class="receipt-total"><span>Charged</span><strong id="receipt-total">₱0.00</strong></div>
+      <div class="success-actions"><button class="primary-button" id="start-new-order" type="button">Start new order <span>→</span></button><button class="outline-action" id="print-receipt" type="button">Print receipt</button></div>
+    </div>
+  </section>
+
+</body>
+</html>

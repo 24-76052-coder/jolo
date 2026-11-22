@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Manage your Trippers Coffee cashier profile and password.">
+  <title>Settings · Trippers Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/cashier/css/pos.css">
+  <link rel="stylesheet" href="/shared/css/theme.css">
+  <link rel="stylesheet" href="/shared/css/manage.css">
+  <script src="/shared/js/theme.js" defer></script>
+  <script src="/shared/js/constants.js" defer></script>
+  <script src="/shared/js/catalog.js" defer></script>
+  <script src="/shared/js/api.js" defer></script>
+  <script src="/shared/js/data-store.js" defer></script>
+  <script src="/shared/js/auth.js" defer></script>
+  <script src="/shared/js/ui.js" defer></script>
+  <script src="/shared/js/shell.js" defer></script>
+  <script src="/shared/js/page.js" defer></script>
+  <script src="/cashier/js/settings.js" defer></script>
+</head>
+<body class="cashier-manage-page" data-page="cashier-settings">
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar" data-shell-sidebar></aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+    <section class="workspace">
+      <header class="topbar" data-shell-topbar></header>
+      <main class="main-content">
+        <div class="manage-page">
+          <div class="manage-head">
+            <div>
+              <p class="manage-kicker">Cashier · Personal</p>
+              <h1 class="manage-title">Settings</h1>
+              <p class="manage-subtitle">Keep your register profile up to date. Your theme preference is toggled in the top bar.</p>
+            </div>
+            <div class="manage-actions">
+              <a class="manage-button primary" href="/cashier/pos.html">Back to POS →</a>
+            </div>
+          </div>
+
+          <div class="manage-grid two">
+            <section class="manage-card padded">
+              <div class="manage-card-head"><div><h2>My profile</h2><p class="manage-hint">This information appears on your tickets and shift records.</p></div></div>
+              <form class="manage-form" id="profile-form" style="margin-top:18px">
+                <div class="manage-form-row">
+                  <div class="manage-field"><label for="profile-name">Full name</label><input class="manage-input" id="profile-name" type="text" maxlength="80" required></div>
+                  <div class="manage-field"><label for="profile-email">Email</label><input class="manage-input" id="profile-email" type="email" maxlength="120" required></div>
+                </div>
+                <div class="manage-form-row">
+                  <div class="manage-field"><label for="profile-avatar">Avatar</label><input class="manage-input" id="profile-avatar" type="text" maxlength="8" placeholder="JR or ☕"><p class="manage-hint">Initials or an emoji shown in the sidebar.</p></div>
+                  <div class="manage-field"><label for="profile-phone">Phone</label><input class="manage-input" id="profile-phone" type="tel" maxlength="40" placeholder="Optional"></div>
+                </div>
+                <div class="manage-actions" style="margin-top:6px">
+                  <button class="manage-button primary" type="submit">Save profile</button>
+                  <span class="cashier-avatar" id="avatar-preview" aria-hidden="true" style="width:38px;height:38px">JR</span>
+                </div>
+              </form>
+            </section>
+
+            <section class="manage-card padded">
+              <div class="manage-card-head"><div><h2>Account</h2><p class="manage-hint">Your role and sign-in details are managed here only for you.</p></div></div>
+              <div class="manage-grid two" style="margin-top:18px">
+                <div><p class="manage-hint">Signed in as</p><strong data-auth-name>—</strong></div>
+                <div><p class="manage-hint">Role</p><strong data-auth-role>Cashier</strong></div>
+                <div><p class="manage-hint">Email</p><strong data-auth-email>—</strong></div>
+              </div>
+              <form class="manage-form" id="password-form" style="margin-top:22px">
+                <div class="manage-field"><label for="current-password">Current password</label><input class="manage-input" id="current-password" type="password" autocomplete="current-password" required></div>
+                <div class="manage-form-row">
+                  <div class="manage-field"><label for="new-password">New password</label><input class="manage-input" id="new-password" type="password" autocomplete="new-password" minlength="6" required></div>
+                  <div class="manage-field"><label for="confirm-password">Confirm password</label><input class="manage-input" id="confirm-password" type="password" autocomplete="new-password" minlength="6" required></div>
+                </div>
+                <p class="manage-hint">Passwords must be at least 6 characters.</p>
+                <div class="manage-actions" style="margin-top:6px"><button class="manage-button secondary" type="submit">Change password</button></div>
+              </form>
+            </section>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+</body>
+</html>

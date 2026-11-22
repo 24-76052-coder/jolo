@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Manage Trippers Coffee cashier accounts.">
+  <title>Cashiers · Trippers Coffee Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/css/admin.css">
+  <link rel="stylesheet" href="/shared/css/theme.css">
+  <link rel="stylesheet" href="/shared/css/manage.css">
+  <script src="/shared/js/theme.js" defer></script>
+  <script src="/shared/js/constants.js" defer></script>
+  <script src="/shared/js/catalog.js" defer></script>
+  <script src="/shared/js/api.js" defer></script>
+  <script src="/shared/js/data-store.js" defer></script>
+  <script src="/shared/js/auth.js" defer></script>
+  <script src="/shared/js/ui.js" defer></script>
+  <script src="/shared/js/shell.js" defer></script>
+  <script src="/shared/js/page.js" defer></script>
+  <script src="/admin/js/common.js" defer></script>
+  <script src="/admin/js/cashiers.js" defer></script>
+</head>
+<body class="admin-dashboard-page" data-page="admin-cashiers">
+  <aside class="admin-sidebar" data-shell-sidebar></aside>
+  <div class="admin-sidebar-backdrop" id="admin-sidebar-backdrop" hidden></div>
+  <div class="admin-workspace">
+    <header class="admin-topbar" data-shell-topbar></header>
+    <main class="admin-main">
+      <div class="admin-page-heading">
+        <div>
+          <p class="admin-kicker">YOUR TEAM</p>
+          <h1>Trusted <em>faces.</em></h1>
+          <p>Only the admin can create and manage cashier accounts.</p>
+        </div>
+        <button class="admin-gold-button" id="add-cashier" type="button">+ Create cashier</button>
+      </div>
+
+      <div class="manage-grid stats" id="team-summary" style="margin-bottom:18px"></div>
+
+      <section class="admin-dashboard-card admin-table-card" style="margin-bottom:18px">
+        <div class="admin-toolbar"><div><p class="admin-kicker" style="margin:0">ACCOUNTS</p><strong style="color:var(--admin-cream)">Cashier team</strong></div>
+          <label class="admin-search"><span aria-hidden="true">⌕</span><input id="team-search" type="search" placeholder="Search team..." autocomplete="off"></label>
+        </div>
+        <div class="manage-table-wrap"><table class="manage-table"><thead><tr><th>Member</th><th>Username</th><th>Role</th><th>Status</th><th>Last sign in</th><th class="cell-right">Actions</th></tr></thead><tbody id="team-rows"></tbody></table></div>
+      </section>
+
+      <section class="admin-dashboard-card admin-table-card">
+        <div class="admin-toolbar"><div><p class="admin-kicker" style="margin:0">ACTIVITY</p><strong style="color:var(--admin-cream)">Recent cashier transactions</strong></div><a class="admin-outline-button" href="/admin/attendance.html">View attendance</a></div>
+        <div class="manage-table-wrap"><table class="manage-table"><thead><tr><th>Order</th><th>Cashier</th><th>Channel</th><th>Total</th><th>Status</th><th>When</th></tr></thead><tbody id="activity-rows"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="manage-modal" id="cashier-modal" role="dialog" aria-modal="true" aria-labelledby="cashier-modal-title" aria-hidden="true">
+    <div class="manage-modal-card">
+      <div class="manage-modal-head"><h2 id="cashier-modal-title">Create cashier</h2><button class="manage-modal-close" type="button" data-cashier-close aria-label="Close">×</button></div>
+      <form id="cashier-form" class="manage-modal-body manage-form">
+        <div class="manage-form-row">
+          <div class="manage-field"><label for="cashier-name">Full name</label><input class="manage-input" id="cashier-name" required maxlength="80"></div>
+          <div class="manage-field"><label for="cashier-username">Username</label><input class="manage-input" id="cashier-username" required maxlength="40"></div>
+        </div>
+        <div class="manage-field"><label for="cashier-email">Email</label><input class="manage-input" id="cashier-email" type="email" required></div>
+        <div class="manage-field"><label for="cashier-avatar">Avatar initials (optional)</label><input class="manage-input" id="cashier-avatar" maxlength="3" placeholder="JR"></div>
+        <div class="manage-field"><label for="cashier-password">Password</label><input class="manage-input" id="cashier-password" type="password" minlength="6" required><small class="manage-hint">At least 6 characters. Leave blank when editing to keep the current password.</small></div>
+        <p class="admin-login-error" id="cashier-error" role="alert"></p>
+        <div class="manage-modal-foot"><button class="manage-button secondary" type="button" data-cashier-close>Cancel</button><button class="manage-button primary" type="submit">Save account</button></div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

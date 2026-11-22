@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Trippers Coffee live order queue for cashiers.">
+  <title>Current orders · Trippers Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/cashier/css/pos.css">
+  <link rel="stylesheet" href="/shared/css/theme.css">
+  <link rel="stylesheet" href="/shared/css/manage.css">
+  <script src="/shared/js/theme.js" defer></script>
+  <script src="/shared/js/constants.js" defer></script>
+  <script src="/shared/js/catalog.js" defer></script>
+  <script src="/shared/js/api.js" defer></script>
+  <script src="/shared/js/data-store.js" defer></script>
+  <script src="/shared/js/auth.js" defer></script>
+  <script src="/shared/js/ui.js" defer></script>
+  <script src="/shared/js/shell.js" defer></script>
+  <script src="/shared/js/page.js" defer></script>
+  <script src="/cashier/js/orders.js" defer></script>
+</head>
+<body class="cashier-manage-page" data-page="cashier-orders">
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar" data-shell-sidebar></aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+    <section class="workspace">
+      <header class="topbar" data-shell-topbar></header>
+      <main class="main-content">
+        <div class="manage-page">
+          <div class="manage-head">
+            <div>
+              <p class="manage-kicker">Cashier · Service</p>
+              <h1 class="manage-title">Current orders</h1>
+              <p class="manage-subtitle">Every active ticket, from incoming to out for delivery. Update statuses as the bar works through them.</p>
+            </div>
+            <div class="manage-actions">
+              <a class="manage-button secondary" href="/cashier/history.html">My history</a>
+              <a class="manage-button primary" href="/cashier/pos.html">New order →</a>
+            </div>
+          </div>
+
+          <div class="manage-grid stats" id="order-stats"></div>
+
+          <section class="manage-card padded" style="margin-top:18px">
+            <div class="manage-card-head">
+              <div><h2>Active queue</h2><p class="manage-hint">Updated automatically every 20 seconds.</p></div>
+              <button class="manage-button secondary small" type="button" id="orders-refresh">↻ Refresh</button>
+            </div>
+            <div class="manage-toolbar" style="margin-top:16px">
+              <input class="manage-input" id="orders-search" type="search" placeholder="Search order ID or customer" autocomplete="off">
+              <select class="manage-select" id="status-filter" aria-label="Filter by status">
+                <option value="">All active statuses</option>
+                <option value="New">New</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Preparing">Preparing</option>
+                <option value="Ready for Pickup">Ready for Pickup</option>
+                <option value="Out for Delivery">Out for Delivery</option>
+              </select>
+              <select class="manage-select" id="channel-filter" aria-label="Filter by channel">
+                <option value="">All channels</option>
+                <option value="pos">In-store</option>
+                <option value="online">Online</option>
+              </select>
+            </div>
+            <div class="manage-table-wrap" id="orders-table-wrap" style="margin-top:14px"></div>
+            <div id="orders-empty" hidden></div>
+          </section>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <div class="manage-modal" id="order-detail-modal" role="dialog" aria-modal="true" aria-labelledby="order-detail-title" aria-hidden="true">
+    <div class="manage-modal-card">
+      <div class="manage-modal-head"><h2 id="order-detail-title">Order details</h2><button class="manage-modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
+      <div class="manage-modal-body" id="order-detail-body"></div>
+      <div class="manage-modal-foot">
+        <button class="manage-button secondary" type="button" data-modal-close>Close</button>
+        <button class="manage-button ghost" type="button" id="detail-cancel">Cancel order</button>
+        <button class="manage-button secondary" type="button" id="detail-print">Print receipt</button>
+        <button class="manage-button primary" type="button" id="detail-advance">Advance</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

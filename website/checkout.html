@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+    document.write('<base href="' + (location.protocol === "file:" ? "../" : "/") + '">');
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Checkout at Trippers Coffee.">
+  <title>Checkout — Trippers Coffee</title>
+  <link rel="stylesheet" href="shared/css/theme.css">
+  <link rel="stylesheet" href="website/css/checkout.css">
+  <script src="shared/js/theme.js" defer></script>
+  <script src="shared/js/api.js" defer></script>
+  <script src="shared/js/constants.js" defer></script>
+  <script src="shared/js/catalog.js" defer></script>
+  <script src="shared/js/data-store.js" defer></script>
+  <script src="shared/js/ui.js" defer></script>
+  <script src="website/js/checkout.js" defer></script>
+</head>
+<body data-page="checkout" class="checkout-page">
+  <header class="checkout-header">
+    <div class="checkout-header-inner">
+      <a class="checkout-brand" href="/" aria-label="Trippers Coffee home">
+        <img src="shared/images/trippers-logo.svg" alt="Trippers Coffee">
+      </a>
+      <span class="secure-label">Secure guest checkout</span>
+      <a class="back-link" href="website/cart.html">← Back to cart</a>
+    </div>
+  </header>
+
+  <main class="checkout-main">
+    <section class="checkout-form-column" aria-labelledby="checkout-title">
+      <p class="checkout-kicker">Almost yours</p>
+      <h1 id="checkout-title">Complete your <em>order.</em></h1>
+
+      <form id="checkout-form" novalidate>
+        <fieldset>
+          <legend>01 · Fulfillment</legend>
+          <div class="fulfillment-options" role="radiogroup" aria-label="Fulfillment method">
+            <label><input type="radio" name="fulfillment" value="Pickup" checked><span><b>Pickup</b><small>Ready in 15–20 minutes</small></span></label>
+            <label><input type="radio" name="fulfillment" value="Delivery"><span><b>Delivery</b><small><span data-delivery-fee>₱60</span> delivery fee</small></span></label>
+          </div>
+          <label class="full-field" for="pickup-location">Pickup location
+            <select id="pickup-location" name="location" required>
+              <option>BGC — 5th Ave.</option>
+              <option>Makati — Ayala Ave.</option>
+              <option>QC — Timog Ave.</option>
+            </select>
+          </label>
+          <div class="delivery-fields" id="delivery-fields" hidden>
+            <label for="address">Delivery address
+              <input id="address" name="address" type="text" autocomplete="street-address" placeholder="Street, building, and unit">
+            </label>
+            <div class="field-grid">
+              <label for="city">City<input id="city" name="city" type="text" autocomplete="address-level2" placeholder="City"></label>
+              <label for="zip">ZIP code<input id="zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="ZIP code"></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>02 · Contact details</legend>
+          <div class="field-grid">
+            <label for="first-name">Full name<input id="first-name" name="firstName" type="text" autocomplete="name" placeholder="Your name" required></label>
+            <label for="phone">Phone number<input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="09XX XXX XXXX" required></label>
+          </div>
+          <label for="email">Email address<input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>03 · Payment</legend>
+          <div class="payment-options" role="radiogroup" aria-label="Payment method">
+            <label><input type="radio" name="payment" value="Pay at Pickup" checked><span><b>Pay at Pickup</b><small>Cash or card at counter</small></span></label>
+            <label><input type="radio" name="payment" value="GCash"><span><b>GCash</b><small>Pay securely with GCash</small></span></label>
+          </div>
+          <label for="order-note">Order note <small>(optional)</small><textarea id="order-note" name="note" rows="3" placeholder="Allergies or special instructions"></textarea></label>
+        </fieldset>
+
+        <button class="place-order" id="place-order" type="submit">Place order <span>→</span></button>
+      </form>
+    </section>
+
+    <aside class="order-summary" aria-labelledby="summary-title">
+      <div class="summary-card">
+        <div class="summary-heading"><h2 id="summary-title">Your order <span id="summary-count">(0)</span></h2><a href="website/cart.html">Edit</a></div>
+        <div class="summary-items" id="checkout-summary"></div>
+        <div class="summary-empty" id="summary-empty" hidden>Your cart is empty. <a href="website/menu.html">Browse the menu</a></div>
+        <div class="summary-totals">
+          <div><span>Subtotal</span><strong id="summary-subtotal">₱0</strong></div>
+          <div><span>Tax</span><strong id="summary-tax">₱0</strong></div>
+          <div><span>Delivery</span><strong id="summary-delivery">Free</strong></div>
+          <div class="summary-total"><span>Total</span><strong id="summary-total">₱0</strong></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span>✓</span><span id="toast-message">Order placed</span></div>
+  <noscript><div class="noscript-message">Please enable JavaScript to place your order.</div></noscript>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+    document.write('<base href="' + (location.protocol === "file:" ? "../" : "/") + '">');
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Review your Trippers Coffee cart before checkout.">
+  <title>Your Cart — Trippers Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/css/theme.css">
+  <link rel="stylesheet" href="website/css/site.css">
+  <script src="shared/js/theme.js" defer></script>
+  <script src="shared/js/constants.js" defer></script>
+  <script src="shared/js/catalog.js" defer></script>
+  <script src="shared/js/api.js" defer></script>
+  <script src="shared/js/data-store.js" defer></script>
+  <script src="shared/js/ui.js" defer></script>
+  <script src="website/js/site.js" defer></script>
+  <style>
+    .cart-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 24px; align-items: start; }
+    .cart-panel, .cart-summary-panel { padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-raised); }
+    .cart-panel-head, .cart-summary-panel h2 { margin: 0 0 16px; color: var(--white); font-family: var(--serif); font-size: 27px; font-weight: 600; }
+    .cart-panel-head span { color: var(--muted); font-family: var(--sans); font-size: 13px; }
+    .cart-summary-panel h2 { font-size: 25px; }
+    .cart-items-page .cart-item { padding: 17px 0; }
+    .cart-items-page .cart-item:first-child { padding-top: 0; }
+    .cart-summary-row { display: flex; justify-content: space-between; gap: 12px; margin: 12px 0; color: var(--muted-light); font-size: 12px; }
+    .cart-summary-row strong { color: var(--cream); }
+    .cart-summary-total { display: flex; justify-content: space-between; gap: 12px; margin: 17px 0 20px; padding-top: 17px; border-top: 1px solid var(--border); color: var(--white); font-size: 15px; }
+    .cart-summary-total strong { color: var(--gold-bright); font-family: var(--serif); font-size: 22px; }
+    .cart-summary-panel .button + .button { margin-top: 10px; }
+    .cart-summary-panel .button[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+    #cart-page-empty:not([hidden]) { display: flex; min-height: 340px; }
+    @media (max-width: 860px) { .cart-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-page="storefront" data-view="cart">
+  <header class="site-header" id="top">
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <div class="header-inner page-width">
+      <a class="trippers-logo" href="/" aria-label="Trippers Coffee home">
+        <img class="trippers-logo-image" src="shared/images/trippers-logo.svg" alt="Trippers Coffee">
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/#about">About</a>
+        <a href="website/menu.html">Full menu</a>
+        <a href="/#favorites">Best sellers</a>
+        <a href="/#promotions">Promotions</a>
+        <a href="/#locations">Locations</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" data-theme-toggle type="button" aria-label="Switch to light mode" title="Switch to light mode"><span data-theme-icon aria-hidden="true">☼</span><span data-theme-label>Light</span></button>
+        <a class="cart-button" href="website/cart.html" aria-label="View cart"><span class="cart-icon" aria-hidden="true">🛒</span><span>Cart</span><b id="cart-count">0</b></a>
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="menu-section page-width" aria-labelledby="cart-title">
+      <div class="section-heading centered-heading"><p class="section-kicker">Your order</p><h2 id="cart-title">Your <em>cart.</em></h2><p>Review your picks, adjust quantities, and head to secure checkout when you're ready.</p></div>
+      <a class="text-link" href="website/menu.html">← Back to the menu</a>
+      <div class="cart-layout" style="margin-top: 28px;">
+        <section class="cart-panel" aria-label="Cart items">
+          <h3 class="cart-panel-head">Items <span id="cart-page-count">(0)</span></h3>
+          <div class="cart-items-page" id="cart-page-items" aria-live="polite"></div>
+          <div class="cart-empty" id="cart-page-empty" hidden><div class="empty-cart-icon">☕</div><h3>Your cart is waiting.</h3><p>Add a coffee, pastry, or snack to get started.</p><a class="button button-gold" href="website/menu.html">Explore menu <span>→</span></a></div>
+        </section>
+        <aside class="cart-summary-panel" id="cart-page-footer" aria-label="Cart summary">
+          <h2>Summary</h2>
+          <div class="cart-summary-row"><span>Subtotal</span><strong id="cart-page-subtotal">₱0</strong></div>
+          <div class="cart-summary-row"><span>Tax (estimate)</span><strong id="cart-page-tax">₱0</strong></div>
+          <div class="cart-summary-row"><span>Delivery fee (if delivery)</span><strong id="cart-page-delivery">₱60</strong></div>
+          <div class="cart-summary-total"><span>Estimated total</span><strong id="cart-page-total">₱60</strong></div>
+          <a class="button button-gold full-width" data-checkout-link href="website/checkout.html">Proceed to checkout <span>→</span></a>
+          <a class="button button-outline full-width" href="website/menu.html">Keep browsing</a>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="page-width footer-main"><a class="trippers-logo" href="/" aria-label="Trippers Coffee home"><img class="trippers-logo-image" src="shared/images/trippers-logo.svg" alt="Trippers Coffee"></a><p>Good coffee. Good trips. Good memories.</p><div class="footer-links"><a href="/">Home</a><a href="website/menu.html">Menu</a><a href="website/cart.html">Cart</a><a href="/#locations">Locations</a><a href="/#contact">Contact</a></div></div><div class="page-width footer-bottom"><span>© 2026 Trippers Coffee. Made for every trip.</span><span>Privacy · Terms</span></div></footer>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top"><span>↑</span><small>TOP</small></button>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span>✓</span><span id="toast-message">Added to cart</span></div>
+  <noscript><div class="noscript-message">Please enable JavaScript to browse the Trippers menu and use the cart.</div></noscript>
+</body>
+</html>

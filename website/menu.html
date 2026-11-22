@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+    document.write('<base href="' + (location.protocol === "file:" ? "../" : "/") + '">');
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse the full Trippers Coffee menu and order online.">
+  <title>Full Menu — Trippers Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/css/theme.css">
+  <link rel="stylesheet" href="website/css/site.css">
+  <script src="shared/js/theme.js" defer></script>
+  <script src="shared/js/constants.js" defer></script>
+  <script src="shared/js/catalog.js" defer></script>
+  <script src="shared/js/api.js" defer></script>
+  <script src="shared/js/data-store.js" defer></script>
+  <script src="shared/js/ui.js" defer></script>
+  <script src="website/js/site.js" defer></script>
+  <style>
+    .product-badge.sold-out { color: var(--white); background: #6b3b23; }
+    .add-product:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .menu-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .menu-page-heading .centered-heading { margin-bottom: 0; text-align: left; }
+    .menu-page-heading .centered-heading .section-kicker { justify-content: flex-start; }
+    .menu-page-heading .centered-heading .section-kicker::after { display: none; }
+    .menu-page-heading .button { flex: 0 0 auto; }
+    .menu-sort { display: inline-flex; align-items: center; gap: 9px; color: var(--muted-light); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .menu-sort select { min-height: 42px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; outline: 0; color: var(--cream); background: var(--surface-raised); font-size: 11px; }
+  </style>
+</head>
+<body data-page="storefront" data-view="menu">
+  <header class="site-header" id="top">
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <div class="header-inner page-width">
+      <a class="trippers-logo" href="/" aria-label="Trippers Coffee home">
+        <img class="trippers-logo-image" src="shared/images/trippers-logo.svg" alt="Trippers Coffee">
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/#about">About</a>
+        <a class="active" href="website/menu.html">Full menu</a>
+        <a href="/#favorites">Best sellers</a>
+        <a href="/#promotions">Promotions</a>
+        <a href="/#locations">Locations</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" data-theme-toggle type="button" aria-label="Switch to light mode" title="Switch to light mode"><span data-theme-icon aria-hidden="true">☼</span><span data-theme-label>Light</span></button>
+        <button class="cart-button" id="cart-button" type="button" aria-label="Open cart" aria-expanded="false"><span class="cart-icon" aria-hidden="true">🛒</span><span>Cart</span><b id="cart-count">0</b></button>
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="menu-section page-width" id="menu" aria-labelledby="menu-title">
+      <div class="menu-page-heading"><div class="section-heading centered-heading"><p class="section-kicker">Full menu</p><h2 id="menu-title">Everything on the <em>menu.</em></h2><p>Prices and availability come straight from the Trippers counter. Customize your cup and add it to your cart.</p></div><a class="button button-outline" href="website/cart.html">View cart <span id="menu-cart-count">0</span></a></div>
+      <div class="menu-tools">
+        <label class="menu-search" for="menu-search"><span aria-hidden="true">⌕</span><input id="menu-search" type="search" placeholder="Search the menu..." autocomplete="off"><button id="clear-search" type="button" aria-label="Clear search">×</button></label>
+        <div class="category-pills" id="category-pills" role="tablist" aria-label="Menu categories">
+          <button class="category-pill active" type="button" data-category="All" role="tab" aria-selected="true">All</button>
+        </div>
+        <label class="menu-sort" for="menu-sort">Sort by <select id="menu-sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="best-sellers">Best sellers</option></select></label>
+      </div>
+      <div class="product-grid" id="product-grid" aria-live="polite"></div>
+      <div class="empty-menu" id="empty-menu" hidden><span>☕</span><h3>No menu items found</h3><p>Try another search or browse the full menu.</p><button class="button button-outline" id="reset-menu" type="button">View everything</button></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="page-width footer-main"><a class="trippers-logo" href="/" aria-label="Trippers Coffee home"><img class="trippers-logo-image" src="shared/images/trippers-logo.svg" alt="Trippers Coffee"></a><p>Good coffee. Good trips. Good memories.</p><div class="footer-links"><a href="/">Home</a><a href="website/menu.html">Menu</a><a href="website/cart.html">Cart</a><a href="/#locations">Locations</a><a href="/#contact">Contact</a></div></div><div class="page-width footer-bottom"><span>© 2026 Trippers Coffee. Made for every trip.</span><span>Privacy · Terms</span></div></footer>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart" aria-hidden="true"><div class="drawer-header"><div><p class="section-kicker">Your order</p><h2>Cart <span id="drawer-count">(0)</span></h2></div><button class="close-button" id="cart-close" type="button" aria-label="Close cart">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-empty" id="cart-empty"><div class="empty-cart-icon">☕</div><h3>Your cart is waiting.</h3><p>Add a coffee, pastry, or snack to get started.</p><a class="button button-gold" id="continue-shopping" href="website/menu.html">Explore menu <span>→</span></a></div><div class="cart-footer" id="cart-footer"><div><span>Subtotal</span><strong id="cart-subtotal">₱0</strong></div><p>Taxes and delivery calculated at checkout.</p><a class="button button-gold full-width" id="checkout-button" data-checkout-link href="website/checkout.html">Checkout <span>→</span></a></div></aside>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden></div>
+  <section class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-product-name" aria-hidden="true"><div class="modal-image-wrap"><img id="modal-image" src="" alt=""><span id="modal-badge" class="modal-badge">★ Best Seller</span><button class="modal-close" id="modal-close" type="button" aria-label="Close product details">×</button></div><div class="modal-body"><p class="section-kicker" id="modal-category">Coffee</p><h2 id="modal-product-name">Your drink</h2><p class="modal-description" id="modal-description"></p><div class="modal-options" id="modal-options"></div><div class="modal-footer"><div class="quantity-stepper"><button type="button" id="modal-minus" aria-label="Decrease quantity">−</button><strong id="modal-quantity">1</strong><button type="button" id="modal-plus" aria-label="Increase quantity">+</button></div><button class="button button-gold" id="modal-add" type="button">Add to Cart — <span id="modal-total">₱0</span></button></div></div></section>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top"><span>↑</span><small>TOP</small></button>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span>✓</span><span id="toast-message">Added to cart</span></div>
+  <noscript><div class="noscript-message">Please enable JavaScript to browse the Trippers menu and use the cart.</div></noscript>
+</body>
+</html>
