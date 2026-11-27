@@ -57,15 +57,21 @@
       <div class="hero-overlay"></div>
       <div class="hero-bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="hero-content page-width">
-        <p class="hero-pill">GOOD COFFEE · GOOD TRIPS · GOOD MEMORIES</p>
-        <h1 id="hero-title">Your Next<br><em>Favorite</em><br>Coffee Stop.</h1>
-        <p class="hero-copy">From everyday coffee runs to unforgettable moments,<br class="desktop-only"> make every trip better with Trippers Coffee.</p>
-        <div class="hero-actions"><a class="button button-gold" href="website/menu.html">Order now <span>→</span></a><a class="button button-outline" href="website/menu.html">Explore menu <span>↗</span></a></div>
+        <p class="hero-pill">ORDER AHEAD · PICK UP FRESH · GOOD MEMORIES</p>
+        <h1 id="hero-title">Coffee, ready<br><em>when you</em><br>arrive.</h1>
+        <p class="hero-copy">Order ahead, choose your branch, and skip the line.<br class="desktop-only"> Your favorites are brewed fresh and waiting at the counter.</p>
+        <div class="hero-actions"><a class="button button-gold" href="website/menu.html">Order for pickup <span>→</span></a><a class="button button-outline" href="website/menu.html">Explore menu <span>↗</span></a></div>
         <div class="hero-stats" aria-label="Trippers Coffee highlights">
           <div><strong>10+</strong><span>Coffee choices</span></div><i></i><div><strong>1K+</strong><span>Happy customers</span></div><i></i><div><strong>100%</strong><span>Fresh daily</span></div>
         </div>
       </div>
       <button class="hero-scroll" id="hero-scroll" type="button" aria-label="Scroll to the menu"><span>Scroll to explore</span><b>↓</b></button>
+    </section>
+
+    <section class="pickup-steps page-width" aria-label="How pickup works">
+      <div class="pickup-step"><span>01</span><strong>Choose your coffee</strong><small>Build your cup exactly how you like it.</small></div>
+      <div class="pickup-step"><span>02</span><strong>Pick your branch</strong><small>BGC, Makati, or QC — whatever is closest.</small></div>
+      <div class="pickup-step"><span>03</span><strong>Pick up fresh</strong><small>We brew it on arrival. No delivery, no waiting in line.</small></div>
     </section>
 
     <section class="menu-section page-width" id="menu" aria-labelledby="menu-title">
@@ -101,7 +107,7 @@
   <footer class="site-footer"><div class="page-width footer-main"><a class="trippers-logo" href="#top" aria-label="Trippers Coffee home"><img class="trippers-logo-image" src="shared/images/trippers-logo.svg" alt="Trippers Coffee"></a><p>Good coffee. Good trips. Good memories.</p><div class="footer-links"><a href="website/menu.html">Menu</a><a href="website/cart.html">Cart</a><a href="#promotions">Promotions</a><a href="#locations">Locations</a><a href="#contact">Contact</a></div></div><div class="page-width footer-bottom"><span>© 2026 Trippers Coffee. Made for every trip.</span><span>Privacy · Terms</span></div></footer>
 
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart" aria-hidden="true"><div class="drawer-header"><div><p class="section-kicker">Your order</p><h2>Cart <span id="drawer-count">(0)</span></h2></div><button class="close-button" id="cart-close" type="button" aria-label="Close cart">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-empty" id="cart-empty"><div class="empty-cart-icon">☕</div><h3>Your cart is waiting.</h3><p>Add a coffee, pastry, or snack to get started.</p><button class="button button-gold" id="continue-shopping" type="button">Explore menu <span>→</span></button></div><div class="cart-footer" id="cart-footer"><div><span>Subtotal</span><strong id="cart-subtotal">₱0</strong></div><p>Taxes and delivery calculated at checkout.</p><button class="button button-gold full-width" id="checkout-button" data-checkout-link type="button">Checkout <span>→</span></button></div></aside>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart" aria-hidden="true"><div class="drawer-header"><div><p class="section-kicker">Your order</p><h2>Cart <span id="drawer-count">(0)</span></h2></div><button class="close-button" id="cart-close" type="button" aria-label="Close cart">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-empty" id="cart-empty"><div class="empty-cart-icon">☕</div><h3>Your cart is waiting.</h3><p>Add a coffee, pastry, or snack to get started.</p><button class="button button-gold" id="continue-shopping" type="button">Explore menu <span>→</span></button></div><div class="cart-footer" id="cart-footer"><div><span>Subtotal</span><strong id="cart-subtotal">₱0</strong></div><p>Taxes calculated at checkout. Pickup only.</p><button class="button button-gold full-width" id="checkout-button" data-checkout-link type="button">Pickup checkout <span>→</span></button></div></aside>
 
   <div class="modal-backdrop" id="modal-backdrop" hidden></div>
   <section class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-product-name" aria-hidden="true"><div class="modal-image-wrap"><img id="modal-image" src="" alt=""><span id="modal-badge" class="modal-badge">★ Best Seller</span><button class="modal-close" id="modal-close" type="button" aria-label="Close product details">×</button></div><div class="modal-body"><p class="section-kicker" id="modal-category">Coffee</p><h2 id="modal-product-name">Your drink</h2><p class="modal-description" id="modal-description"></p><div class="modal-options" id="modal-options"></div><div class="modal-footer"><div class="quantity-stepper"><button type="button" id="modal-minus" aria-label="Decrease quantity">−</button><strong id="modal-quantity">1</strong><button type="button" id="modal-plus" aria-label="Increase quantity">+</button></div><button class="button button-gold" id="modal-add" type="button">Add to Cart — <span id="modal-total">₱0</span></button></div></div></section>

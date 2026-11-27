@@ -6,8 +6,8 @@
     document.write('<base href="' + (location.protocol === "file:" ? "../" : "/") + '">');
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Checkout at Trippers Coffee.">
-  <title>Checkout — Trippers Coffee</title>
+  <meta name="description" content="Order coffee for pickup at Trippers Coffee.">
+  <title>Pickup order — Trippers Coffee</title>
   <link rel="stylesheet" href="shared/css/theme.css">
   <link rel="stylesheet" href="website/css/checkout.css">
   <script src="shared/js/theme.js" defer></script>
@@ -24,39 +24,35 @@
       <a class="checkout-brand" href="/" aria-label="Trippers Coffee home">
         <img src="shared/images/trippers-logo.svg" alt="Trippers Coffee">
       </a>
-      <span class="secure-label">Secure guest checkout</span>
+      <span class="secure-label">Guest pickup order</span>
       <a class="back-link" href="website/cart.html">← Back to cart</a>
     </div>
   </header>
 
   <main class="checkout-main">
     <section class="checkout-form-column" aria-labelledby="checkout-title">
-      <p class="checkout-kicker">Almost yours</p>
-      <h1 id="checkout-title">Complete your <em>order.</em></h1>
+      <p class="checkout-kicker">Pickup, made simple</p>
+      <h1 id="checkout-title">Order for <em>pickup.</em></h1>
 
       <form id="checkout-form" novalidate>
         <fieldset>
-          <legend>01 · Fulfillment</legend>
-          <div class="fulfillment-options" role="radiogroup" aria-label="Fulfillment method">
-            <label><input type="radio" name="fulfillment" value="Pickup" checked><span><b>Pickup</b><small>Ready in 15–20 minutes</small></span></label>
-            <label><input type="radio" name="fulfillment" value="Delivery"><span><b>Delivery</b><small><span data-delivery-fee>₱60</span> delivery fee</small></span></label>
-          </div>
-          <label class="full-field" for="pickup-location">Pickup location
+          <legend>01 · Pickup details</legend>
+          <div class="pickup-banner"><span>☕</span><p><strong>Order ahead, skip the line.</strong><small>We’ll brew it fresh and have it waiting at the counter.</small></p></div>
+          <label class="full-field" for="pickup-location">Pickup branch
             <select id="pickup-location" name="location" required>
               <option>BGC — 5th Ave.</option>
               <option>Makati — Ayala Ave.</option>
               <option>QC — Timog Ave.</option>
             </select>
           </label>
-          <div class="delivery-fields" id="delivery-fields" hidden>
-            <label for="address">Delivery address
-              <input id="address" name="address" type="text" autocomplete="street-address" placeholder="Street, building, and unit">
-            </label>
-            <div class="field-grid">
-              <label for="city">City<input id="city" name="city" type="text" autocomplete="address-level2" placeholder="City"></label>
-              <label for="zip">ZIP code<input id="zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="ZIP code"></label>
-            </div>
-          </div>
+          <label class="full-field" for="pickup-time">Pickup time
+            <select id="pickup-time" name="pickupTime" required>
+              <option value="ASAP">ASAP — ready in 15–20 min</option>
+              <option value="In 30 minutes">In 30 minutes</option>
+              <option value="In 45 minutes">In 45 minutes</option>
+              <option value="In 1 hour">In 1 hour</option>
+            </select>
+          </label>
         </fieldset>
 
         <fieldset>
@@ -77,7 +73,7 @@
           <label for="order-note">Order note <small>(optional)</small><textarea id="order-note" name="note" rows="3" placeholder="Allergies or special instructions"></textarea></label>
         </fieldset>
 
-        <button class="place-order" id="place-order" type="submit">Place order <span>→</span></button>
+        <button class="place-order" id="place-order" type="submit">Place pickup order <span>→</span></button>
       </form>
     </section>
 
@@ -89,9 +85,10 @@
         <div class="summary-totals">
           <div><span>Subtotal</span><strong id="summary-subtotal">₱0</strong></div>
           <div><span>Tax</span><strong id="summary-tax">₱0</strong></div>
-          <div><span>Delivery</span><strong id="summary-delivery">Free</strong></div>
+          <div><span>Pickup</span><strong id="summary-pickup">BGC — 5th Ave. · ASAP</strong></div>
           <div class="summary-total"><span>Total</span><strong id="summary-total">₱0</strong></div>
         </div>
+        <p class="pickup-note">No delivery fee — pickup only.</p>
       </div>
     </aside>
   </main>

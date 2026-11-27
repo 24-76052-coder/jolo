@@ -35,7 +35,7 @@ Each sign-in page has a demo-fill button. A cashier account cannot sign in throu
 
 ### What each workspace can do
 
-- **Customer website** — browse the shared menu, filter by category, search, see best sellers and promotions, customize items, use the cart drawer or cart page, check out as a guest for pickup or delivery, and review the confirmation page. No customer account or loyalty program.
+- **Customer website** — a pickup-first coffee shop: browse the shared menu, filter by category, search, see best sellers and promotions, customize items, use the cart drawer or cart page, check out as a guest by choosing a branch and pickup time, and review the confirmation page. No delivery, customer account, or loyalty program.
 - **Cashier** — take orders at the POS, customize items, accept cash/card/mobile payments, print receipts, work the live order queue, view personal transaction history, time in/out, and update their own profile and password. Cashiers cannot edit prices, inventory, accounts, or sensitive reports.
 - **Admin** — dashboard, product catalog, inventory adjustments, all orders, cashier account management, sales reports, attendance review, store settings, system health, and audit trail.
 

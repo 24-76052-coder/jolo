@@ -14,7 +14,7 @@
   let catalog = { products: [], defaults: {} };
   let catalogLoaded = false;
   let productMap = new Map();
-  let settings = { deliveryFee: 60, taxRate: 0, currency: "PHP" };
+  let settings = { taxRate: 0, currency: "PHP" };
   let cart = [];
   let toastTimer;
 
@@ -105,40 +105,24 @@
     return cart.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0);
   }
 
-  function fulfillment() {
-    return document.querySelector('input[name="fulfillment"]:checked')?.value || "Pickup";
-  }
-
   function taxAmount() {
     const rate = Math.max(0, Number(settings.taxRate) || 0);
     return Math.round(subtotal() * rate * 100) / 100;
   }
 
-  function deliveryAmount() {
-    return fulfillment() === "Delivery" ? Math.max(0, Number(settings.deliveryFee) || 0) : 0;
+  function pickupInfo() {
+    const select = document.querySelector("#pickup-location");
+    const branch = select?.selectedOptions?.[0]?.textContent || "Counter";
+    const time = document.querySelector("#pickup-time")?.value || "ASAP";
+    return { branch, time };
   }
 
   function initCheckout() {
     renderSummary();
     document.querySelector("#checkout-form")?.addEventListener("submit", placeOrder);
-
-    document.querySelectorAll('input[name="fulfillment"]').forEach((radio) => {
-      radio.addEventListener("change", () => {
-        const delivery = radio.value === "Delivery" && radio.checked;
-        const fields = document.querySelector("#delivery-fields");
-        if (fields) fields.hidden = !delivery;
-        ["address", "city", "zip"].forEach((id) => {
-          const field = document.querySelector(`#${id}`);
-          if (field) field.required = delivery;
-        });
-        const location = document.querySelector("#pickup-location");
-        if (location) location.disabled = delivery;
-        renderSummary();
-      });
+    ["#pickup-location", "#pickup-time"].forEach((selector) => {
+      document.querySelector(selector)?.addEventListener("change", renderSummary);
     });
-
-    const feeLabels = document.querySelectorAll("[data-delivery-fee]");
-    feeLabels.forEach((element) => { element.textContent = money(settings.deliveryFee); });
 
     const savedName = window.TrippersData.get(STORAGE.customerName, "");
     const savedEmail = window.TrippersData.get(STORAGE.customerEmail, "");
@@ -161,10 +145,11 @@
     }
     const count = cart.reduce((sum, line) => sum + line.quantity, 0);
     setText("#summary-count", `(${count})`);
+    const pickup = pickupInfo();
     setText("#summary-subtotal", money(subtotal()));
     setText("#summary-tax", money(taxAmount()));
-    setText("#summary-delivery", deliveryAmount() ? money(deliveryAmount()) : "Free");
-    setText("#summary-total", money(subtotal() + taxAmount() + deliveryAmount()));
+    setText("#summary-pickup", `${pickup.branch} · ${pickup.time}`);
+    setText("#summary-total", money(subtotal() + taxAmount()));
     const empty = document.querySelector("#summary-empty");
     if (empty) empty.hidden = cart.length > 0;
     const submit = document.querySelector("#place-order");
@@ -192,24 +177,22 @@
     if (submit) submit.disabled = true;
 
     const data = new FormData(form);
-    const method = fulfillment();
+    const pickup = pickupInfo();
     const name = String(data.get("firstName") || "Trippers guest").trim();
     const email = String(data.get("email") || "").trim();
     const note = String(data.get("note") || "").trim();
     const subtotalAmount = subtotal();
     const tax = taxAmount();
-    const deliveryFee = deliveryAmount();
     const order = {
       channel: "online",
       status: "New",
       customer: name,
       customerEmail: email,
       phone: String(data.get("phone") || "").trim(),
-      fulfillment: method,
-      location: method === "Pickup" ? String(data.get("location") || "") : "",
-      address: method === "Delivery"
-        ? [data.get("address"), data.get("city"), data.get("zip")].filter(Boolean).join(", ")
-        : "",
+      fulfillment: "Pickup",
+      location: pickup.branch,
+      pickupTime: pickup.time,
+      address: "",
       payment: String(data.get("payment") || "Pay at Pickup"),
       note,
       items: cart.map((line) => {
@@ -225,8 +208,8 @@
       }),
       subtotal: subtotalAmount,
       tax,
-      deliveryFee,
-      total: Math.round((subtotalAmount + tax + deliveryFee) * 100) / 100
+      deliveryFee: 0,
+      total: Math.round((subtotalAmount + tax) * 100) / 100
     };
 
     try {
@@ -252,15 +235,15 @@
     const order = readLastOrder();
     if (!order) {
       setText("#success-order-number", "TRP-000000");
-      setText("#success-email", "Your order has been sent to the Trippers team.");
+      setText("#success-email", "Your pickup order has been sent to the Trippers team.");
       setHTML("#success-details", '<div class="success-summary"><span>Order</span><strong>Order details are unavailable on this device.</strong></div>');
       return;
     }
 
     setText("#success-order-number", order.id || "TRP-000000");
     setText("#success-email", order.customerEmail
-      ? `Thanks, ${order.customer || "guest"}! We sent the details to ${order.customerEmail}.`
-      : `Thanks, ${order.customer || "guest"}! Your order is with the Trippers team.`);
+      ? `Thanks, ${order.customer || "guest"}! We sent your pickup details to ${order.customerEmail}.`
+      : `Thanks, ${order.customer || "guest"}! Your pickup order is with the Trippers team.`);
 
     const items = Array.isArray(order.items) ? order.items : [];
     const itemCount = items.reduce((sum, item) => sum + Math.max(0, Number(item.quantity) || 0), 0);
@@ -271,7 +254,8 @@
     }).join("");
 
     setHTML("#success-details", `
-      <div><span>Fulfillment</span><strong>${esc(order.fulfillment || "Pickup")}</strong></div>
+      <div><span>Pickup branch</span><strong>${esc(order.location || "Counter")}</strong></div>
+      <div><span>Ready</span><strong>${esc(order.pickupTime || "ASAP")}</strong></div>
       <div><span>Items</span><strong>${itemCount}</strong></div>
       <div><span>Total</span><strong>${esc(money(order.total))}</strong></div>
       <div><span>Email</span><strong>${esc(order.customerEmail || "Not provided")}</strong></div>

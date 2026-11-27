@@ -616,11 +616,10 @@
     setText("#cart-subtotal", money(cartSubtotal()));
     setText("#cart-page-subtotal", money(cartSubtotal()));
 
-    const deliveryFee = Math.max(0, Number(catalog.defaults.deliveryFee) || 0);
     const tax = Math.round(cartSubtotal() * Math.max(0, Number(catalog.defaults.taxRate) || 0) * 100) / 100;
     setText("#cart-page-tax", money(tax));
-    setText("#cart-page-delivery", money(deliveryFee));
-    setText("#cart-page-total", money(cartSubtotal() + tax + deliveryFee));
+    setText("#cart-page-delivery", "Pickup only");
+    setText("#cart-page-total", money(cartSubtotal() + tax));
 
     const template = cart.map(cartItemTemplate).join("");
     setHTML("#cart-items", template);

@@ -85,6 +85,13 @@ h1 em, h2 em, h3 em { color: var(--gold); font-style: italic; font-weight: 500; 
 .hero-scroll { position: absolute; right: 35px; bottom: 30px; display: flex; align-items: center; gap: 11px; padding: 0; border: 0; color: var(--muted); background: transparent; font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; writing-mode: vertical-rl; cursor: pointer; transition: color .2s, transform .2s; }.hero-scroll:hover { color: var(--gold-bright); transform: translateX(-3px); }.hero-scroll b { color: var(--gold); font-size: 17px; }
 .back-to-top { position: fixed; z-index: 45; right: 22px; bottom: 25px; display: flex; align-items: center; flex-direction: column; gap: 2px; min-width: 40px; min-height: 48px; padding: 7px 6px; border: 1px solid var(--border); border-radius: 8px; color: var(--gold); background: rgba(20, 10, 4, .92); box-shadow: 0 8px 20px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transform: translateY(12px); transition: opacity .25s, transform .25s, background .2s, border-color .2s; }.back-to-top.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0); }.back-to-top:hover { border-color: var(--gold-bright); background: var(--surface-soft); }.back-to-top span { font-size: 20px; line-height: 1; }.back-to-top small { font-size: 7px; font-weight: 800; letter-spacing: .12em; }
 
+/* Pickup flow */
+.pickup-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-top: 42px; }
+.pickup-step { padding: 22px 24px; border: 1px solid var(--border); border-radius: 11px; background: rgba(28, 13, 5, .72); }
+.pickup-step span { display: block; margin-bottom: 12px; color: var(--gold); font-family: var(--mono); font-size: 11px; letter-spacing: .12em; }
+.pickup-step strong { display: block; color: var(--cream); font-family: var(--serif); font-size: 18px; font-weight: 500; }
+.pickup-step small { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
 /* Menu */
 .menu-section { padding-top: 128px; padding-bottom: 137px; }
 .menu-tools { display: flex; align-items: center; flex-direction: column; gap: 24px; margin-bottom: 35px; }
@@ -195,6 +202,7 @@ h1 em, h2 em, h3 em { color: var(--gold); font-style: italic; font-weight: 500; 
 }
 @media (max-width: 760px) { .menu-board { padding: 32px 22px 25px; }.menu-board-columns { grid-template-columns: 1fr; gap: 29px; }.menu-board-header { margin-bottom: 27px; }.menu-board-header h3 { font-size: 32px; }.menu-board-footer { flex-wrap: wrap; margin-top: 25px; font-size: 14px; }.menu-board-footer span:last-child { width: 100%; }.menu-board::before, .menu-board::after { width: 58px; height: 58px; font-size: 48px; } }
 @media (max-width: 760px) { .loyalty-section { grid-template-columns: 1fr; gap: 45px; padding: 85px 0 90px; }.loyalty-card-preview { min-height: 245px; transform: rotate(-1deg); }.loyalty-copy h2 { font-size: 44px; }.loyalty-perks { gap: 8px; }.loyalty-form { display: grid; grid-template-columns: 1fr 1fr; }.loyalty-form .button { grid-column: 1 / -1; }.loyalty-form input { width: 100%; } }
+@media (max-width: 760px) { .pickup-steps { grid-template-columns: 1fr; gap: 10px; padding-top: 28px; }.pickup-step { padding: 17px 19px; } }
 @media (max-width: 390px) {
   .page-width { width: calc(100% - 28px); }.trippers-logo-image { width: 125px; }.cart-button { padding-inline: 8px; }.hero-content h1 { font-size: 53px; }.hero-pill { font-size: 8px; letter-spacing: .1em; }.product-image { height: 160px; }.product-body h3 { font-size: 15px; }.product-description { min-height: 60px; }.story-copy h2 { font-size: 39px; }.story-stats { padding-inline: 10px; }.story-stats strong { font-size: 26px; }.story-stats span { font-size: 8px; }.favorite-image { height: 125px; }.favorite-body h3 { font-size: 13px; }.favorite-body p { font-size: 8px; }.footer-links { gap: 10px 14px; }.footer-links a { font-size: 9px; }
 }
