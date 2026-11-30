@@ -1,0 +1,197 @@
+/* Trippers Coffee shared light/dark theme layer */
+
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+
+/* Shared theme control */
+.theme-toggle,
+.admin-theme-toggle,
+.pos-theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 0 9px; border: 1px solid var(--border, var(--admin-border, var(--line))); border-radius: 6px; color: var(--gold, var(--admin-gold, var(--green-700))); background: transparent; font-size: 9px; font-weight: 800; letter-spacing: .04em; line-height: 1; transition: color .2s, border-color .2s, background .2s, transform .2s; }
+.theme-toggle:hover,
+.admin-theme-toggle:hover,
+.pos-theme-toggle:hover { color: var(--gold-bright, var(--admin-gold-bright, var(--green-600))); border-color: currentColor; background: rgba(225, 165, 46, .08); transform: translateY(-1px); }
+.theme-toggle [data-theme-icon],
+.admin-theme-toggle [data-theme-icon],
+.pos-theme-toggle [data-theme-icon] { font-size: 15px; line-height: 1; }
+.theme-toggle [data-theme-label],
+.admin-theme-toggle [data-theme-label],
+.pos-theme-toggle [data-theme-label] { display: none; }
+.theme-toggle { width: 34px; min-width: 34px; padding: 0; gap: 0; border-radius: 50%; }
+.admin-theme-toggle,
+.pos-theme-toggle { width: 32px; min-width: 32px; padding: 0; gap: 0; border-radius: 50%; }
+.login-theme-toggle { position: fixed; z-index: 10; top: 20px; right: 22px; }
+
+/* Storefront light mode */
+html[data-theme="light"] body[data-page="storefront"],
+html[data-theme="light"] body[data-page="account"],
+html[data-theme="light"] body[data-page="checkout"],
+html[data-theme="light"] body[data-page="success"],
+html[data-theme="light"] body[data-page="login"],
+html[data-theme="light"] body[data-page="register"],
+html[data-theme="light"] body[data-page="forgot"] {
+  --bg: #f6f0e6;
+  --surface: #fffdf8;
+  --surface-raised: #ffffff;
+  --surface-soft: #f0e5d7;
+  --border: rgba(112, 70, 23, .30);
+  --border-bright: rgba(143, 91, 17, .58);
+  --gold: #b47716;
+  --gold-bright: #8e570c;
+  --gold-soft: #92621b;
+  --cream: #2b1b10;
+  --muted: #806a58;
+  --muted-deep: #967B61;
+  --muted-light: #665343;
+  --white: #2b1b10;
+  --tc-bg: var(--bg);
+  --tc-surface: var(--surface-raised);
+  --tc-card: var(--surface);
+  --tc-card-elevated: var(--surface-soft);
+  --tc-primary: var(--gold);
+  --tc-primary-hover: var(--gold-bright);
+  --tc-text: var(--cream);
+  --tc-muted: var(--muted);
+  --tc-muted-deep: var(--muted-deep);
+  --tc-muted-light: var(--muted-light);
+  --tc-border: #70521f;
+}
+html[data-theme="light"] body[data-page="storefront"] .site-header { background: rgba(255, 253, 248, .92); }
+html[data-theme="light"] body[data-page="storefront"] .trippers-logo-image { filter: none; }
+html[data-theme="light"] body[data-page="storefront"] .main-nav { color: var(--muted-light); }
+html[data-theme="light"] body[data-page="storefront"] .hero-content h1,
+html[data-theme="light"] body[data-page="storefront"] .hero-copy,
+html[data-theme="light"] body[data-page="storefront"] .hero-stats span { color: #fff9f1; }
+html[data-theme="light"] body[data-page="storefront"] .hero-stats strong { color: #F0BC48; }
+html[data-theme="light"] body[data-page="storefront"] .hero-actions .button-outline { color: #fff9f1; background: rgba(0, 0, 0, .28); }
+html[data-theme="light"] body[data-page="storefront"] .hero-actions .button-outline:hover { color: #F0BC48; background: rgba(225, 165, 46, .14); }
+html[data-theme="light"] body[data-page="storefront"] .menu-search,
+html[data-theme="light"] body[data-page="storefront"] .category-pill,
+html[data-theme="light"] body[data-page="storefront"] .story-stats,
+html[data-theme="light"] body[data-page="storefront"] .promotion-card button,
+html[data-theme="light"] body[data-page="storefront"] .location-card button { background: var(--surface-raised); }
+html[data-theme="light"] body[data-page="storefront"] .menu-search input::placeholder { color: #9b806b; }
+html[data-theme="light"] body[data-page="storefront"] .product-image,
+html[data-theme="light"] body[data-page="storefront"] .favorite-image,
+html[data-theme="light"] body[data-page="storefront"] .modal-image-wrap { background: #ead8c4; }
+html[data-theme="light"] body[data-page="storefront"] .story-stats { background: var(--surface-raised); }
+html[data-theme="light"] body[data-page="storefront"] .favorites-section { background: linear-gradient(180deg, rgba(231, 218, 199, .28), rgba(246, 240, 230, .4)); }
+html[data-theme="light"] body[data-page="storefront"] .site-footer { background: var(--surface); }
+html[data-theme="light"] body[data-page="storefront"] .footer-bottom { color: var(--muted); }
+html[data-theme="light"] body[data-page="storefront"] .back-to-top { background: rgba(255, 253, 248, .94); }
+html[data-theme="light"] body[data-page="storefront"] .modal-close { color: #fff9f1; background: rgba(8, 3, 1, .45); }
+html[data-theme="light"] body[data-page="storefront"] .button-outline { background: rgba(255, 253, 248, .55); }
+
+/* Admin light mode */
+html[data-theme="light"] body[data-page="admin-dashboard"],
+html[data-theme="light"] body[data-page="admin-login"],
+html[data-theme="light"] body[data-page="admin-reports"] {
+  --admin-bg: #f6f0e6;
+  --admin-surface: #fffdf8;
+  --admin-surface-2: #faf3e8;
+  --admin-surface-3: #f0e3d2;
+  --admin-border: rgba(112, 70, 23, .30);
+  --admin-border-bright: rgba(143, 91, 17, .58);
+  --admin-gold: #b47716;
+  --admin-gold-bright: #8e570c;
+  --admin-cream: #2b1b10;
+  --admin-muted: #806a58;
+  --admin-muted-light: #665343;
+  --admin-red: #b9574b;
+  --admin-red-soft: rgba(185, 87, 75, .11);
+  --admin-green: #3c8651;
+  --admin-green-soft: rgba(60, 134, 81, .12);
+}
+html[data-theme="light"] body[data-page="admin-dashboard"] .admin-sidebar,
+html[data-theme="light"] body[data-page="admin-login"] .admin-sidebar,
+html[data-theme="light"] body[data-page="admin-reports"] .admin-sidebar { background: #fffaf2; }
+html[data-theme="light"] body[data-page="admin-dashboard"] .admin-topbar,
+html[data-theme="light"] body[data-page="admin-reports"] .admin-topbar { background: rgba(255, 253, 248, .9); }
+html[data-theme="light"] body[data-page="admin-dashboard"] .admin-sidebar-logo-image,
+html[data-theme="light"] body[data-page="admin-login"] .admin-login-logo img,
+html[data-theme="light"] body[data-page="admin-reports"] .admin-sidebar-logo-image { filter: none; }
+html[data-theme="light"] body[data-page="admin-login"] .admin-login-page,
+html[data-theme="light"] body.admin-login-page { background: #f8f1e6; }
+html[data-theme="light"] body[data-page="admin-login"] .admin-login-card { background: rgba(255, 253, 248, .96); box-shadow: 0 22px 70px rgba(77, 45, 18, .14); }
+html[data-theme="light"] body[data-page="admin-login"] .admin-login-card input { background: #fff; }
+html[data-theme="light"] body[data-page="admin-login"] .admin-login-card input::placeholder { color: #9b806b; }
+html[data-theme="light"] body[data-page="admin-dashboard"] .admin-search,
+html[data-theme="light"] body[data-page="admin-dashboard"] .admin-toolbar select { background: #fffaf2; }
+html[data-theme="light"] body[data-page="admin-dashboard"] .admin-product-card { background: #fffaf2; }
+html[data-theme="light"] body[data-page="admin-dashboard"] .admin-sidebar-nav button:hover,
+html[data-theme="light"] body[data-page="admin-dashboard"] .admin-sidebar-bottom > a:hover,
+html[data-theme="light"] body[data-page="admin-dashboard"] .admin-sidebar-bottom > button:hover { background: rgba(180, 119, 22, .09); }
+html[data-theme="light"] body[data-page="admin-dashboard"] .admin-dashboard-page::before { opacity: .45; }
+html[data-theme="light"] .login-theme-toggle { position: fixed; z-index: 10; top: 20px; right: 22px; }
+
+@media (max-width: 760px) {
+  .theme-toggle [data-theme-label] { display: none; }
+  .theme-toggle { width: 34px; padding: 0; }
+  .admin-theme-toggle [data-theme-label], .pos-theme-toggle [data-theme-label] { display: none; }
+  .admin-theme-toggle, .pos-theme-toggle { width: 32px; padding: 0; }
+}
+
+/* Bootstrap 5 bridge for storefront, auth and light-theme surfaces.
+   Bootstrap loads first; these variables make its components use the existing
+   Trippers Coffee tokens. appearance.css overrides this block on dashboards. */
+:root {
+  --bs-body-bg: var(--bg, var(--espresso, #160F0B));
+  --bs-body-color: var(--cream, #F4E6D2);
+  --bs-body-font-family: var(--sans, "Montserrat", Arial, sans-serif);
+  --bs-heading-color: var(--white, var(--cream, #F4E6D2));
+  --bs-secondary-color: var(--muted, #C1A68A);
+  --bs-secondary-bg: var(--surface-soft, #20150F);
+  --bs-tertiary-bg: var(--surface, #291A12);
+  --bs-border-color: var(--border, #50351F);
+  --bs-border-color-translucent: rgba(80, 53, 31, .55);
+  --bs-link-color: var(--gold, #DDA52D);
+  --bs-link-hover-color: var(--gold-bright, #F0BC48);
+  --bs-primary: var(--gold, #DDA52D);
+  --bs-primary-rgb: 221, 165, 45;
+  --bs-primary-fg: var(--espresso, #160F0B);
+  --bs-primary-hover-bg: var(--gold-bright, #F0BC48);
+  --bs-primary-active-bg: #B98524;
+  --bs-secondary: var(--coral, #C96B2C);
+  --bs-light: var(--surface, #291A12);
+  --bs-dark: var(--espresso, #160F0B);
+  --bs-border-radius: 14px;
+  --bs-border-radius-sm: 8px;
+  --bs-border-radius-lg: 18px;
+  --bs-border-radius-xl: 22px;
+  --bs-border-radius-xxl: 28px;
+
+  --bs-btn-primary-color: var(--espresso, #160F0B);
+  --bs-btn-primary-bg: var(--gold, #DDA52D);
+  --bs-btn-primary-border-color: var(--gold, #DDA52D);
+  --bs-btn-primary-hover-color: var(--espresso, #160F0B);
+  --bs-btn-primary-hover-bg: var(--gold-bright, #F0BC48);
+  --bs-btn-primary-hover-border-color: var(--gold-bright, #F0BC48);
+  --bs-btn-primary-active-color: var(--espresso, #160F0B);
+  --bs-btn-primary-active-bg: #B98524;
+  --bs-btn-primary-active-border-color: #B98524;
+
+  --bs-card-bg: var(--surface, #291A12);
+  --bs-card-color: var(--cream, #F4E6D2);
+  --bs-card-border-color: var(--border, #50351F);
+  --bs-card-cap-bg: var(--surface-soft, #20150F);
+
+  --bs-form-control-bg: var(--surface, #291A12);
+  --bs-form-control-color: var(--cream, #F4E6D2);
+  --bs-form-control-border-color: var(--border, #50351F);
+  --bs-form-control-focus-border-color: var(--gold, #DDA52D);
+  --bs-form-control-focus-box-shadow: 0 0 0 .25rem rgba(221, 165, 45, .18);
+  --bs-form-label-color: var(--cream, #F4E6D2);
+  --bs-form-text-color: var(--muted, #C1A68A);
+
+  --bs-table-bg: var(--surface, #291A12);
+  --bs-table-color: var(--cream, #F4E6D2);
+  --bs-table-border-color: var(--border, #50351F);
+  --bs-table-hover-bg: var(--surface-soft, #20150F);
+  --bs-table-hover-color: var(--cream, #F4E6D2);
+
+  --bs-dropdown-bg: var(--surface, #291A12);
+  --bs-dropdown-color: var(--cream, #F4E6D2);
+  --bs-dropdown-border-color: var(--border, #50351F);
+  --bs-dropdown-link-color: var(--cream, #F4E6D2);
+  --bs-dropdown-link-hover-bg: var(--surface-soft, #20150F);
+  --bs-dropdown-link-hover-color: var(--gold-bright, #F0BC48);
+}

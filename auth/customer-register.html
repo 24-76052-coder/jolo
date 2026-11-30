@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Trippers Coffee - Account creation is disabled. Customers sign in with Google. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|staff|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^/]*$/,"");document.querySelector("base").href=(location.protocol==="file:"?"../":(b||"")+"/");})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="shared/assets/images/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <meta name="description" content="Customer accounts are provided by the store. Sign in with Google.">
+  <title>Account Creation Unavailable — Trippers Coffee</title>
+  <link rel="stylesheet" href="shared/assets/css/theme.css">
+  <link rel="stylesheet" href="shared/assets/css/website/site.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-redesign.css">
+  <link rel="stylesheet" href="shared/assets/css/website/premium.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-typography.css">
+  <script src="shared/assets/js/constants.js" defer></script>
+  <script src="shared/assets/js/api.js" defer></script>
+  <script src="shared/assets/js/data-store.js" defer></script>
+  <script src="shared/assets/js/ui.js" defer></script>
+  <script src="shared/assets/js/website/shell.js" defer></script>
+  <script src="shared/assets/js/website/customer-auth.js" defer></script>
+  <script src="shared/assets/js/website/auth-pages.js" defer></script>
+</head>
+<body data-shell data-page="register" class="auth-page auth-centered">
+  <main class="auth-shell auth-shell-customer">
+    <section class="auth-panel" aria-labelledby="register-title">
+      <div class="auth-card auth-card-customer">
+        <img class="auth-card-logo" src="shared/assets/images/logo.png" alt="Trippers Coffee">
+        <p class="auth-card-kicker">CUSTOMER ACCOUNT</p>
+        <h2 id="register-title">Create your account</h2>
+        <p class="auth-intro">Create a Trippers Coffee customer account with your Gmail account. No password to remember.</p>
+        <p class="auth-alert" data-google-status hidden></p>
+        <a class="btn auth-google" id="google-signup" href="api/customer/google/start?mode=signup"><i class="bi bi-google" aria-hidden="true"></i> Sign up with Google</a>
+        <p class="auth-switch">Already have an account? <a href="auth/customer-login.html">Sign in</a></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

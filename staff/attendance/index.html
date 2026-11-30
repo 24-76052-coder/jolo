@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- Trippers Coffee - Staff Attendance module. Access is enforced by staff/_guard.php. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<base href="../../"><script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|staff|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^\/]*$/,"");document.querySelector("base").href=(location.protocol==="file:"?"../../":(b||"")+"/");})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <meta name="description" content="Clock in and out for your Trippers Coffee shift.">
+  <title>Attendance · Trippers Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/assets/css/staff/pos.css">
+  <link rel="stylesheet" href="shared/assets/css/theme.css">
+  <link rel="stylesheet" href="shared/assets/css/manage.css?v=larger-sidebar-logo-20261128">
+  <link rel="stylesheet" href="shared/assets/css/appearance.css?v=appearance-apply-theme-20261127">
+  <link rel="stylesheet" href="shared/assets/css/staff/admin-panel.css?v=larger-sidebar-logo-20261128">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous" defer></script>
+<script src="shared/assets/js/theme.js" defer></script>
+  <script src="shared/assets/js/constants.js" defer></script>
+    <script src="shared/assets/js/api.js" defer></script>
+  <script src="shared/assets/js/data-store.js" defer></script>
+  <script src="shared/assets/js/auth.js" defer></script>
+  <script src="shared/assets/js/ui.js" defer></script>
+  <script src="shared/assets/js/shell.js?v=activity-label-20261128" defer></script>
+  <script src="shared/assets/js/page.js" defer></script>
+  <script src="shared/assets/js/appearance.js?v=appearance-apply-theme-20261127c" defer></script>
+  <script src="shared/assets/js/staff/attendance.js" defer></script>
+  <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-times-20261128">
+</head>
+<body class="cashier-manage-page" data-page="cashier-attendance">
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar" data-shell-sidebar></aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+    <section class="workspace">
+      <header class="topbar" data-shell-topbar></header>
+      <main class="main-content">
+        <div class="manage-page">
+          <div class="manage-head">
+            <div>
+              <p class="manage-kicker">Staff · Shifts</p>
+              <h1 class="manage-title">Attendance</h1>
+              <p class="manage-subtitle">Clock in when your shift starts and out when you finish. Only your own records are shown.</p>
+            </div>
+            <div class="manage-actions">
+              <a class="btn manage-button primary" href="staff/pos/">Open register →</a>
+            </div>
+          </div>
+
+          <div class="manage-grid two">
+            <section class="manage-card padded">
+              <div class="manage-card-head"><div><h2>Today’s shift</h2><p class="manage-hint" id="attendance-today-label">&nbsp;</p></div><span id="attendance-today-badge" class="manage-pill muted">Not timed in</span></div>
+              <div class="manage-grid two" style="margin-top:18px">
+                <div><p class="manage-hint">Time in</p><strong id="attendance-time-in">—</strong></div>
+                <div><p class="manage-hint">Time out</p><strong id="attendance-time-out">—</strong></div>
+                <div><p class="manage-hint">Hours worked</p><strong id="attendance-hours">—</strong></div>
+                <div><p class="manage-hint">Status</p><strong id="attendance-status">Not timed in</strong></div>
+              </div>
+              <div class="manage-actions" style="margin-top:22px">
+                <button class="btn manage-button primary" type="button" id="attendance-in">Time in</button>
+                <button class="btn manage-button secondary" type="button" id="attendance-out">Time out</button>
+                <button class="btn manage-button ghost" type="button" id="attendance-refresh">↻ Refresh</button>
+              </div>
+            </section>
+
+            <section class="manage-card padded">
+              <div class="manage-card-head"><div><h2>Shift summary</h2><p class="manage-hint">Your personal attendance at a glance.</p></div></div>
+              <div class="manage-grid two" style="margin-top:18px">
+                <div><p class="manage-hint">Days recorded</p><strong id="attendance-days">0</strong></div>
+                <div><p class="manage-hint">Total hours</p><strong id="attendance-total-hours">0.00</strong></div>
+                <div><p class="manage-hint">On time</p><strong id="attendance-on-time">0</strong></div>
+                <div><p class="manage-hint">Late</p><strong id="attendance-late">0</strong></div>
+              </div>
+            </section>
+          </div>
+
+          <section class="manage-card padded" style="margin-top:18px">
+            <div class="manage-card-head"><div><h2>My history</h2><p class="manage-hint">Recent clock-ins and clock-outs for your account.</p></div></div>
+            <div class="table-responsive manage-table-wrap" id="attendance-table-wrap" style="margin-top:16px"></div>
+            <div id="attendance-empty" hidden></div>
+          </section>
+        </div>
+      </main>
+    </section>
+  </div>
+</body>
+</html>

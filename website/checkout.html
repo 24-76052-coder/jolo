@@ -1,94 +1,106 @@
 <!doctype html>
+<!-- Trippers Coffee - Checkout: fulfillment, payment method, totals, and the GCash redirect flow. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <script>
-    document.write('<base href="' + (location.protocol === "file:" ? "../" : "/") + '">');
-  </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous" defer></script>
+<base href="../">
+  <script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|staff|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^/]*$/,"");document.querySelector("base").href=(location.protocol==="file:"?"../":(b||"")+"/");})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Order coffee for pickup at Trippers Coffee.">
-  <title>Pickup order — Trippers Coffee</title>
-  <link rel="stylesheet" href="shared/css/theme.css">
-  <link rel="stylesheet" href="website/css/checkout.css">
-  <script src="shared/js/theme.js" defer></script>
-  <script src="shared/js/api.js" defer></script>
-  <script src="shared/js/constants.js" defer></script>
-  <script src="shared/js/catalog.js" defer></script>
-  <script src="shared/js/data-store.js" defer></script>
-  <script src="shared/js/ui.js" defer></script>
-  <script src="website/js/checkout.js" defer></script>
+  <link rel="icon" href="shared/assets/images/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <meta name="description" content="Checkout at Trippers Coffee.">
+  <title>Checkout — Trippers Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/assets/css/theme.css">
+  <link rel="stylesheet" href="shared/assets/css/website/checkout.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-redesign.css">
+  <link rel="stylesheet" href="shared/assets/css/website/premium.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-typography.css">
+  <script src="shared/assets/js/constants.js" defer></script>
+  <script src="shared/assets/js/api.js" defer></script>
+  <script src="shared/assets/js/data-store.js" defer></script>
+  <script src="shared/assets/js/ui.js" defer></script>
+  <script src="shared/assets/js/website/shell.js" defer></script>
+  <script src="shared/assets/js/website/customer-auth.js" defer></script>
+  <script src="shared/assets/js/website/menu-catalog.js" defer></script>
+  <script src="shared/assets/js/website/checkout.js" defer></script>
+  <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-times-20261128">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-polish.css">
 </head>
-<body data-page="checkout" class="checkout-page">
-  <header class="checkout-header">
-    <div class="checkout-header-inner">
-      <a class="checkout-brand" href="/" aria-label="Trippers Coffee home">
-        <img src="shared/images/trippers-logo.svg" alt="Trippers Coffee">
-      </a>
-      <span class="secure-label">Guest pickup order</span>
-      <a class="back-link" href="website/cart.html">← Back to cart</a>
-    </div>
-  </header>
-
+<body data-shell data-page="checkout" class="checkout-page">
   <main class="checkout-main">
     <section class="checkout-form-column" aria-labelledby="checkout-title">
-      <p class="checkout-kicker">Pickup, made simple</p>
-      <h1 id="checkout-title">Order for <em>pickup.</em></h1>
+      <p class="checkout-kicker">Almost yours</p>
+      <h1 id="checkout-title">Complete your <em>order.</em></h1>
+      <a class="back-link checkout-back" href="website/cart.html"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to cart</a>
 
       <form id="checkout-form" novalidate>
         <fieldset>
-          <legend>01 · Pickup details</legend>
-          <div class="pickup-banner"><span>☕</span><p><strong>Order ahead, skip the line.</strong><small>We’ll brew it fresh and have it waiting at the counter.</small></p></div>
-          <label class="full-field" for="pickup-location">Pickup branch
-            <select id="pickup-location" name="location" required>
-              <option>BGC — 5th Ave.</option>
-              <option>Makati — Ayala Ave.</option>
-              <option>QC — Timog Ave.</option>
-            </select>
+          <legend>01 · Fulfillment</legend>
+          <div class="fulfillment-options" role="radiogroup" aria-label="Fulfillment method">
+            <label><input type="radio" name="fulfillment" value="Pickup" checked><span><b>Pickup</b><small>Collect your order at the counter</small></span></label>
+            <label><input type="radio" name="fulfillment" value="Delivery"><span><b>Delivery</b><small><span data-delivery-fee>₱60</span> delivery fee</small></span></label>
+          </div>
+          <label class="full-field" for="pickup-location">Store details <small>(optional)</small>
+            <input id="pickup-location" name="location" type="text" data-store-location placeholder="Optional pickup details">
           </label>
-          <label class="full-field" for="pickup-time">Pickup time
-            <select id="pickup-time" name="pickupTime" required>
-              <option value="ASAP">ASAP — ready in 15–20 min</option>
-              <option value="In 30 minutes">In 30 minutes</option>
-              <option value="In 45 minutes">In 45 minutes</option>
-              <option value="In 1 hour">In 1 hour</option>
-            </select>
-          </label>
+          <div class="delivery-fields" id="delivery-fields" hidden>
+            <label for="address">Delivery address
+              <input id="address" name="address" type="text" autocomplete="street-address" placeholder="Street, building, and unit">
+            </label>
+            <div class="field-grid">
+              <label for="city">City<input id="city" name="city" type="text" autocomplete="address-level2" placeholder="City"></label>
+              <label for="zip">ZIP code<input id="zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="ZIP code"></label>
+            </div>
+          </div>
         </fieldset>
 
         <fieldset>
-          <legend>02 · Contact details</legend>
+          <legend>02 · Customer information</legend>
           <div class="field-grid">
             <label for="first-name">Full name<input id="first-name" name="firstName" type="text" autocomplete="name" placeholder="Your name" required></label>
-            <label for="phone">Phone number<input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="09XX XXX XXXX" required></label>
+            <label for="phone">Contact number<input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="09XX XXX XXXX" required></label>
           </div>
           <label for="email">Email address<input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
         </fieldset>
 
         <fieldset>
-          <legend>03 · Payment</legend>
+          <legend>03 · Payment method</legend>
           <div class="payment-options" role="radiogroup" aria-label="Payment method">
-            <label><input type="radio" name="payment" value="Pay at Pickup" checked><span><b>Pay at Pickup</b><small>Cash or card at counter</small></span></label>
-            <label><input type="radio" name="payment" value="GCash"><span><b>GCash</b><small>Pay securely with GCash</small></span></label>
+            <label><input type="radio" name="payment" value="Pay at Pickup" checked><span><b id="cash-payment-label">Pay at Pickup</b><small id="cash-payment-note">Cash or card at the Trippers counter</small></span></label>
+            <label id="gcash-option" hidden><input type="radio" name="payment" value="GCash"><span><b><i class="bi bi-phone" aria-hidden="true"></i> GCash</b><small>Pay securely online with PayMongo</small></span></label>
+          </div>
+          <p class="checkout-note" id="payment-note"><i class="bi bi-info-circle" aria-hidden="true"></i> Pay at pickup. Online card payments are not enabled.</p>
+          <div class="payment-notice" id="gcash-cancel-notice" hidden>
+            <span><i class="bi bi-clock-history" aria-hidden="true"></i> Your GCash payment was not completed. Your order is saved as pending.</span>
+            <button class="btn button button-outline" id="gcash-retry" type="button">Retry GCash payment</button>
           </div>
           <label for="order-note">Order note <small>(optional)</small><textarea id="order-note" name="note" rows="3" placeholder="Allergies or special instructions"></textarea></label>
         </fieldset>
 
-        <button class="place-order" id="place-order" type="submit">Place pickup order <span>→</span></button>
+        <p class="form-error" data-form-error hidden></p>
+        <button class="place-order" id="place-order" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i>Place Order</button>
       </form>
     </section>
 
     <aside class="order-summary" aria-labelledby="summary-title">
       <div class="summary-card">
         <div class="summary-heading"><h2 id="summary-title">Your order <span id="summary-count">(0)</span></h2><a href="website/cart.html">Edit</a></div>
+        <p class="summary-meta"><strong id="summary-distinct">0</strong> products · <strong id="summary-quantity">0</strong> total items</p>
         <div class="summary-items" id="checkout-summary"></div>
         <div class="summary-empty" id="summary-empty" hidden>Your cart is empty. <a href="website/menu.html">Browse the menu</a></div>
         <div class="summary-totals">
           <div><span>Subtotal</span><strong id="summary-subtotal">₱0</strong></div>
-          <div><span>Tax</span><strong id="summary-tax">₱0</strong></div>
-          <div><span>Pickup</span><strong id="summary-pickup">BGC — 5th Ave. · ASAP</strong></div>
+          <div><span>Tax (estimate)</span><strong id="summary-tax">₱0</strong></div>
+          <div><span>Discount</span><strong id="summary-discount">₱0</strong></div>
+          <div><span>Delivery fee</span><strong id="summary-delivery">Not applicable</strong></div>
           <div class="summary-total"><span>Total</span><strong id="summary-total">₱0</strong></div>
         </div>
-        <p class="pickup-note">No delivery fee — pickup only.</p>
       </div>
     </aside>
   </main>

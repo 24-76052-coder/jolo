@@ -1,115 +1,146 @@
-# Trippers Coffee · three connected workspaces
+# Trippers Coffee
 
-A black-and-gold Trippers Coffee storefront, counter POS, and admin workspace built with semantic HTML, CSS, and vanilla JavaScript. A small Node.js server provides accounts, sessions, role checks, and one shared data source for products, inventory, orders, and attendance. No build step or framework is required.
+Trippers Coffee is a responsive customer storefront and staff system built with native PHP, PDO/MySQL, HTML, CSS, and vanilla JavaScript. It uses Bootstrap 5 and Bootstrap Icons from CDN. There is no Node, React, Laravel, Firebase, or other application framework in the live system.
 
-## Run it
+The application is organized into small server-side layers and front-end modules. Product, category, inventory, supplier, promotion, customer, staff, order, payment, attendance, preference, and audit data live in MySQL. Authentication is session-based, role/status checks are re-read from MySQL on every request, and mutating API requests require a CSRF token.
 
-```bash
-npm start
-```
+## Run with XAMPP
 
-Then visit `http://localhost:4173`. The server listens on `127.0.0.1`; set `PORT` to use another port. Data is written to `data/store.js` automatically. Delete that file while the server is stopped to reset the demo.
+1. Keep this project folder as `C:\xampp2\htdocs\trippers coffee`. The folder name contains a space; all internal URLs are generated from the current URL, so the space is handled automatically.
+2. Start Apache and MySQL in the XAMPP Control Panel.
+3. Open phpMyAdmin at `http://localhost/phpmyadmin/` and import `database/migrations/trippers_coffee_db.sql`. Reimporting does not drop existing data.
+4. Database defaults are `127.0.0.1`, database `trippers_coffee_db`, user `root`, and an empty password. If yours differ, create a private `.env` file in the project root (it is git-ignored) with any of `TRIPPERS_DB_HOST`, `TRIPPERS_DB_PORT`, `TRIPPERS_DB_NAME`, `TRIPPERS_DB_USER`, and `TRIPPERS_DB_PASSWORD` on separate `KEY=value` lines.
+5. Run `php backend/scripts/migrate_trippers_menu.php` to install the six current menu categories, product sizes, and 37 menu items. It is safe to rerun.
+6. For an upgraded database, run the other CLI-only helpers with the same PHP executable:
+   - `php backend/scripts/migrate_product_extras.php`
+   - `php backend/scripts/migrate_user_extras.php`
+   - `php backend/scripts/migrate_enhancements.php`
+   - `php backend/scripts/migrate_admin_modules.php`
+   - `php backend/scripts/migrate_promotion_image.php`
+   - `php backend/scripts/migrate_analytics_reports.php` (enables Reports Center event tracking)
+7. Create or repair the admin account. Set `TRIPPERS_ADMIN_NAME`, `TRIPPERS_ADMIN_EMAIL`, and `TRIPPERS_ADMIN_PASSWORD` (at least 12 characters), then run `php backend/scripts/create_admin.php`. `TRIPPERS_ADMIN_USERNAME` is optional and defaults to `admin`.
+8. Open `http://localhost/trippers%20coffee/`; the root redirects to the staff sign-in page at `auth/login.php`. The customer storefront is at `website/index.html`.
 
-You can also double-click the root `index.html` (or `website/index.html`) to preview the customer site without starting Node. The storefront falls back to the seeded catalog in `shared/js/catalog.js` for browsing and cart previews; checkout and the Admin/Cashier portals still require the Node server.
+The API health check is `http://localhost/trippers%20coffee/api/health`. A connected response confirms PHP can reach MySQL. If it fails, verify the database credentials, PDO MySQL support, and that Apache allows `.htaccess` overrides.
 
-| Workspace | URL | Access |
-| --- | --- | --- |
-| Customer website | `/` | Public, guest checkout |
-| Admin sign in | `/admin/login.html` | Admin account only |
-| Admin dashboard | `/admin/dashboard.html` | Admin session required |
-| Cashier sign in | `/cashier/login.html` | Cashier account only |
-| Counter POS | `/cashier/pos.html` | Cashier session required |
+## Configuration
 
-Server-side page guards redirect unauthorized users to the correct portal sign-in page.
-
-## Roles and demo accounts
-
-There are exactly two management roles: **admin** and **cashier**. Only an admin can create, edit, suspend, or delete cashier accounts; public staff registration has been removed.
-
-| Role | Username | Email | Password |
-| --- | --- | --- | --- |
-| Admin | `admin` | `admin@tripperscoffee.com` | `admin123` |
-| Cashier | `cashier` | `cashier@tripperscoffee.com` | `cashier123` |
-
-Each sign-in page has a demo-fill button. A cashier account cannot sign in through the admin portal, and an admin account cannot sign in through the cashier portal.
-
-### What each workspace can do
-
-- **Customer website** — a pickup-first coffee shop: browse the shared menu, filter by category, search, see best sellers and promotions, customize items, use the cart drawer or cart page, check out as a guest by choosing a branch and pickup time, and review the confirmation page. No delivery, customer account, or loyalty program.
-- **Cashier** — take orders at the POS, customize items, accept cash/card/mobile payments, print receipts, work the live order queue, view personal transaction history, time in/out, and update their own profile and password. Cashiers cannot edit prices, inventory, accounts, or sensitive reports.
-- **Admin** — dashboard, product catalog, inventory adjustments, all orders, cashier account management, sales reports, attendance review, store settings, system health, and audit trail.
-
-## Shared data
-
-All three workspaces read and write the same server-side store:
-
-- `trippersProducts`, `trippersAdminInventory`, and `trippersProductStatus` power the website menu, admin catalog, and POS. Admin catalog edits appear on the website and POS immediately.
-- `trippersOrders` receives both online guest checkout orders and POS sales. A sale decrements stock server-side and records an inventory movement.
-- `trippersAttendance` holds time-in/time-out records. Cashiers only see their own records; admins see the team.
-- `trippersSettings` holds tax and delivery defaults; admin-only platform settings include maintenance mode.
-
-Initial products come from `shared/js/catalog.js`. The browser keeps a local mirror in `localStorage` (`trippersDataMirrorV2`) for guest pages, but the server store is authoritative for management actions.
-
-## Order flow
-
-`New → Confirmed → Preparing → Ready for Pickup → Out for Delivery → Delivered`, plus `Completed` and `Cancelled`.
-
-Online orders start at `New`; POS sales start at `Preparing`. Admin and cashier can advance active orders through the status flow via `/api/orders/:id`. Terminal statuses are `Delivered`, `Completed`, and `Cancelled`.
-
-## Project map
+No `.env` file is required for the default XAMPP setup. When you need overrides, create a private `.env` in the project root (git-ignored). Supported keys:
 
 ```text
-server.js                         Static server, page guards, sessions, and API
-website/
-  index.html                      Home, best sellers, categories, promotions
-  menu.html                       Full catalog with search and sorting
-  cart.html                       Cart review and checkout handoff
-  checkout.html                   Guest checkout
-  order-success.html              Confirmation from local order record
-  css/site.css, css/checkout.css
-  js/site.js, js/checkout.js
-admin/
-  login.html                      Admin-only sign in
-  dashboard.html                  Live metrics and recent activity
-  products.html                   Shared catalog editor
-  inventory.html                  Stock levels and movement history
-  orders.html                     All online and in-store orders
-  cashiers.html                   Cashier account management
-  reports.html                    Sales and product reports
-  attendance.html                 Team shift records
-  settings.html                   Store settings, profile, system health, audit
-  css/admin.css, js/*.js
-cashier/
-  login.html                      Cashier-only sign in
-  pos.html                        Counter POS and live queue
-  orders.html                     Current orders
-  history.html                    Personal transaction history
-  attendance.html                 Personal time clock
-  settings.html                   Personal profile and password
-  css/pos.css, css/queue.css, js/*.js
-shared/
-  css/theme.css                   Theme tokens and toggles
-  css/manage.css                  Shared management components
-  css/login.css                   Sign-in extras
-  images/trippers-logo.svg        Shared logo
-  js/catalog.js                   Seed catalog and categories
-  js/constants.js                 Status flow, helpers, portal routes
-  js/api.js                       Browser API client
-  js/data-store.js                Shared state and local mirror
-  js/auth.js, js/page.js          Role guards and page bootstrap
-  js/shell.js, js/ui.js           Portal shell and UI helpers
-  js/login.js                     Portal sign-in behavior
-data/store.js                     Server-managed store (do not link from HTML)
+TRIPPERS_DB_HOST=127.0.0.1
+TRIPPERS_DB_PORT=3306
+TRIPPERS_DB_NAME=trippers_coffee_db
+TRIPPERS_DB_USER=root
+TRIPPERS_DB_PASSWORD=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=
+GOOGLE_ALLOWED_DOMAIN=gmail.com
 ```
 
-## API overview
+Google Sign-In is optional until configured. Set `GOOGLE_CLIENT_ID` and
+`GOOGLE_CLIENT_SECRET` from a Google Cloud OAuth client. `GOOGLE_REDIRECT_URI`
+is optional when the app runs at one host (it is derived from the current
+request); set it explicitly when the public URL differs from the internal one.
+`GOOGLE_ALLOWED_DOMAIN` defaults to `gmail.com`; set it to `*` to allow any
+Google account. Never commit real credentials to this repository.
 
-Public: `GET /api/catalog`, `POST /api/orders` with `channel: "online"`, `POST /api/auth/forgot`, `GET /api/health`.
+PayMongo GCash is optional. Provide `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET`, and `PAYMONGO_LIVEMODE` through the server environment, or copy `backend/config/payment_secrets.example.php` to `backend/config/payment_secrets.php` and fill it in. The copy is git-ignored; the example file is the documented template. GCash stays hidden until a valid `sk_test_...` or `sk_live_...` key is present.
 
-Authenticated (admin or cashier): `GET /api/auth/me`, `POST /api/auth/logout`, `GET /api/state`, `POST /api/orders` with `channel: "pos"`, `PATCH /api/orders/:id`, `GET /api/attendance`, `POST /api/attendance`, `PATCH /api/profile`.
+Admin bootstrap keys: `TRIPPERS_ADMIN_NAME`, `TRIPPERS_ADMIN_EMAIL`, `TRIPPERS_ADMIN_PASSWORD`, and optional `TRIPPERS_ADMIN_USERNAME`. See the CLI step above.
 
-Admin only: `GET/POST /api/users`, `PATCH/DELETE /api/users/:id`, `GET /api/audit`, `GET /api/system/overview`, `GET/PATCH /api/settings`.
+## Customer accounts
 
-Mutating requests require the CSRF cookie/header pair. Sessions use `HttpOnly`, `SameSite=Lax` cookies; passwords are hashed with scrypt and unique salts. Login attempts are rate limited. This is a demo platform — use HTTPS, a real database, and a production auth provider before handling real transactions.
+Customer accounts can be created and used at `/auth/customer-register.html` and `/auth/customer-login.html` with a verified Gmail account through Google Sign-In. Google sign-up creates a customer-only account automatically from the verified Google profile; no password is issued. Staff accounts are provisioned separately and can keep using email/password at `/auth/login.php`. Password reset email delivery is not configured, so the forgot-password page directs customers to contact the store administrator.
 
-Product photography uses Unsplash URLs and typography uses Google Fonts. Replace those URLs with your own assets for a production launch.
+To enable Google Sign-In, create an OAuth client in Google Cloud with an authorized redirect URI matching `GOOGLE_REDIRECT_URI`, then add the keys above to the private `.env` file. If it is not configured, the Google button shows a safe “not configured yet” message on the sign-in page.
+
+## Workspaces and clean URLs
+
+| Area | URL | Access |
+| --- | --- | --- |
+| Staff sign-in | `/auth/login.php` | Public |
+| Customer sign-in | `/auth/customer-login.html` | Public |
+| Customer registration (email and password) | `/auth/customer-register.html` | Public |
+| Forgot password | `/auth/forgot-password.html` | Public stub with administrator contact message |
+| Customer storefront | `/website/index.html`, `/website/menu.html`, `/website/cart.html` | Public |
+| Customer account, checkout, order success | `/website/account.html`, `/website/checkout.html`, `/website/order-success.html` | Customer only |
+| Admin modules | `/admin/<module>/` | Admin only |
+| Staff modules | `/staff/<module>/` | Staff only |
+
+The persisted role value remains `cashier` for database compatibility, but all visible labels and public URLs use **Staff**. `/cashier/...` URLs redirect to `/staff/...`.
+
+Admin modules: `dashboard`, `products`, `categories`, `inventory`, `suppliers`, `orders`, `customers`, `payments`, `transactions`, `cashiers`, `attendance`, `activity-logs`, `reports`, `settings`.
+
+Staff modules: `pos`, `orders`, `history`, `attendance`, `settings`.
+
+Admin and staff accounts are created only by an administrator or the CLI bootstrap script. Public registration always creates an active `customer` account; role and status values submitted by a browser are ignored.
+
+## Project layout
+
+```text
+auth/                     Staff and customer sign-in pages
+admin/<module>/           Admin module pages; guarded by admin/_guard.php
+staff/<module>/           Staff module pages; guarded by staff/_guard.php
+website/                  Customer storefront pages; guarded where needed
+backend/
+  api/                    Front controller and generated route table
+  actions/                Thin per-route action files
+  controllers/            Module controllers called by actions
+  models/                 PDO-backed data models and single database factory
+  services/               Transactional order and report services
+  middleware/             Session, CSRF, and role checks
+  helpers/                URL, response, settings, and audit helpers
+  validation/             Shared input rules
+  config/                 Database credentials and centralized paths
+  includes/               Bootstrap loader
+  scripts/                CLI-only setup and migration helpers
+database/migrations/      Canonical schema plus upgrade scripts (archive/ = already applied)
+docs/                     Architecture, database review, and schema notes
+shared/assets/
+  css/                    Shared, admin, staff, and website styles
+  js/                     Shared, admin, staff, and website scripts
+  images/                 All live images in one flat folder
+uploads/                  products, categories, promotions, profiles
+```
+
+Only `backend/api/index.php` is executable over HTTP. All other backend directories and `database/` are denied by `.htaccess`. `uploads/.htaccess` disables indexes and code execution.
+
+See `docs/PROJECT_STRUCTURE.md` for the request flow, layer responsibilities, CSS load order, and where to add new endpoints, pages, or database changes.
+
+## Backend design
+
+- `backend/includes/bootstrap.php` loads configuration, helpers, middleware, models, and services once.
+- `backend/models/Database.php` is the only PDO connection factory.
+- `backend/api/routes.php` is the single route table; each route delegates to a thin action in `backend/actions/` and then a controller.
+- Async requests return JSON with a fresh `csrfToken`. Traditional form requests redirect after success.
+- `project_base_path()`, `app_url()`, `asset_url()`, `upload_url()`, and `api_url()` centralize deployment paths. Browser routing is centralized in `shared/assets/js/constants.js`.
+- Session cookie: `trippers_session`. CSRF header: `X-CSRF-Token`. CSRF JSON field: `csrfToken`.
+- Order totals, option prices, tax, and delivery fees are recalculated server-side. Checkout/POS uses transactions and row locking; browser-submitted totals are never trusted.
+- Uploads use validated types and generated names through `backend/config/paths.php`. Existing database image URLs are stored as-is.
+
+## Appearance
+
+The customer site uses a cinematic espresso-and-gold presentation layer with a centralized, customer-only typography system in `shared/assets/css/website/customer-typography.css`: Cormorant Garamond headings, Montserrat body text, and Montserrat Bold buttons across a responsive type scale. Admin and Staff dashboards are not affected. Its visible sections are Home, About Us, Menu, Best Sellers, and Contact. Menu categories, products, prices, availability, and best sellers come from MySQL; Best Sellers shows a truthful empty state until completed orders exist. Promotion records remain available to the Promotion API and the Reports Center, but there is no customer-facing promotion section. Nine coordinated theme presets remain available in the shared theme layer. All live images are in the single flat folder `shared/assets/images/`: `logo.png`, `backg.png`, and `favicon.ico`.
+
+## Local verification
+
+Useful checks from the project root:
+
+```powershell
+Get-ChildItem -Recurse -File -Filter *.php | ForEach-Object { php -l $_.FullName }
+Get-ChildItem shared/assets/js -Recurse -File -Filter *.js | ForEach-Object { node --check $_.FullName }
+```
+
+Browser click-through is not automated in this repository. API and page regression can be performed with HTTP requests that submit the `csrfToken` from `/api/auth/me` in the `X-CSRF-Token` header. Password-reset delivery is intentionally a stub: `Password reset delivery is not configured. Contact the store administrator.`
+
+## Reports Center
+
+The admin Reports Center is `/admin/reports/`. It opens in a friendly **What Happened?** summary with actual historical data and a **What's Next?** view with clearly labelled estimates. Both views switch without a page reload. The existing detailed report library (overview, conversion funnel, traffic, sales, products, customers, orders, inventory, payments, staff activity, attendance, and promotions) remains available from **Detailed reports**. Reports and forecasts require the Admin role and query MySQL through prepared PDO statements.
+
+Forecasts come from `/api/reports/forecast?horizon=7|14|30|90`. The model uses the last complete days of paid delivered/completed orders and current stock, excludes today's partial day, applies a capped recent-versus-earlier pace adjustment only when both halves have records, and returns its method with every response. When there are fewer than five paid completed orders or fewer than three sales days, it returns null estimates and an explanation instead of invented values or accuracy scores.
+
+For an existing database, run `php backend/scripts/migrate_analytics_reports.php` once (the full schema also creates these tables for new installs). The helper creates the analytics tables, removes duplicate completed-order events, and adds a unique order/event index. New installs will begin accumulating first-party events after deployment; earlier website visits cannot be reconstructed. Browser IDs are random UUIDs stored locally, page URLs omit query strings, event keys prevent retries from double counting, sign-ins are recorded only after verification, and conversion uses the visitor ID attached to that online order's session.
+
+Revenue includes orders in `Delivered` or `Completed` status whose payment record is `paid`. Average order value is that revenue divided by those orders. Funnel stages use distinct visitor IDs who reached each milestone, the earlier milestones, and the stages in chronological order within the selected period; raw event counts remain separate, stage conversion is current unique visitors divided by the previous stage, and drop-off is the previous count minus the current count. The storefront requires sign-in for cart actions, so the sign-in stage also accepts an authenticated cart addition when no sign-in event was recorded (for example, an already signed-in customer). Inventory quantities and value are current snapshots; stock movement summaries use dated inventory transactions. Historical cart abandonment is not available from the existing cart schema, so the report identifies it as unmeasured rather than estimating it.

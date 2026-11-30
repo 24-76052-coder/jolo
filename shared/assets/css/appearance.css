@@ -1,0 +1,628 @@
+/* ==========================================================================
+   Trippers Coffee — shared appearance engine
+   Every customizable colour is a CSS custom property. JavaScript writes these
+   variables to :root, so every admin page restyles instantly and persists.
+   Loaded after admin.css / theme.css / manage.css.
+   ========================================================================== */
+
+:root {
+  /* ---- the nine theme colours (Espresso Gold default) ---- */
+  --bg-main: #1C140F;
+  --bg-sidebar: #21170F;
+  --bg-header: #1A120D;
+  --bg-card: #302116;
+  --bg-secondary: #38271B;
+  --color-primary: #DFA52E;
+  --color-secondary: #C96B2C;
+  --text-primary: #F3E3CE;
+  --text-secondary: #BDA083;
+
+  /* ---- supporting surfaces ---- */
+  --bg-hover: #49301D;
+  --border-color: #50351F;
+  --border-bright: #76502E;
+  --color-primary-hover: #F0BC48;
+  --color-secondary-hover: #D97F3C;
+  --text-muted: #94765C;
+  --color-caramel: #D9A066;
+  --color-clay: #C9824A;
+  --color-caramel-dark: #8B5A33;
+
+  /* ---- theme-derived button colours ---- */
+  --btn-primary-bg: #DDA52D;
+  --btn-primary-text: #241609;
+  --btn-primary-hover: #E7B445;
+  --btn-primary-active: #B98524;
+  --btn-secondary-bg: #352318;
+  --btn-secondary-text: #DDA52D;
+  --btn-secondary-hover: #49301D;
+  --btn-secondary-border: #DDA52D;
+  --btn-danger: #C85B45;
+  --btn-danger-text: #FFF8EF;
+  --btn-danger-hover: #D2735D;
+  --btn-warning: #E0A93A;
+  --btn-warning-text: #241609;
+  --btn-warning-hover: #E7B752;
+  --btn-success: #68A879;
+  --btn-success-text: #241609;
+  --btn-success-hover: #7BB98B;
+  --btn-border: #50351D;
+  --btn-disabled-bg: #2A1B12;
+  --btn-disabled-text: #8A6E57;
+
+  /* ---- status colours ---- */
+  --status-available: #7FAE86;
+  --status-low: #DFA52E;
+  --status-out: #B85C4A;
+  --status-completed: #7FAE86;
+  --status-cancelled: #B85C4A;
+  --status-available-text: #A9C69F;
+  --status-out-text: #D98A76;
+
+  /* ---- rgb triplets for translucent tints ---- */
+  --color-primary-rgb: 223, 165, 46;
+  --color-secondary-rgb: 201, 107, 44;
+  --text-primary-rgb: 243, 227, 206;
+  --border-color-rgb: 80, 53, 31;
+  --bg-main-rgb: 22, 15, 11;
+  --bg-sidebar-rgb: 32, 21, 15;
+  --bg-header-rgb: 26, 17, 12;
+  --bg-card-rgb: 41, 26, 18;
+  --bg-secondary-rgb: 53, 35, 24;
+  --status-available-rgb: 127, 174, 134;
+  --status-out-rgb: 184, 92, 74;
+
+  /* ---- chart series: derived from the active theme by appearance.js ---- */
+  --report-series-0: var(--color-primary);
+  --report-series-1: var(--color-secondary);
+  --report-series-2: var(--btn-success);
+  --report-series-3: var(--btn-warning);
+  --report-series-4: var(--btn-danger);
+  --report-series-5: var(--color-primary-hover);
+  --report-series-6: var(--color-caramel);
+  --report-series-7: var(--color-clay);
+  --report-series-8: var(--status-available);
+  --report-series-9: var(--status-low);
+  --report-series-10: var(--status-out);
+  --report-series-11: var(--text-secondary);
+
+  /* ---- shape, spacing and type ---- */
+  --ui-radius: 14px;
+  --ui-gap: 14px;
+  --card-pad-y: 18px;
+  --card-pad-x: 20px;
+  --stat-min-height: 152px;
+  --main-pad-top: 30px;
+  --font-body: "Montserrat", Arial, sans-serif;
+  --font-heading: "Cormorant Garamond", Georgia, serif;
+
+  /* Legacy aliases used by the staff sign-in page. */
+  --gold: var(--color-primary);
+  --gold-bright: var(--color-primary-hover, #F0BC48);
+  --bg: var(--bg-main);
+  --panel: var(--bg-card);
+  --line: var(--border-color);
+  --text: var(--text-primary);
+  --muted: var(--text-secondary);
+}
+
+/* Re-map the legacy admin tokens onto the new variables. The extra
+   html[data-theme] selector keeps this authoritative in light mode too. */
+html[data-theme] body[data-page^="admin-"] {
+  --admin-bg: var(--bg-main);
+  --admin-surface: var(--bg-card);
+  --admin-surface-2: var(--bg-sidebar);
+  --admin-surface-3: var(--bg-secondary);
+  --admin-border: var(--border-color);
+  --admin-border-bright: var(--border-bright);
+  --admin-gold: var(--color-primary);
+  --admin-gold-bright: var(--color-primary-hover);
+  --admin-orange: var(--color-secondary);
+  --admin-cream: var(--text-primary);
+  --admin-muted: var(--text-muted);
+  --admin-muted-light: var(--text-secondary);
+  --admin-red: var(--btn-danger);
+  --admin-green: var(--btn-success);
+  --admin-serif: var(--font-heading);
+  --admin-sans: var(--font-body);
+}
+
+body[data-page^="admin-"] {
+  color: var(--text-primary);
+  background: var(--bg-main);
+  font-family: var(--font-body);
+}
+
+/* Global structural surfaces ------------------------------------------------ */
+html[data-theme] body[data-page^="admin-"] .admin-sidebar { background: var(--bg-sidebar); border-color: var(--border-color); }
+html[data-theme] body[data-page^="admin-"] .admin-topbar { background: var(--bg-header); border-color: var(--border-color); }
+html[data-theme] body[data-page^="admin-"] .manage-card,
+html[data-theme] body[data-page^="admin-"] .admin-dashboard-card { background: var(--bg-card); border-color: var(--border-color); }
+html[data-theme] body[data-page^="admin-"] .manage-input,
+html[data-theme] body[data-page^="admin-"] .manage-select,
+html[data-theme] body[data-page^="admin-"] .manage-textarea,
+html[data-theme] body[data-page^="admin-"] .admin-toolbar select,
+html[data-theme] body[data-page^="admin-"] select option { color: var(--text-primary); background-color: var(--bg-secondary); }
+html[data-theme] body[data-page^="admin-"] .admin-topbar-search,
+html[data-theme] body[data-page^="admin-"] .admin-theme-toggle,
+html[data-theme] body[data-page^="admin-"] .admin-notification-link,
+html[data-theme] body[data-page^="admin-"] .admin-view-site { background: var(--bg-card); border-color: var(--border-color); }
+html[data-theme] body[data-page^="admin-"] .admin-page-heading h1,
+html[data-theme] body[data-page^="admin-"] .manage-card-head h2,
+html[data-theme] body[data-page^="admin-"] .manage-modal-head h2 { font-family: var(--font-heading); color: var(--text-primary); }
+
+/* Global buttons — every admin action button follows the button palette ----- */
+body[data-page^="admin-"] .manage-button.primary,
+body[data-page^="admin-"] .admin-gold-button,
+body[data-page^="admin-"] .btn-primary,
+body[data-page^="admin-"] button[type="submit"]:not(.manage-button.secondary):not(.manage-button.ghost) {
+  color: var(--btn-primary-text);
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+}
+body[data-page^="admin-"] .manage-button.primary:hover,
+body[data-page^="admin-"] .admin-gold-button:hover,
+body[data-page^="admin-"] .btn-primary:hover,
+body[data-page^="admin-"] button[type="submit"]:not(.manage-button.secondary):not(.manage-button.ghost):hover {
+  color: var(--btn-primary-text);
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
+}
+body[data-page^="admin-"] .manage-button.secondary,
+body[data-page^="admin-"] .manage-button.ghost,
+body[data-page^="admin-"] .admin-outline-button,
+body[data-page^="admin-"] .btn-secondary {
+  color: var(--btn-secondary-text);
+  background: var(--btn-secondary-bg);
+  border-color: var(--btn-secondary-border);
+}
+body[data-page^="admin-"] .manage-button.secondary:hover,
+body[data-page^="admin-"] .manage-button.ghost:hover,
+body[data-page^="admin-"] .admin-outline-button:hover,
+body[data-page^="admin-"] .btn-secondary:hover {
+  color: var(--btn-secondary-text);
+  background: var(--btn-secondary-hover);
+  border-color: var(--btn-secondary-text);
+}
+body[data-page^="admin-"] .manage-button.primary:active,
+body[data-page^="admin-"] .admin-gold-button:active,
+body[data-page^="admin-"] .btn-primary:active {
+  color: var(--btn-primary-text);
+  background: var(--btn-primary-active);
+  border-color: var(--btn-primary-active);
+}
+body[data-page^="admin-"] .manage-button.danger,
+body[data-page^="admin-"] .btn-danger {
+  color: var(--btn-danger-text);
+  background: var(--btn-danger);
+  border-color: var(--btn-danger);
+}
+body[data-page^="admin-"] .manage-button.danger:hover,
+body[data-page^="admin-"] .btn-danger:hover { background: var(--btn-danger-hover); border-color: var(--btn-danger-hover); }
+body[data-page^="admin-"] .manage-button.warning,
+body[data-page^="admin-"] .btn-warning {
+  color: var(--btn-warning-text);
+  background: var(--btn-warning);
+  border-color: var(--btn-warning);
+}
+body[data-page^="admin-"] .manage-button.warning:hover,
+body[data-page^="admin-"] .btn-warning:hover { background: var(--btn-warning-hover); border-color: var(--btn-warning-hover); }
+body[data-page^="admin-"] .manage-button.success,
+body[data-page^="admin-"] .btn-success {
+  color: var(--btn-success-text);
+  background: var(--btn-success);
+  border-color: var(--btn-success);
+}
+body[data-page^="admin-"] .manage-button.success:hover,
+body[data-page^="admin-"] .btn-success:hover { background: var(--btn-success-hover); border-color: var(--btn-success-hover); }
+body[data-page^="admin-"] .manage-button:disabled,
+body[data-page^="admin-"] .manage-button[disabled],
+body[data-page^="admin-"] .btn:disabled {
+  color: var(--btn-disabled-text);
+  background: var(--btn-disabled-bg);
+  border-color: var(--border-color);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+body[data-page^="admin-"] .manage-button { border-radius: var(--ui-radius); }
+
+/* Staff sign-in lives on the root page, not an admin page. */
+body:not([data-page]) {
+  color: var(--text-primary);
+  background-color: var(--bg-main);
+  background-image: linear-gradient(90deg, rgba(var(--bg-main-rgb), .97) 0%, rgba(var(--bg-main-rgb), .88) 31%, rgba(var(--bg-main-rgb), .5) 57%, rgba(var(--bg-main-rgb), .16) 100%), linear-gradient(0deg, rgba(var(--bg-main-rgb), .34), transparent 44%), url("../images/backg.png");
+  font-family: var(--font-body);
+}
+body:not([data-page]) .card {
+  border-color: rgba(var(--color-primary-rgb), .36);
+  background: rgba(var(--bg-card-rgb), .90);
+}
+body:not([data-page]) .brand-name,
+body:not([data-page]) h1 { font-family: var(--font-heading); }
+body:not([data-page]) .login-input,
+body:not([data-page]) .pw button {
+  color: var(--text-primary);
+  border-color: rgba(var(--border-color-rgb), .72);
+  background: rgba(var(--bg-main-rgb), .55);
+}
+body:not([data-page]) .login-input:focus,
+body:not([data-page]) .pw:focus-within .login-input,
+body:not([data-page]) .pw:focus-within button { border-color: var(--color-primary); }
+body:not([data-page]) .error { color: var(--status-out-text); }
+body:not([data-page]) .demo button {
+  color: var(--text-primary);
+  border-color: rgba(var(--border-color-rgb), .7);
+  background: rgba(var(--color-primary-rgb), .06);
+}
+body:not([data-page]) .demo button:hover {
+  border-color: var(--color-primary);
+  background: rgba(var(--color-primary-rgb), .14);
+}
+body:not([data-page]) .demo-role i { color: var(--color-primary); }
+button.submit {
+  color: var(--btn-primary-text);
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+}
+button.submit:hover { background: var(--btn-primary-hover); border-color: var(--btn-primary-hover); }
+button.submit:active { background: var(--btn-primary-active); border-color: var(--btn-primary-active); }
+button.submit:disabled { color: var(--btn-disabled-text); background: var(--btn-disabled-bg); border-color: var(--border-color); }
+
+/* Sidebar style ------------------------------------------------------------- */
+body[data-page^="admin-"].admin-sidebar-fixed .admin-sidebar-collapse { display: none !important; }
+@media (min-width: 801px) {
+  body[data-page^="admin-"].admin-sidebar-fixed .admin-sidebar { width: 286px; }
+  body[data-page^="admin-"].admin-sidebar-fixed .admin-workspace { margin-left: 286px; }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  body[data-page^="admin-"].admin-sidebar-fixed .admin-sidebar { width: 250px; }
+  body[data-page^="admin-"].admin-sidebar-fixed .admin-workspace { margin-left: 250px; }
+}
+
+/* ==========================================================================
+   Preset-only Appearance tab (Admin + Cashier settings)
+   ========================================================================== */
+
+.settings-tabs { margin-bottom: var(--ui-gap); }
+.manage-tab.active { color: var(--btn-primary-text); background: var(--btn-primary-bg); }
+[data-settings-panel] { scroll-margin-top: 92px; }
+
+.appearance-settings .manage-card-head { align-items: center; }
+.appearance-settings .manage-card-head > div { min-width: 0; }
+.appearance-head-icon {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(var(--color-primary-rgb), .28);
+  border-radius: calc(var(--ui-radius) - 4px);
+  color: var(--color-primary);
+  background: rgba(var(--color-primary-rgb), .10);
+  font-size: 17px;
+}
+.appearance-current-label {
+  padding: 5px 10px;
+  border: 1px solid rgba(var(--color-primary-rgb), .38);
+  border-radius: 999px;
+  color: var(--color-primary);
+  background: rgba(var(--color-primary-rgb), .09);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  white-space: nowrap;
+}
+.appearance-body { min-width: 0; }
+.appearance-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, .85fr);
+  gap: var(--ui-gap);
+  align-items: start;
+}
+.appearance-theme-column, .appearance-preview-column { min-width: 0; }
+.appearance-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.appearance-section-label small { color: var(--text-muted); font-size: 9px; font-weight: 600; letter-spacing: .03em; text-transform: none; }
+.appearance-section-label > i { color: var(--color-primary); font-size: 13px; }
+
+/* Nine selectable theme cards. */
+.appearance-theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.appearance-theme-card {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: calc(var(--ui-radius) - 2px);
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.appearance-theme-card:hover {
+  border-color: var(--color-primary);
+  background: var(--bg-hover);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .14);
+  transform: translateY(-2px);
+}
+.appearance-theme-card.is-selected {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary) inset, 0 10px 24px rgba(0, 0, 0, .16);
+}
+.appearance-theme-card:focus-visible { outline: 2px solid var(--color-primary-hover); outline-offset: 2px; }
+.appearance-theme-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.appearance-theme-dot {
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), .15);
+}
+.appearance-theme-name { flex: 1 1 auto; overflow: hidden; font-size: 11px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.appearance-theme-check { flex: 0 0 auto; color: var(--color-primary); font-size: 15px; opacity: 0; transition: opacity .18s ease; }
+.appearance-theme-card.is-selected .appearance-theme-check { opacity: 1; }
+.appearance-theme-palette {
+  display: flex;
+  height: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(var(--border-color-rgb), .7);
+  border-radius: 999px;
+}
+.appearance-theme-palette i { flex: 1 1 0; min-width: 0; }
+.appearance-theme-samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.appearance-sample { min-width: 0; text-align: center; }
+.appearance-sample i {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 24px;
+  border: 1px solid rgba(var(--border-color-rgb), .6);
+  border-radius: 6px;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+}
+.appearance-sample small { display: block; overflow: hidden; margin-top: 4px; color: var(--text-muted); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.appearance-theme-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.appearance-theme-buttons span {
+  overflow: hidden;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 8px;
+  font-weight: 800;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Live preview uses the applied variables, not copies of the palette. */
+.appearance-demo {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  min-height: 292px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: calc(var(--ui-radius) - 2px);
+  background: var(--bg-main);
+}
+.appearance-demo-sidebar {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding: 12px 8px;
+  border-right: 1px solid var(--border-color);
+  background: var(--bg-sidebar);
+}
+.appearance-demo-brand { margin-bottom: 8px; color: var(--text-primary); font-family: var(--font-heading); font-size: 10px; white-space: nowrap; }
+.appearance-demo-brand i { margin-right: 4px; color: var(--color-primary); }
+.appearance-demo-nav {
+  overflow: hidden;
+  padding: 6px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 8px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.appearance-demo-nav i { margin-right: 4px; }
+.appearance-demo-nav.is-active {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  box-shadow: inset 2px 0 0 var(--color-primary);
+}
+.appearance-demo-nav.is-active i { color: var(--color-primary); }
+.appearance-demo-main { min-width: 0; }
+.appearance-demo-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-header);
+}
+.appearance-demo-topbar span { overflow: hidden; color: var(--text-muted); font-size: 7px; font-weight: 800; letter-spacing: .09em; text-overflow: ellipsis; white-space: nowrap; }
+.appearance-demo-topbar i { color: var(--color-primary); font-size: 10px; }
+.appearance-demo-content { padding: 12px; }
+.appearance-demo-kicker { margin: 0 0 3px; color: var(--color-primary); font-size: 7px; font-weight: 800; letter-spacing: .16em; }
+.appearance-demo-content h3 { margin: 0 0 10px; color: var(--text-primary); font-family: var(--font-heading); font-size: 16px; }
+.appearance-demo-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.appearance-demo-stats > span {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--bg-card);
+}
+.appearance-demo-stats small { display: block; overflow: hidden; color: var(--text-muted); font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+.appearance-demo-stats strong { display: block; overflow: hidden; margin-top: 3px; color: var(--text-primary); font-family: var(--font-heading); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.appearance-demo-stats > span:first-child strong { color: var(--color-primary); }
+.appearance-demo-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: center; margin-bottom: 10px; }
+.appearance-demo-input {
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  font-size: 8px;
+}
+.appearance-demo-button {
+  min-height: 26px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 8px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.appearance-demo-button.primary { color: var(--btn-primary-text); background: var(--btn-primary-bg); border-color: var(--btn-primary-bg); }
+.appearance-demo-button.secondary { color: var(--btn-secondary-text); background: var(--btn-secondary-bg); border-color: var(--btn-secondary-border); }
+.appearance-demo-status { display: flex; flex-wrap: wrap; gap: 5px; }
+.appearance-demo-status span { padding: 3px 7px; border-radius: 999px; font-size: 7px; font-weight: 800; }
+.appearance-demo-status .good { color: var(--status-available-text); background: rgba(var(--status-available-rgb), .18); }
+.appearance-demo-status .warn { color: var(--color-primary-hover); background: rgba(var(--color-primary-rgb), .16); }
+.appearance-demo-status .bad { color: var(--status-out-text); background: rgba(var(--status-out-rgb), .18); }
+.appearance-preview-note { margin: 10px 0 0; color: var(--text-muted); font-size: 9px; }
+.appearance-preview-note strong { color: var(--color-primary); }
+.appearance-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+.appearance-save-status { color: var(--btn-success); font-size: 9px; }
+.appearance-save-status i { margin-right: 4px; }
+.appearance-save-status .is-pending { color: var(--color-primary); }
+.appearance-save-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.appearance-save-row .manage-button { min-height: 34px; padding: 0 12px; font-size: 10px; }
+.appearance-save-row .manage-button:disabled {
+  color: var(--btn-disabled-text);
+  background: var(--btn-disabled-bg);
+  border-color: var(--border-color);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 1180px) {
+  .appearance-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .appearance-theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 460px) {
+  .appearance-theme-grid { grid-template-columns: 1fr; }
+  .appearance-theme-samples { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .appearance-demo { grid-template-columns: 74px minmax(0, 1fr); }
+  .appearance-demo-controls { grid-template-columns: minmax(0, 1fr); }
+  .appearance-save-actions { width: 100%; }
+  .appearance-save-actions .manage-button { flex: 1 1 0; }
+  .appearance-head-icon { display: none; }
+}
+
+/* ==========================================================================
+   Bootstrap 5 bridge
+   Bootstrap is loaded before the Trippers stylesheets. These variables let
+   Bootstrap components inherit the live dashboard theme without replacing any
+   custom layout rules. appearance.js writes the source variables inline, so
+   these references stay in sync with all nine presets and light/dark modes.
+   ========================================================================== */
+:root {
+  --bs-body-bg: var(--bg-main, #160F0B);
+  --bs-body-bg-rgb: var(--bg-main-rgb, 22, 15, 11);
+  --bs-body-color: var(--text-primary, #F4E6D2);
+  --bs-body-color-rgb: var(--text-primary-rgb, 244, 230, 210);
+  --bs-body-font-family: var(--font-body, "Montserrat", Arial, sans-serif);
+  --bs-heading-color: var(--text-primary, #F4E6D2);
+  --bs-secondary-color: var(--text-secondary, #C1A68A);
+  --bs-secondary-bg: var(--bg-secondary, #352318);
+  --bs-tertiary-bg: var(--bg-card, #291A12);
+  --bs-border-color: var(--border-color, #50351F);
+  --bs-border-color-translucent: rgba(var(--border-color-rgb, 80, 53, 31), .55);
+  --bs-link-color: var(--color-primary, #DDA52D);
+  --bs-link-hover-color: var(--gold-bright, #F0BC48);
+  --bs-primary: var(--color-primary, #DDA52D);
+  --bs-primary-rgb: var(--color-primary-rgb, 221, 165, 45);
+  --bs-primary-fg: var(--btn-primary-text, #241609);
+  --bs-primary-hover-bg: var(--gold-bright, #F0BC48);
+  --bs-primary-active-bg: var(--btn-primary-active, #B98524);
+  --bs-secondary: var(--color-secondary, #C96B2C);
+  --bs-secondary-rgb: var(--color-secondary-rgb, 201, 107, 44);
+  --bs-light: var(--bg-card, #291A12);
+  --bs-dark: var(--bg-main, #160F0B);
+  --bs-border-radius: var(--ui-radius, 14px);
+  --bs-border-radius-sm: 8px;
+  --bs-border-radius-lg: 18px;
+  --bs-border-radius-xl: 22px;
+  --bs-border-radius-xxl: 28px;
+
+  --bs-btn-primary-color: var(--btn-primary-text, #241609);
+  --bs-btn-primary-bg: var(--btn-primary-bg, #DDA52D);
+  --bs-btn-primary-border-color: var(--btn-primary-bg, #DDA52D);
+  --bs-btn-primary-hover-color: var(--btn-primary-text, #241609);
+  --bs-btn-primary-hover-bg: var(--gold-bright, #F0BC48);
+  --bs-btn-primary-hover-border-color: var(--gold-bright, #F0BC48);
+  --bs-btn-primary-active-color: var(--btn-primary-text, #241609);
+  --bs-btn-primary-active-bg: var(--btn-primary-active, #B98524);
+  --bs-btn-primary-active-border-color: var(--btn-primary-active, #B98524);
+
+  --bs-card-bg: var(--bg-card, #291A12);
+  --bs-card-color: var(--text-primary, #F4E6D2);
+  --bs-card-border-color: var(--border-color, #50351F);
+  --bs-card-cap-bg: var(--bg-header, #1A110C);
+
+  --bs-form-control-bg: var(--bg-secondary, #352318);
+  --bs-form-control-color: var(--text-primary, #F4E6D2);
+  --bs-form-control-border-color: var(--border-color, #50351F);
+  --bs-form-control-focus-border-color: var(--color-primary, #DDA52D);
+  --bs-form-control-focus-box-shadow: 0 0 0 .25rem rgba(var(--color-primary-rgb, 221, 165, 45), .18);
+  --bs-form-label-color: var(--text-primary, #F4E6D2);
+  --bs-form-text-color: var(--text-secondary, #C1A68A);
+
+  --bs-table-bg: var(--bg-card, #291A12);
+  --bs-table-color: var(--text-primary, #F4E6D2);
+  --bs-table-border-color: var(--border-color, #50351F);
+  --bs-table-hover-bg: var(--bg-hover, #49301D);
+  --bs-table-hover-color: var(--text-primary, #F4E6D2);
+
+  --bs-dropdown-bg: var(--bg-card, #291A12);
+  --bs-dropdown-color: var(--text-primary, #F4E6D2);
+  --bs-dropdown-border-color: var(--border-color, #50351F);
+  --bs-dropdown-link-color: var(--text-primary, #F4E6D2);
+  --bs-dropdown-link-hover-bg: var(--bg-hover, #49301D);
+  --bs-dropdown-link-hover-color: var(--gold-bright, #F0BC48);
+}
+
+/* Profile photos replace the initials in the shared sidebar and top bar. */
+.admin-user-avatar.has-avatar-image,
+.topbar-user-avatar.has-avatar-image,
+.cashier-avatar.has-avatar-image {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: transparent;
+}

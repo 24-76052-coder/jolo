@@ -1,9 +1,0 @@
-{
-  "name": "trippers-coffee",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Trippers Coffee customer website, admin portal, and cashier POS with a shared Node backend",
-  "scripts": {
-    "start": "node server.js"
-  }
-}

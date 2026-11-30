@@ -1,116 +1,121 @@
 <!doctype html>
+<!-- Trippers Coffee - Storefront home: hero, category cards, featured picks, best sellers, About Us, and contact. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <script>
-    document.write('<base href="' + (location.protocol === "file:" ? "../" : "/") + '">');
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous" defer></script>
+  <base href="../">
+  <script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|staff|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^/]*$/,"");document.querySelector("base").href=(location.protocol==="file:"?"../":(b||"")+"/");})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Trippers Coffee — good coffee, good trips, good memories.">
-  <title>Trippers Coffee · Your Next Favorite Stop</title>
+  <link rel="icon" href="shared/assets/images/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <meta name="description" content="Trippers Coffee — good coffee, good trips, good memories. Browse the menu and order ahead.">
+  <title>Trippers Coffee · Your Next Favorite Coffee Stop</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="shared/css/theme.css">
-  <link rel="stylesheet" href="website/css/site.css">
-  <script src="shared/js/theme.js" defer></script>
-  <script src="shared/js/constants.js" defer></script>
-  <script src="shared/js/catalog.js" defer></script>
-  <script src="shared/js/api.js" defer></script>
-  <script src="shared/js/data-store.js" defer></script>
-  <script src="shared/js/ui.js" defer></script>
-  <script src="website/js/site.js" defer></script>
-  <style>
-    .product-badge.sold-out, .favorite-card .product-badge.sold-out { color: var(--white); background: #6b3b23; }
-    .add-product:disabled, .favorite-add:disabled { opacity: .55; cursor: not-allowed; transform: none; }
-    .menu-board-row.is-unavailable { opacity: .55; cursor: default; }
-    .menu-board-row.is-unavailable:hover { padding-left: 0; color: #090401; background: transparent; transform: none; }
-    .menu-board-row.is-unavailable .menu-row-add { display: none; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/assets/css/theme.css">
+  <link rel="stylesheet" href="shared/assets/css/website/site.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-redesign.css">
+  <link rel="stylesheet" href="shared/assets/css/website/premium.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-typography.css">
+  <script src="shared/assets/js/constants.js" defer></script>
+    <script src="shared/assets/js/api.js" defer></script>
+  <script src="shared/assets/js/data-store.js" defer></script>
+  <script src="shared/assets/js/ui.js" defer></script>
+  <script src="shared/assets/js/website/shell.js" defer></script>
+  <script src="shared/assets/js/website/customer-auth.js" defer></script>
+  <script src="shared/assets/js/website/menu-catalog.js" defer></script>
+  <script src="shared/assets/js/website/site.js" defer></script>
+  <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-times-20261128">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-polish.css">
 </head>
-<body data-page="storefront" data-view="home">
-  <header class="site-header" id="top">
-    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
-    <div class="header-inner page-width">
-      <a class="trippers-logo" href="#top" aria-label="Trippers Coffee home">
-        <img class="trippers-logo-image" src="shared/images/trippers-logo.svg" alt="Trippers Coffee">
-      </a>
-      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-        <a class="active" href="#top">Home</a>
-        <a href="#about">About</a>
-        <a href="website/menu.html">Full menu</a>
-        <a href="#favorites">Best sellers</a>
-        <a href="#promotions">Promotions</a>
-        <a href="#locations">Locations</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <div class="header-actions">
-        <button class="theme-toggle" data-theme-toggle type="button" aria-label="Switch to light mode" title="Switch to light mode"><span data-theme-icon aria-hidden="true">☼</span><span data-theme-label>Light</span></button>
-        <button class="cart-button" id="cart-button" type="button" aria-label="Open cart" aria-expanded="false"><span class="cart-icon" aria-hidden="true">🛒</span><span>Cart</span><b id="cart-count">0</b></button>
-        <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
-      </div>
-    </div>
-  </header>
-
+<body data-shell data-page="storefront" data-view="home">
   <main>
     <section class="hero-section" id="home" aria-labelledby="hero-title">
-      <div class="hero-overlay"></div>
+      <div class="hero-overlay" aria-hidden="true"></div>
       <div class="hero-bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="hero-content page-width">
-        <p class="hero-pill">ORDER AHEAD · PICK UP FRESH · GOOD MEMORIES</p>
-        <h1 id="hero-title">Coffee, ready<br><em>when you</em><br>arrive.</h1>
-        <p class="hero-copy">Order ahead, choose your branch, and skip the line.<br class="desktop-only"> Your favorites are brewed fresh and waiting at the counter.</p>
-        <div class="hero-actions"><a class="button button-gold" href="website/menu.html">Order for pickup <span>→</span></a><a class="button button-outline" href="website/menu.html">Explore menu <span>↗</span></a></div>
-        <div class="hero-stats" aria-label="Trippers Coffee highlights">
-          <div><strong>10+</strong><span>Coffee choices</span></div><i></i><div><strong>1K+</strong><span>Happy customers</span></div><i></i><div><strong>100%</strong><span>Fresh daily</span></div>
+        <p class="hero-pill">GOOD COFFEE · GOOD TRIPS · GOOD MEMORIES</p>
+        <h1 id="hero-title">Your Next <em>Favorite</em><br>Coffee Stop.</h1>
+        <p class="hero-copy">From everyday coffee runs to unforgettable moments, make every trip better with Trippers Coffee.</p>
+        <div class="hero-actions">
+          <a class="btn button button-gold" href="website/menu.html"><i class="bi bi-cup-hot" aria-hidden="true"></i>Order Now</a>
+          <a class="btn button button-outline" href="website/menu.html"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>Explore Menu</a>
         </div>
       </div>
-      <button class="hero-scroll" id="hero-scroll" type="button" aria-label="Scroll to the menu"><span>Scroll to explore</span><b>↓</b></button>
+      <button class="hero-scroll" id="hero-scroll" type="button" aria-label="Scroll to best sellers"><span>Scroll to explore</span><b aria-hidden="true">↓</b></button>
     </section>
 
-    <section class="pickup-steps page-width" aria-label="How pickup works">
-      <div class="pickup-step"><span>01</span><strong>Choose your coffee</strong><small>Build your cup exactly how you like it.</small></div>
-      <div class="pickup-step"><span>02</span><strong>Pick your branch</strong><small>BGC, Makati, or QC — whatever is closest.</small></div>
-      <div class="pickup-step"><span>03</span><strong>Pick up fresh</strong><small>We brew it on arrival. No delivery, no waiting in line.</small></div>
+    <section class="premium-section section-dark" id="best-sellers" aria-labelledby="best-sellers-title" tabindex="-1">
+      <div class="page-width">
+        <div class="section-heading centered-heading">
+          <p class="section-kicker">Loved on every trip</p>
+          <h2 id="best-sellers-title">Our <em>Best Sellers</em></h2>
+          <p>The drinks and bites ordered most often in completed Trippers Coffee orders.</p>
+        </div>
+        <div class="favorites-grid" id="best-sellers-grid" aria-live="polite"></div>
+      </div>
     </section>
 
-    <section class="menu-section page-width" id="menu" aria-labelledby="menu-title">
-      <div class="section-heading centered-heading"><p class="section-kicker">Our menu</p><h2 id="menu-title">Good taste, <em>every trip.</em></h2><p>Hot, iced, blended, and a little playful. Find your next favorite cup below.</p></div>
-      <div class="menu-tools">
-        <label class="menu-search" for="menu-search"><span aria-hidden="true">⌕</span><input id="menu-search" type="search" placeholder="Search the menu..." autocomplete="off"><button id="clear-search" type="button" aria-label="Clear search">×</button></label>
-        <div class="category-pills" id="category-pills" role="tablist" aria-label="Menu categories">
-          <button class="category-pill active" type="button" data-category="All" role="tab" aria-selected="true">All</button>
+    <section class="premium-section section-surface" id="menu" aria-labelledby="menu-title">
+      <div class="page-width">
+        <div class="section-heading centered-heading">
+          <p class="section-kicker">Made for your next stop</p>
+          <h2 id="menu-title">Explore Our <em>Menu</em></h2>
+          <p>Choose a category to see what is brewing, then build your order from the live menu.</p>
+        </div>
+        <div class="alert-danger alert menu-error" id="menu-error" role="alert" hidden></div>
+        <div class="menu-loading" id="menu-loading" aria-hidden="true" hidden>
+          <div class="menu-skeleton"></div><div class="menu-skeleton"></div><div class="menu-skeleton"></div><div class="menu-skeleton"></div>
+        </div>
+        <div class="category-grid" id="category-grid" aria-live="polite"></div>
+        <div class="menu-feature-heading preview-heading">
+          <div><p class="section-kicker">Fresh from the menu</p><h3>Featured picks</h3></div>
+          <p>A small taste of what is brewing today. Choose a category above to see the full menu.</p>
+        </div>
+        <div class="product-grid" id="product-grid" aria-live="polite"></div>
+        <div class="empty-menu" id="empty-menu" hidden><i class="bi bi-cup-hot" aria-hidden="true"></i><h3>More good things are brewing</h3><p>Products will appear here as soon as the store publishes them.</p></div>
+      </div>
+    </section>
+
+    <section class="premium-section section-dark about-section" id="about" aria-labelledby="about-title">
+      <div class="page-width about-layout">
+        <div class="about-visual">
+          <div class="about-visual-caption"><span>Trippers Coffee</span><strong>Every trip deserves a good cup.</strong></div>
+        </div>
+        <div class="about-copy">
+          <p class="section-kicker">About us</p>
+          <h2 id="about-title">Good Coffee.<br><em>Great Food.</em><br>Better Moments.</h2>
+          <p>Trippers Coffee is a place to recharge, connect, work, relax, and create memories over a good cup of coffee. Every trip is a little better when the coffee is made with care.</p>
+          <p>Browse the live menu, order ahead, and choose the products you love. Prices, availability, and order status come from the same Trippers Coffee system used in-store.</p>
+          <div class="about-values">
+            <div class="about-value"><h3>Made with care</h3><p>Coffee and food prepared fresh, one order at a time.</p></div>
+            <div class="about-value"><h3>Easy to order</h3><p>Pick your favorites, review your cart, and place your order ahead.</p></div>
+          </div>
         </div>
       </div>
-      <div class="menu-board" id="menu-board" aria-live="polite">
-        <div class="menu-board-header"><span class="menu-board-bean" aria-hidden="true">●</span><h3 data-store-name>Trippers Coffee.</h3><span class="menu-board-bean" aria-hidden="true">●</span></div>
-        <div class="menu-board-columns" id="menu-board-columns"></div>
-        <div class="menu-board-footer"><span>You have good taste, my friend.</span><span>✦</span><span>Good coffee · Good trips · Good memories</span></div>
+    </section>
+
+    <section class="premium-section section-surface" id="contact" aria-labelledby="contact-title">
+      <div class="page-width">
+        <div class="section-heading centered-heading">
+          <p class="section-kicker">Contact</p>
+          <h2 id="contact-title">Get In <em>Touch</em></h2>
+          <p>Reach the Trippers Coffee team through the contact details published below.</p>
+        </div>
+        <div class="contact-layout"><div id="contact-content"></div><div class="alert-secondary alert contact-notice">Additional store details appear here when the store publishes them.</div></div>
       </div>
-      <div class="empty-menu" id="empty-menu" hidden><span>☕</span><h3>No menu items found</h3><p>Try another search or browse the full menu.</p><button class="button button-outline" id="reset-menu" type="button">View everything</button></div>
     </section>
-    <section class="story-section page-width" id="about" aria-labelledby="story-title">
-      <div class="story-visual reveal"><div class="story-photo-main"><img src="https://images.unsplash.com/photo-1511081692775-05d0f180a065?auto=format&fit=crop&w=1100&q=85" alt="Barista preparing coffee with a pour-over brewer" loading="lazy"></div><div class="story-photo-small"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=85" alt="Fresh coffee with latte art" loading="lazy"></div><span class="story-ring" aria-hidden="true"></span></div>
-      <div class="story-copy reveal"><p class="section-kicker">Our story</p><h2 id="story-title">More Than Just a<br><em>Coffee Stop</em></h2><p>Trippers Coffee is more than just a place to grab a drink. It is a stop along the journey — a place to recharge, connect, work, relax, and create memories over a good cup of coffee.</p><p>Every cup we brew is a small celebration of the everyday journey. We source the finest beans, train our baristas with care, and design each space to feel like a second home.</p><a class="text-link" href="website/menu.html">Explore our menu <span>→</span></a></div>
-    </section>
-    <section class="story-stats page-width" aria-label="Trippers Coffee by the numbers"><div><strong>10+</strong><span>Coffee choices</span></div><div><strong>20+</strong><span>Menu items</span></div><div><strong>1000+</strong><span>Happy customers</span></div><div><strong>100%</strong><span>Freshly prepared</span></div></section>
-
-    <section class="favorites-section" id="favorites" aria-labelledby="favorites-title"><div class="page-width"><div class="section-heading centered-heading"><p class="section-kicker">Trippers favorites</p><h2 id="favorites-title">What Everyone’s <em>Loving</em></h2></div><div class="favorites-grid" id="favorites-grid"></div></div></section>
-
-    <section class="promotions-section page-width" id="promotions" aria-labelledby="promotions-title"><div class="section-heading centered-heading"><p class="section-kicker">Promotions</p><h2 id="promotions-title">Deals Worth the <em>Trip</em></h2></div><div class="promotions-grid"><article class="promotion-card"><div class="promotion-emoji">☕ 🥐</div><span class="promotion-tag">−₱50</span><h3>Coffee + Pastry Combo</h3><p>Pair your favorite coffee with any pastry and save ₱50. The perfect morning treat.</p><small>▣ Valid until Sep 30, 2026</small><button type="button" data-promo="Coffee + Pastry Combo">Claim deal <span>→</span></button></article><article class="promotion-card"><div class="promotion-emoji">🥤 🎉</div><span class="promotion-tag">FREE</span><h3>Buy 2 Get 1 Free</h3><p>Order any 2 drinks and get the third one absolutely free. Best for groups!</p><small>▣ Every Friday only</small><button type="button" data-promo="Buy 2 Get 1 Free">Order now <span>→</span></button></article><article class="promotion-card"><div class="promotion-emoji">🌅 ☕</div><span class="promotion-tag">DUO</span><h3>Weekend Brew Bundle</h3><p>Two house favorites for the road. Great for sharing on slow weekend mornings.</p><small>▣ Saturdays and Sundays</small><button type="button" data-promo="Weekend Brew Bundle">Order now <span>→</span></button></article></div></section>
-
-    <section class="locations-section page-width" id="locations" aria-labelledby="locations-title"><div class="section-heading centered-heading"><p class="section-kicker">Locations</p><h2 id="locations-title">Find Your Nearest <em>Stop</em></h2></div><div class="locations-grid"><article class="location-card"><span class="location-pin">📍</span><h3>Trippers Coffee — BGC</h3><p>📍 5th Ave. cor. 28th St., Bonifacio Global City, Taguig</p><p>🕘 Mon–Sun: 7:00 AM – 10:00 PM</p><p>📞 +63 2 8888 0001</p><button type="button" data-location="BGC">View on map <span>→</span></button></article><article class="location-card"><span class="location-pin">📍</span><h3>Trippers Coffee — Makati</h3><p>📍 Ayala Ave. cor. Paseo de Roxas, Makati City</p><p>🕘 Mon–Sun: 7:00 AM – 10:00 PM</p><p>📞 +63 2 8888 0002</p><button type="button" data-location="Makati">View on map <span>→</span></button></article><article class="location-card"><span class="location-pin">📍</span><h3>Trippers Coffee — QC</h3><p>📍 Timog Ave., Quezon City</p><p>🕘 Mon–Sun: 8:00 AM – 9:00 PM</p><p>📞 +63 2 8888 0003</p><button type="button" data-location="QC">View on map <span>→</span></button></article></div></section>
-
-    <section class="contact-section page-width" id="contact" aria-labelledby="contact-title"><div class="section-heading centered-heading"><p class="section-kicker">Contact</p><h2 id="contact-title">Get In <em>Touch</em></h2></div><div class="contact-layout"><div class="contact-details"><div><span>✉</span><a href="mailto:hello@tripperscoffee.com">hello@tripperscoffee.com</a></div><div><span>📞</span><a href="tel:+63288880000">+63 2 8888 0000</a></div><div><span>⏰</span><p>Mon–Sun: 7:00 AM – 10:00 PM</p></div><div><span>▦</span><p>@tripperscoffee</p></div></div><form class="contact-form" id="contact-form"><label for="contact-name">Name <b>*</b></label><input id="contact-name" type="text" placeholder="Your name" required><label for="contact-email">Email <b>*</b></label><input id="contact-email" type="email" placeholder="your@email.com" required><label for="contact-message">Message <b>*</b></label><textarea id="contact-message" rows="4" placeholder="Tell us anything..." required></textarea><button class="button button-gold" type="submit">Send message <span>→</span></button></form></div></section>
   </main>
 
-  <footer class="site-footer"><div class="page-width footer-main"><a class="trippers-logo" href="#top" aria-label="Trippers Coffee home"><img class="trippers-logo-image" src="shared/images/trippers-logo.svg" alt="Trippers Coffee"></a><p>Good coffee. Good trips. Good memories.</p><div class="footer-links"><a href="website/menu.html">Menu</a><a href="website/cart.html">Cart</a><a href="#promotions">Promotions</a><a href="#locations">Locations</a><a href="#contact">Contact</a></div></div><div class="page-width footer-bottom"><span>© 2026 Trippers Coffee. Made for every trip.</span><span>Privacy · Terms</span></div></footer>
-
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart" aria-hidden="true"><div class="drawer-header"><div><p class="section-kicker">Your order</p><h2>Cart <span id="drawer-count">(0)</span></h2></div><button class="close-button" id="cart-close" type="button" aria-label="Close cart">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-empty" id="cart-empty"><div class="empty-cart-icon">☕</div><h3>Your cart is waiting.</h3><p>Add a coffee, pastry, or snack to get started.</p><button class="button button-gold" id="continue-shopping" type="button">Explore menu <span>→</span></button></div><div class="cart-footer" id="cart-footer"><div><span>Subtotal</span><strong id="cart-subtotal">₱0</strong></div><p>Taxes calculated at checkout. Pickup only.</p><button class="button button-gold full-width" id="checkout-button" data-checkout-link type="button">Pickup checkout <span>→</span></button></div></aside>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart" aria-hidden="true"><div class="drawer-header"><div><p class="section-kicker">Your order</p><h2>Cart <span id="drawer-count">(0)</span></h2></div><button class="close-button" id="cart-close" type="button" aria-label="Close cart">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-empty" id="cart-empty"><div class="empty-cart-icon">☕</div><h3>Your cart is waiting.</h3><p>Add a coffee, pastry, or snack to get started.</p><a class="btn button button-gold" href="website/menu.html">Explore menu <span>→</span></a></div><div class="cart-footer" id="cart-footer"><div><span>Subtotal</span><strong id="cart-subtotal">₱0</strong></div><p>Taxes and delivery calculated at checkout.</p><button class="btn button button-gold full-width" id="checkout-button" data-checkout-link type="button">Checkout <span>→</span></button></div></aside>
 
   <div class="modal-backdrop" id="modal-backdrop" hidden></div>
-  <section class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-product-name" aria-hidden="true"><div class="modal-image-wrap"><img id="modal-image" src="" alt=""><span id="modal-badge" class="modal-badge">★ Best Seller</span><button class="modal-close" id="modal-close" type="button" aria-label="Close product details">×</button></div><div class="modal-body"><p class="section-kicker" id="modal-category">Coffee</p><h2 id="modal-product-name">Your drink</h2><p class="modal-description" id="modal-description"></p><div class="modal-options" id="modal-options"></div><div class="modal-footer"><div class="quantity-stepper"><button type="button" id="modal-minus" aria-label="Decrease quantity">−</button><strong id="modal-quantity">1</strong><button type="button" id="modal-plus" aria-label="Increase quantity">+</button></div><button class="button button-gold" id="modal-add" type="button">Add to Cart — <span id="modal-total">₱0</span></button></div></div></section>
+  <section class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-product-name" aria-hidden="true"><div class="modal-image-wrap"><img id="modal-image" src="" alt=""><span id="modal-badge" class="badge modal-badge">★ Best Seller</span><button class="modal-close" id="modal-close" type="button" aria-label="Close product details">×</button></div><div class="modal-body"><p class="section-kicker" id="modal-category">Coffee</p><h2 id="modal-product-name">Your drink</h2><p class="modal-description" id="modal-description"></p><div class="modal-options" id="modal-options"></div><div class="modal-footer"><div class="quantity-stepper"><button type="button" id="modal-minus" aria-label="Decrease quantity">−</button><strong id="modal-quantity">1</strong><button type="button" id="modal-plus" aria-label="Increase quantity">+</button></div><div class="modal-actions"><p class="modal-intent-note" id="modal-intent-note"></p><button class="btn button button-gold" id="modal-add" type="button"><span>Add to Cart</span> — <span id="modal-total">₱0</span></button><button class="btn button button-buy" id="modal-buy" type="button" hidden><span>Buy Now</span> — <span id="modal-buy-total">₱0</span></button></div></div></div></section>
 
   <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top"><span>↑</span><small>TOP</small></button>
   <div class="toast" id="toast" role="status" aria-live="polite"><span>✓</span><span id="toast-message">Added to cart</span></div>

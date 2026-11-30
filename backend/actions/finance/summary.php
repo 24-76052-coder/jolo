@@ -1,0 +1,2 @@
+<?php
+FinanceController::summary($ctx);

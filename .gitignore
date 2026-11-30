@@ -1,6 +1,8 @@
-node_modules/
-data/store.js
+backend/data/sessions/
+backend/config/payment_secrets.php
 .env
+vendor/
 *.log
+database/backups/
 .DS_Store
 Thumbs.db

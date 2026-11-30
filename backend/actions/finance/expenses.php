@@ -1,0 +1,2 @@
+<?php
+FinanceController::expenses($ctx);

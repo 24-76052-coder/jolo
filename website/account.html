@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- Trippers Coffee - Customer account: profile details and order history. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous" defer></script>
+  <base href="../">
+  <script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|staff|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^/]*$/,"");document.querySelector("base").href=(location.protocol==="file:"?"../":(b||"")+"/");})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="shared/assets/images/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <meta name="description" content="Your Trippers Coffee customer account.">
+  <title>My Account — Trippers Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/assets/css/theme.css">
+  <link rel="stylesheet" href="shared/assets/css/website/site.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-redesign.css">
+  <link rel="stylesheet" href="shared/assets/css/website/premium.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-typography.css">
+  <script src="shared/assets/js/constants.js" defer></script>
+    <script src="shared/assets/js/api.js" defer></script>
+  <script src="shared/assets/js/data-store.js" defer></script>
+  <script src="shared/assets/js/ui.js" defer></script>
+  <script src="shared/assets/js/website/shell.js" defer></script>
+  <script src="shared/assets/js/website/customer-auth.js" defer></script>
+  <script src="shared/assets/js/website/account.js" defer></script>
+  <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-times-20261128">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-polish.css">
+</head>
+<body data-shell data-page="account" class="account-page">
+  <main class="account-shell">
+    <div class="account-heading">
+      <p class="section-kicker">Customer dashboard</p>
+      <h1>Your <em>Trippers</em> account.</h1>
+      <p>Your profile, active orders, order history, and settings are all in one place.</p>
+    </div>
+
+    <div class="account-layout">
+      <aside class="account-sidebar" aria-label="Account sections">
+        <nav class="account-tabs">
+          <button class="account-tab active" type="button" data-account-tab="profile"><i class="bi bi-person-circle" aria-hidden="true"></i>My Profile</button>
+          <button class="account-tab" type="button" data-account-tab="orders"><i class="bi bi-bag-check" aria-hidden="true"></i>My Orders</button>
+          <button class="account-tab" type="button" data-account-tab="history"><i class="bi bi-clock-history" aria-hidden="true"></i>Order History</button>
+          <button class="account-tab" type="button" data-account-tab="settings"><i class="bi bi-gear" aria-hidden="true"></i>Account Settings</button>
+        </nav>
+        <p class="account-help">Customer account only. Administrator and staff workspaces are separate.</p>
+      </aside>
+
+      <div class="account-main">
+        <section class="account-section" id="profile" data-account-panel="profile">
+          <div class="account-section-head"><div><h2>My Profile</h2><p>Your saved customer details.</p></div><a class="auth-text-link" href="#settings" data-account-edit>Edit Profile</a></div>
+          <div class="profile-card">
+            <span class="profile-avatar" id="profile-avatar">TA</span>
+            <div><h3 id="profile-name">Trippers Customer</h3><p><i class="bi bi-envelope" aria-hidden="true"></i><span id="profile-email">—</span></p><p><i class="bi bi-telephone" aria-hidden="true"></i><span id="profile-contact">—</span></p><p><i class="bi bi-geo-alt" aria-hidden="true"></i><span id="profile-address">—</span></p></div>
+          </div>
+          <div class="profile-facts">
+            <div class="profile-fact"><span>Account type</span><strong>Customer</strong></div>
+            <div class="profile-fact"><span>Orders placed</span><strong id="profile-order-count">0</strong></div>
+            <div class="profile-fact"><span>Member since</span><strong id="profile-member-since">—</strong></div>
+          </div>
+        </section>
+
+        <section class="account-section" id="orders" data-account-panel="orders" hidden>
+          <div class="account-section-head"><div><h2>My Orders</h2><p>Current orders and their latest status.</p></div></div>
+          <div id="active-orders"><div class="order-empty"><i class="bi bi-hourglass-split" aria-hidden="true"></i><h3>Loading orders…</h3></div></div>
+        </section>
+
+        <section class="account-section" id="history" data-account-panel="history" hidden>
+          <div class="account-section-head"><div><h2>Order History</h2><p>Previous orders, totals, and dates.</p></div></div>
+          <div id="order-history"><div class="order-empty"><i class="bi bi-clock-history" aria-hidden="true"></i><h3>Loading order history…</h3></div></div>
+        </section>
+
+        <section class="account-section" id="settings" data-account-panel="settings" hidden>
+          <div class="account-section-head"><div><h2>Account Settings</h2><p>Update your details or change your password.</p></div></div>
+          <form class="account-form" id="profile-form" novalidate>
+            <h3>Update profile information</h3>
+            <div class="account-form-grid">
+              <label class="full"><span>Full name</span><input class="auth-control" id="settings-name" name="name" type="text" required minlength="2"></label>
+              <label><span>Email address</span><input class="auth-control" id="settings-email" name="email" type="email" required></label>
+              <label><span>Contact number</span><input class="auth-control" id="settings-contact" name="contact" type="tel" required minlength="6"></label>
+              <label class="full"><span>Address</span><textarea class="auth-control" id="settings-address" name="address" rows="3" maxlength="500" autocomplete="street-address"></textarea></label>
+            </div>
+            <p class="auth-alert" data-form-error hidden></p>
+            <p class="auth-alert success" data-form-success hidden></p>
+            <div class="account-form-actions"><button class="auth-submit" type="submit" style="width:auto;padding:0 20px;">Save Changes</button></div>
+          </form>
+
+          <form class="account-form" id="password-form" novalidate style="margin-top:26px;">
+            <h3>Change password</h3>
+            <div class="account-form-grid">
+              <label><span>Current password</span><span class="password-wrap"><input class="auth-control" id="current-password" name="currentPassword" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-password-toggle="#current-password" aria-label="Show password"><i class="bi bi-eye" aria-hidden="true"></i></button></span></label>
+              <label><span>New password</span><span class="password-wrap"><input class="auth-control" id="new-password" name="newPassword" type="password" autocomplete="new-password" required minlength="8"><button class="password-toggle" type="button" data-password-toggle="#new-password" aria-label="Show password"><i class="bi bi-eye" aria-hidden="true"></i></button></span></label>
+              <label class="full"><span>Confirm new password</span><input class="auth-control" id="confirm-password" name="confirm" type="password" autocomplete="new-password" required minlength="8"></label>
+            </div>
+            <p class="auth-alert" data-form-error hidden></p>
+            <p class="auth-alert success" data-form-success hidden></p>
+            <div class="account-form-actions"><button class="auth-submit" type="submit" style="width:auto;padding:0 20px;">Change Password</button></div>
+          </form>
+
+          <div class="account-form-actions" style="border-top:1px solid var(--tc-border);margin-top:24px;padding-top:20px;">
+            <button class="auth-text-link" type="button" data-account-logout><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Logout</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
