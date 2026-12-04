@@ -10,11 +10,11 @@
   const terminal = new Set(["Delivered", "Completed", "Cancelled"]);
   const fileMode = window.location.protocol === "file:";
   const pagePath = window.location.pathname || "/";
-  const fileBase = /\/(?:admin|staff)\/[^/]+\//.test(pagePath)
+  const fileBase = /\/(?:admin)\/[^/]+\//.test(pagePath)
     ? "../../"
-    : /\/(?:admin|staff|website|auth)\//.test(pagePath) ? "../" : "./";
+    : /\/(?:admin|website|auth)\//.test(pagePath) ? "../" : "./";
   const decodedPath = decodeURIComponent(pagePath);
-  const appFolder = decodedPath.match(/^(.*)\/(?:admin|staff|website|auth)(?:\/|$)/);
+  const appFolder = decodedPath.match(/^(.*)\/(?:admin|website|auth)(?:\/|$)/);
   const deploymentBase = appFolder
     ? appFolder[1]
     : (decodedPath.endsWith("/") ? decodedPath.replace(/\/+$/, "") : decodedPath.replace(/\/[^/]*$/, ""));
@@ -38,8 +38,8 @@
 
   // ---- Shared configuration object ----
   const config = {
-    roles: ["admin", "cashier"],
-    roleLabels: { admin: "Admin", cashier: "Staff", customer: "Customer" },
+    roles: ["admin"],
+    roleLabels: { admin: "Admin", cashier: "Staff record", customer: "Customer" },
     flow,
     all,
     terminal,
@@ -47,7 +47,6 @@
     activeStatuses: flow.filter((status) => !terminal.has(status)),
     portals: {
       admin: { login: "/auth/login.php", home: "/admin/dashboard/" },
-      cashier: { login: "/auth/login.php", home: "/staff/pos/" },
       customer: { login: "/auth/customer-login.html", home: "/website/index.html" }
     },
     next(status) {
@@ -112,7 +111,6 @@
     labels: config.roleLabels,
     dashboards: {
       admin: config.portals.admin.home,
-      cashier: config.portals.cashier.home,
       customer: config.portals.customer.home
     },
     next: config.next,

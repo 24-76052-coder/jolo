@@ -1,6 +1,6 @@
 # Trippers Coffee
 
-Trippers Coffee is a responsive customer storefront and staff system built with native PHP, PDO/MySQL, HTML, CSS, and vanilla JavaScript. It uses Bootstrap 5 and Bootstrap Icons from CDN. There is no Node, React, Laravel, Firebase, or other application framework in the live system.
+Trippers Coffee is a responsive customer storefront and administrator system built with native PHP, PDO/MySQL, HTML, CSS, and vanilla JavaScript. It uses Bootstrap 5 and Bootstrap Icons from CDN. There is no Node, React, Laravel, Firebase, or other application framework in the live system.
 
 The application is organized into small server-side layers and front-end modules. Product, category, inventory, supplier, promotion, customer, staff, order, payment, attendance, preference, and audit data live in MySQL. Authentication is session-based, role/status checks are re-read from MySQL on every request, and mutating API requests require a CSRF token.
 
@@ -19,7 +19,7 @@ The application is organized into small server-side layers and front-end modules
    - `php backend/scripts/migrate_promotion_image.php`
    - `php backend/scripts/migrate_analytics_reports.php` (enables Reports Center event tracking)
 7. Create or repair the admin account. Set `TRIPPERS_ADMIN_NAME`, `TRIPPERS_ADMIN_EMAIL`, and `TRIPPERS_ADMIN_PASSWORD` (at least 12 characters), then run `php backend/scripts/create_admin.php`. `TRIPPERS_ADMIN_USERNAME` is optional and defaults to `admin`.
-8. Open `http://localhost/trippers%20coffee/`; the root redirects to the staff sign-in page at `auth/login.php`. The customer storefront is at `website/index.html`.
+8. Open `http://localhost/trippers%20coffee/`; the root redirects to the administrator sign-in page at `auth/login.php`. The customer storefront is at `website/index.html`.
 
 The API health check is `http://localhost/trippers%20coffee/api/health`. A connected response confirms PHP can reach MySQL. If it fails, verify the database credentials, PDO MySQL support, and that Apache allows `.htaccess` overrides.
 
@@ -52,7 +52,7 @@ Admin bootstrap keys: `TRIPPERS_ADMIN_NAME`, `TRIPPERS_ADMIN_EMAIL`, `TRIPPERS_A
 
 ## Customer accounts
 
-Customer accounts can be created and used at `/auth/customer-register.html` and `/auth/customer-login.html` with a verified Gmail account through Google Sign-In. Google sign-up creates a customer-only account automatically from the verified Google profile; no password is issued. Staff accounts are provisioned separately and can keep using email/password at `/auth/login.php`. Password reset email delivery is not configured, so the forgot-password page directs customers to contact the store administrator.
+Customer accounts can be created and used at `/auth/customer-register.html` and `/auth/customer-login.html` with a verified Gmail account through Google Sign-In. Google sign-up creates a customer-only account automatically from the verified Google profile; no password is issued. Administrator accounts sign in with email/password at `/auth/login.php`. Staff records no longer have sign-in access; they are retained for attendance, sales, and transaction history. Password reset email delivery is not configured, so the forgot-password page directs customers to contact the store administrator.
 
 To enable Google Sign-In, create an OAuth client in Google Cloud with an authorized redirect URI matching `GOOGLE_REDIRECT_URI`, then add the keys above to the private `.env` file. If it is not configured, the Google button shows a safe “not configured yet” message on the sign-in page.
 
@@ -60,29 +60,25 @@ To enable Google Sign-In, create an OAuth client in Google Cloud with an authori
 
 | Area | URL | Access |
 | --- | --- | --- |
-| Staff sign-in | `/auth/login.php` | Public |
+| Administrator sign-in | `/auth/login.php` | Public |
 | Customer sign-in | `/auth/customer-login.html` | Public |
 | Customer registration (email and password) | `/auth/customer-register.html` | Public |
 | Forgot password | `/auth/forgot-password.html` | Public stub with administrator contact message |
 | Customer storefront | `/website/index.html`, `/website/menu.html`, `/website/cart.html` | Public |
 | Customer account, checkout, order success | `/website/account.html`, `/website/checkout.html`, `/website/order-success.html` | Customer only |
 | Admin modules | `/admin/<module>/` | Admin only |
-| Staff modules | `/staff/<module>/` | Staff only |
 
-The persisted role value remains `cashier` for database compatibility, but all visible labels and public URLs use **Staff**. `/cashier/...` URLs redirect to `/staff/...`.
+The former `/staff/...`, `/cashier/...`, and `/admin/cashiers/` routes are retired and return 404. In-store sales are entered from `/admin/pos/`. The persisted `cashier` role value is kept for database compatibility and historical attribution, while the admin panel labels those records **Staff**.
 
-Admin modules: `dashboard`, `products`, `categories`, `inventory`, `suppliers`, `orders`, `customers`, `payments`, `transactions`, `cashiers`, `attendance`, `activity-logs`, `reports`, `settings`.
+Admin modules: `dashboard`, `products`, `categories`, `inventory`, `suppliers`, `orders`, `pos`, `customers`, `payments`, `transactions`, `staff`, `attendance`, `activity-logs`, `reports`, `settings`. The Admin point of sale creates in-store orders through the same order, inventory, and payment records used by the rest of the system.
 
-Staff modules: `pos`, `orders`, `history`, `attendance`, `settings`.
-
-Admin and staff accounts are created only by an administrator or the CLI bootstrap script. Public registration always creates an active `customer` account; role and status values submitted by a browser are ignored.
+Administrator accounts are created only by an administrator or the CLI bootstrap script. Staff records are created from **Staff records** without login credentials. Public registration always creates an active `customer` account; role and status values submitted by a browser are ignored.
 
 ## Project layout
 
 ```text
-auth/                     Staff and customer sign-in pages
+auth/                     Administrator and customer sign-in pages
 admin/<module>/           Admin module pages; guarded by admin/_guard.php
-staff/<module>/           Staff module pages; guarded by staff/_guard.php
 website/                  Customer storefront pages; guarded where needed
 backend/
   api/                    Front controller and generated route table
@@ -99,8 +95,8 @@ backend/
 database/migrations/      Canonical schema plus upgrade scripts (archive/ = already applied)
 docs/                     Architecture, database review, and schema notes
 shared/assets/
-  css/                    Shared, admin, staff, and website styles
-  js/                     Shared, admin, staff, and website scripts
+  css/                    Shared, admin, and website styles
+  js/                     Shared, admin, and website scripts
   images/                 All live images in one flat folder
 uploads/                  products, categories, promotions, profiles
 ```
@@ -122,7 +118,7 @@ See `docs/PROJECT_STRUCTURE.md` for the request flow, layer responsibilities, CS
 
 ## Appearance
 
-The customer site uses a cinematic espresso-and-gold presentation layer with a centralized, customer-only typography system in `shared/assets/css/website/customer-typography.css`: Cormorant Garamond headings, Montserrat body text, and Montserrat Bold buttons across a responsive type scale. Admin and Staff dashboards are not affected. Its visible sections are Home, About Us, Menu, Best Sellers, and Contact. Menu categories, products, prices, availability, and best sellers come from MySQL; Best Sellers shows a truthful empty state until completed orders exist. Promotion records remain available to the Promotion API and the Reports Center, but there is no customer-facing promotion section. Nine coordinated theme presets remain available in the shared theme layer. All live images are in the single flat folder `shared/assets/images/`: `logo.png`, `backg.png`, and `favicon.ico`.
+The customer site uses a cinematic espresso-and-gold presentation layer with a centralized, customer-only typography system in `shared/assets/css/website/customer-typography.css`: Cormorant Garamond headings, Montserrat body text, and Montserrat Bold buttons across a responsive type scale. The admin dashboard is not affected. Its visible sections are Home, About Us, Menu, Best Sellers, and Contact. Menu categories, products, prices, availability, and best sellers come from MySQL; Best Sellers shows a truthful empty state until completed orders exist. Promotion records remain available to the Promotion API and the Reports Center, but there is no customer-facing promotion section. Nine coordinated theme presets remain available in the shared theme layer. All live images are in the single flat folder `shared/assets/images/`: `logo.png`, `backg.png`, and `favicon.ico`.
 
 ## Local verification
 

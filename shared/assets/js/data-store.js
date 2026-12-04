@@ -32,9 +32,9 @@
 
   async function push(key, value) {
     if (!user || transientKeys.has(key)) return;
-    const writable = user.role === "customer" ? key === "trippersCart" :
-      user.role === "cashier" ? key === "trippersCart" :
-        ["trippersProducts", "trippersAdminInventory", "trippersProductStatus", "trippersSettings"].includes(key);
+    const writable = user.role === "customer"
+      ? key === "trippersCart"
+      : ["trippersProducts", "trippersAdminInventory", "trippersProductStatus", "trippersSettings"].includes(key);
     if (!writable) return;
     const result = await window.TrippersAPI.putState(key, value, version);
     version = Number(result.version) || version;

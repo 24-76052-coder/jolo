@@ -1,39 +1,4 @@
-/* Shared management components used by both Admin and Cashier portals. */
-
-/* Trippers black-and-gold treatment for the counter workspace. */
-body[data-page="pos"],
-body[data-page^="cashier-"] {
-  --green-950: #21170F;
-  --green-900: #1C140F;
-  --green-800: #302116;
-  --green-700: #DFA52E;
-  --green-600: #C96B2C;
-  --green-100: #3B281B;
-  --green-50: #302116;
-  --ink: #F3E3CE;
-  --ink-soft: #D9C1A4;
-  --muted: #BDA083;
-  --line: #50351D;
-  --paper: #1C140F;
-  --surface: #302116;
-  --cream: #F3E3CE;
-  --gold: #DFA52E;
-  --gold-soft: #3B281B;
-  --coral: #C96B2C;
-  --coral-soft: #3B281B;
-  --lilac: #cdbde8;
-  --lilac-soft: #2b2238;
-  --shadow: 0 14px 40px rgba(0, 0, 0, .3);
-}
-body[data-page="pos"] .app-sidebar,
-body[data-page^="cashier-"] .app-sidebar { background: var(--bg-sidebar); border-color: var(--border-color); }
-body[data-page="pos"] .topbar,
-body[data-page^="cashier-"] .topbar { background: var(--bg-header); border-color: var(--border-color); }
-body[data-page="pos"] .mode-button.active,
-body[data-page="pos"] .category-tab.active,
-body[data-page="pos"] .filter-button.active { color: #1C140F; background: var(--gold); }
-body[data-page="pos"] .item-art { background: var(--gold-soft); }
-body[data-page="pos"] .pos-logo-image { width: 72px; height: 72px; object-fit: contain; filter: none; }
+/* Shared management components used by the Admin workspace. */
 .sidebar-brand-wrap { min-height: 95px; justify-content: center; padding: 5px 8px 20px; }
 .coffee-brand { justify-content: center; }
 .admin-sidebar-brand { gap: 12px; padding-bottom: 28px; }
@@ -87,9 +52,6 @@ body[data-page="pos"] .pos-logo-image { width: 72px; height: 72px; object-fit: c
 .shell-profile-popover small { overflow-wrap: anywhere; color: var(--muted, var(--admin-muted)); font-size: 10px; }
 .shell-profile-popover button { margin-top: 7px; padding: 9px 10px; border: 1px solid var(--line, var(--admin-border)); border-radius: 7px; color: var(--gold, var(--admin-gold)); background: transparent; font-size: 11px; font-weight: 700; text-align: left; }
 .shell-profile-popover button:hover { background: rgba(225,165,46,.1); }
-.cashier-sidebar-logout { margin-top: 10px; border: 1px solid var(--line); color: var(--gold) !important; cursor: pointer; }
-.cashier-profile-menu .topbar-user { padding: 5px 8px; border: 1px solid var(--line); border-radius: 20px; color: var(--ink-soft); background: transparent; }
-.cashier-profile-menu .shell-profile-popover { color: var(--ink); }
 
 /* Chart labels for dynamic admin charts. */
 .chart-column { position: relative; flex-direction: column; justify-content: flex-end; gap: 6px; padding-bottom: 0; }
@@ -746,3 +708,24 @@ body[data-page^="admin-"] .manage-modal-close { color: var(--text-secondary); }
 .admin-mobile-toggle.is-open span:nth-child(2) { transform: scaleX(.15); opacity: 0; }
 .admin-mobile-toggle.is-open span:last-child { transform: translateY(-6px) rotate(-45deg); }
 .admin-mobile-toggle:focus-visible { outline: 2px solid var(--color-primary,#dda52d); outline-offset: 3px; }
+
+.admin-topbar-logo {
+  width: 30px;
+  height: 30px;
+  margin-right: 10px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+@media (max-width: 900px) {
+  .admin-topbar-logo { display: none; }
+}
+
+/* Payment state shown under the order total in admin tables. */
+.order-payment-mini {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.order-payment-mini.is-paid { color: #8fbf9a; }
+.order-payment-mini.is-pending { color: var(--admin-muted-light, #b8a58e); }

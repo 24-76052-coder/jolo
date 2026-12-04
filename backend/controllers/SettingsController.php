@@ -89,7 +89,7 @@ final class SettingsController
     {
         extract($ctx, EXTR_SKIP);
         require_write();
-        $user = require_user(['admin', 'cashier']);
+        $user = require_user(['admin']);
 
         $preferences = self::readPreferences($pdo, (int)$user['id']);
         unset($preferences['preset']);

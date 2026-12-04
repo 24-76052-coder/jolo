@@ -1,4 +1,4 @@
-/* Trippers Coffee - Per-page bootstrap for admin and staff modules: auth, shell, and data warm-up.
+/* Trippers Coffee - Per-page bootstrap for admin modules: auth, shell, and data warm-up.
    IIFE module; exposes one window.Trippers* object. */
 
 (function () {

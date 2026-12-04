@@ -8,12 +8,12 @@ function project_base_path(): string
     $dir = rtrim(str_replace('\\', '/', dirname($script)), '/');
     if (str_ends_with($dir, '/backend/api')) $dir = substr($dir, 0, -12);
     elseif (str_ends_with($dir, '/api')) $dir = substr($dir, 0, -4);
-    elseif (preg_match('#/(?:admin|staff|cashier|website|auth)(?:/[^/]+)?$#', $dir)) {
+    elseif (preg_match('#/(?:admin|website|auth)(?:/[^/]+)?$#', $dir)) {
         $parts = explode('/', $dir);
         $last = array_pop($parts);
-        if (!in_array($last, ['admin', 'staff', 'cashier', 'website', 'auth'], true)) {
+        if (!in_array($last, ['admin', 'website', 'auth'], true)) {
             $parent = end($parts);
-            if (in_array($parent, ['admin', 'staff', 'cashier', 'website', 'auth'], true)) array_pop($parts);
+            if (in_array($parent, ['admin', 'website', 'auth'], true)) array_pop($parts);
         }
         $dir = implode('/', $parts);
     }
@@ -65,6 +65,7 @@ function public_user(?array $user): ?array
         'email' => $user['email'], 'phone' => $user['phone'] ?? '', 'contact' => $user['phone'] ?? '',
         'address' => $user['address'] ?? '', 'role' => $user['role'], 'status' => ucfirst($user['account_status']),
         'createdAt' => $user['created_at'] ?? '', 'lastLogin' => $user['last_login_at'] ?? '',
+        'mustChangePassword' => !empty($user['must_change_password']),
         'avatar' => (string)($user['avatar'] ?? '') ?: initials($user['full_name']),
     ];
 }

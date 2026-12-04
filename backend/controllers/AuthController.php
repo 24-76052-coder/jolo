@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Staff and customer authentication: sessions, login, registration, and passwords.
+ * Administrator and customer authentication: sessions, login, registration, and passwords.
  */
 
 final class AuthController
@@ -25,11 +25,11 @@ final class AuthController
                 if (!password_verify($password,(string)$user['password_hash'])) fail(401,'Incorrect password.');
                 if ($user['account_status']!=='active') fail(403,'This account is deactivated. Ask an administrator for help.');
                 $role=(string)$user['role'];
-                if (!in_array($role,['admin','cashier','customer'],true)) fail(403,'This account does not have a workspace.');
+                if ($role==='cashier') fail(403,'Staff sign-in has been retired. Ask an administrator for help.');
+                if ($role==='customer') fail(403,'This account belongs to the customer storefront. Use the customer sign-in page.');
+                if ($role!=='admin') fail(403,'This account does not have an administrator workspace.');
                 $portal=strtolower(trim((string)($input['portal'] ?? '')));
-                if ($portal==='staff') {
-                    if (!in_array($role,['admin','cashier'],true)) fail(403,'This account belongs to the customer storefront. Use the customer sign-in page.');
-                } elseif ($portal!=='' && $role!==$portal) fail(403,'This account belongs to the '.$role.' workspace.');
+                if ($portal!=='' && $portal!=='admin') fail(403,'Use the administrator sign-in page.');
                 set_authenticated_session($user);
                 remember_session(!empty($input['remember']));
                 $pdo->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$user['id']]); audit($user,'auth.login',$identifier,ucfirst($role).' login');
@@ -40,20 +40,25 @@ final class AuthController
     {
         extract($ctx, EXTR_SKIP);
                 require_write();
-                $user = require_user(['admin', 'cashier']);
+                $user = current_user();
+                if (!$user || $user['role'] !== 'admin') fail(401, 'Sign in to continue.');
+                $mustChangePassword = !empty($user['must_change_password']);
                 $currentPassword = (string)($input['currentPassword'] ?? '');
                 $password = (string)($input['password'] ?? '');
-                if ($currentPassword === '' || $password === '') fail(422, 'Enter your current password and a new password.');
-                if (mb_strlen($password) < 8) fail(422, 'Choose a password with at least 8 characters.');
+                if ($password === '') fail(422, 'Enter a new password.');
+                if (mb_strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
+                    fail(422, 'Choose a password with at least 8 characters, including a letter and a number.');
+                }
+                if ($currentPassword === '') fail(422, 'Enter your temporary or current password.');
                 $stmt = $pdo->prepare('SELECT password_hash FROM users WHERE id=?');
                 $stmt->execute([$user['id']]);
-                if (!password_verify($currentPassword, (string)$stmt->fetchColumn())) fail(403, 'Your current password is incorrect.');
-                $pdo->prepare('UPDATE users SET password_hash=? WHERE id=?')->execute([password_hash($password, PASSWORD_DEFAULT), $user['id']]);
+                if (!password_verify($currentPassword, (string)$stmt->fetchColumn())) fail(403, 'Your temporary or current password is incorrect.');
+                $pdo->prepare('UPDATE users SET password_hash=?,must_change_password=0 WHERE id=?')->execute([password_hash($password, PASSWORD_DEFAULT), $user['id']]);
                 session_regenerate_id(true);
                 $_SESSION['user_id'] = (int)$user['id'];
                 $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-                audit($user, 'auth.password', (string)$user['id'], 'Staff password changed');
-                respond(['ok' => true]);
+                audit($user, 'auth.password', (string)$user['id'], $mustChangePassword ? 'Completed first administrator password setup' : 'Administrator password changed');
+                respond(['ok' => true, 'user' => public_user(current_user())]);
     }
 
     public static function logout(array $ctx): void
@@ -75,10 +80,10 @@ final class AuthController
                 $email=strtolower(trim((string)($input['email'] ?? ''))); $password=(string)($input['password'] ?? '');
                 if ($email==='') fail(422,'Enter your email address.');
                 if ($password==='') fail(422,'Enter your password.');
-                $any=$pdo->prepare('SELECT id FROM users WHERE email=? LIMIT 1'); $any->execute([$email]);
-                if (!$any->fetchColumn()) fail(401,'No customer account was found with that email.');
-                $stmt=$pdo->prepare("SELECT * FROM users WHERE email=? AND role='customer' LIMIT 1"); $stmt->execute([$email]); $user=$stmt->fetch();
-                if (!$user) fail(401,'That email belongs to a staff account. Use the staff sign-in page.');
+                $stmt=$pdo->prepare('SELECT * FROM users WHERE email=? LIMIT 1'); $stmt->execute([$email]); $user=$stmt->fetch();
+                if (!$user) fail(401,'No customer account was found with that email.');
+                if ($user['role']==='cashier') fail(403,'Staff sign-in is no longer available. Contact an administrator for help.');
+                if ($user['role']!=='customer') fail(403,'That email belongs to an administrator account. Use the admin sign-in page.');
                 if (!password_verify($password,(string)$user['password_hash'])) fail(401,'Incorrect password.');
                 if ($user['account_status']!=='active') fail(403,'This account is deactivated. Contact the store.');
                 $guestSessionId=session_id(); $visitorId=(string)($_SESSION['analytics_visitor_id'] ?? '');

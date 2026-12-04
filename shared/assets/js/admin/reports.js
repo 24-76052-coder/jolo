@@ -14,10 +14,10 @@
     orders:["Orders Reports","Order volume and fulfillment using the statuses already in your store."],
     inventory:["Inventory Reports","Current stock and recorded additions, deductions, and adjustments."],
     payments:["Payment Reports","Payment records grouped by verified payment status and method."],
-    cashier:["Staff Activity","Transactions recorded by Admin and Cashier staff."],
+    cashier:["Staff Activity","Transactions recorded by administrators and staff records."],
     attendance:["Attendance","Staff attendance records for the selected dates."]
   };
-  const RANGE_LABELS={today:"Today",yesterday:"Yesterday",last7:"Last 7 days",last30:"Last 30 days","this-week":"This week","this-month":"This month","last-month":"Last month","this-year":"This year",custom:"Custom date"};
+  const RANGE_LABELS={today:"Today",yesterday:"Yesterday",last7:"Last 7 days",last30:"Last 30 days","this-week":"This week","this-month":"This month","last-month":"Last month","this-year":"This year",custom:"Custom dates"};
   const HORIZON_LABELS={7:"Next 7 days",14:"Next 14 days",30:"Next 30 days",90:"Next 3 months"};
   const SERIES_COUNT=12;
   const seriesClass=(index)=>`reports-series-${index%SERIES_COUNT}`;
@@ -44,10 +44,11 @@
     document.querySelector("#reports-summary")?.addEventListener("click",()=>{view="descriptive";detailed=false;applyChrome();loadView();});
     document.querySelector("#reports-details-toggle")?.addEventListener("click",()=>{view="descriptive";detailed=true;applyChrome();loadView();});
     const select=document.querySelector("#report-range");
-    select?.addEventListener("change",()=>{range=select.value;document.querySelectorAll(".custom-date").forEach(item=>item.hidden=range!=="custom");});
+    select?.addEventListener("change",()=>{range=select.value;document.querySelectorAll(".custom-date").forEach(item=>item.hidden=range!=="custom");setReportActions(false);});
+    document.querySelectorAll("#report-from, #report-to").forEach(input=>input.addEventListener("change",()=>setReportActions(false)));
     document.querySelector("#report-apply")?.addEventListener("click",loadView);
     const forecastSelect=document.querySelector("#forecast-range");
-    forecastSelect?.addEventListener("change",()=>{horizon=Number(forecastSelect.value)||30;A().text("#forecast-period",HORIZON_LABELS[horizon]);});
+    forecastSelect?.addEventListener("change",()=>{horizon=Number(forecastSelect.value)||30;A().text("#forecast-period",HORIZON_LABELS[horizon]);setReportActions(false);});
     document.querySelector("#forecast-apply")?.addEventListener("click",loadView);
     document.querySelector("#order-status")?.addEventListener("change",()=>{if(view==="descriptive"&&detailed&&type==="orders")loadView();});
     document.querySelector("#export-report")?.addEventListener("click",exportReport);document.querySelector("#print-report")?.addEventListener("click",printReport);
@@ -76,10 +77,10 @@
       const active=descriptive&&detailed&&item.dataset.report===type;item.classList.toggle("active",active);
       if(active)item.setAttribute("aria-current","page");else item.removeAttribute("aria-current");
     });
-    A().text("#report-title",descriptive?(detailed?META[type][0]:"Your shop at a glance"):"Looking ahead");
+    A().text("#report-title",descriptive?(detailed?META[type][0]:"Shop summary"):"Sales forecast");
     A().text("#report-period",descriptive?(RANGE_LABELS[range]||"Custom date"):HORIZON_LABELS[horizon]);
     A().text("#forecast-period",HORIZON_LABELS[horizon]);
-    A().text("#report-explain",descriptive?(detailed?META[type][1]:"A plain-language reading of your real shop records. Open Detailed reports for the full report library."):"Estimates only. Built from your own past paid sales, never sample values.");
+    A().text("#report-explain",descriptive?(detailed?META[type][1]:"A plain-language reading of your real shop records. Browse reports to see a specific area."):"Estimates only. Built from your own past paid sales, never sample values.");
     A().html("#reports-rules",descriptive
       ?'<i class="bi bi-info-circle"></i> Revenue includes only paid orders marked Delivered or Completed. Visitor counts use a first-party random browser ID; no passwords, payment credentials, or customer contact details are tracked.'
       :'<i class="bi bi-info-circle"></i> Predictions use only your recorded paid sales and current stock. They are estimates, not promises, and no accuracy score is shown.');
@@ -88,6 +89,7 @@
   function beginRequest(message){
     const thisRequest=++requestSequence;
     activeRequestController?.abort();
+    setReportActions(false);
     const controller=new AbortController();activeRequestController=controller;
     const timeout=window.setTimeout(()=>controller.abort(),15000);
     A().html("#report-content",`<div class="reports-loading"><span class="spinner-border spinner-border-sm"></span> ${C().escape(message||"Loading real store data…")}</div>`);
@@ -101,13 +103,30 @@
     if(/database request|database is unavailable|connection and schema|sqlstate/i.test(raw))return "Reports are temporarily unavailable because the stored records could not be read. The problem has been logged. Try again shortly.";
     return raw||"Could not load this report.";
   }
+  function setReportActions(enabled){
+    ["#print-report","#export-report"].forEach(selector=>{
+      const button=document.querySelector(selector);
+      if(button)button.disabled=!enabled;
+    });
+  }
+  function showRangeError(message){
+    setReportActions(false);
+    A().html("#report-content",`<div class="reports-unavailable">${C().escape(message)}</div>`);
+    U().toast(message,"error");
+  }
   function handleError(error){
     const message=safeError(error);
+    setReportActions(false);
     A().html("#report-content",`<div class="reports-unavailable">${C().escape(message)}</div>`);U().toast(message,"error");
   }
   function requestParams(){const from=document.querySelector("#report-from")?.value||"",to=document.querySelector("#report-to")?.value||"";return {range,from:range==="custom"?from:"",to:range==="custom"?to:""};}
 
   async function loadView(){
+    if(view==="descriptive"&&range==="custom"){
+      const {from,to}=requestParams();
+      if(!from||!to){showRangeError("Choose both start and end dates before updating the report.");return;}
+      if(from>to){showRangeError("The start date must be before or the same as the end date.");return;}
+    }
     if(view==="predictive")return loadForecast();
     if(!detailed)return loadSummary();
     return loadDetailed();
@@ -133,15 +152,17 @@
     try{
       const params=requestParams();
       const get=(nextType)=>window.TrippersAPI.getReports({...params,type:nextType},{signal:controller.signal});
+      const types=["overview","sales","products","inventory","customers","orders"];
+      const results=await Promise.allSettled(types.map((nextType)=>get(nextType)));
+      if(stale(thisRequest))return;
       const fetched=[],failed=[];
-      for(const nextType of ["overview","sales","products","inventory","customers","orders"]){
-        try{fetched.push(await get(nextType));}
-        catch(error){
-          if(stale(thisRequest))return;
-          if(error?.name==="AbortError")throw error;
-          failed.push(nextType);fetched.push(null);
+      results.forEach((result,index)=>{
+        if(result.status==="fulfilled")fetched.push(result.value);
+        else{
+          if(result.reason?.name==="AbortError")throw result.reason;
+          failed.push(types[index]);fetched.push(null);
         }
-      }
+      });
       if(stale(thisRequest))return;
       const [overview,sales,products,inventory,customers,orders]=fetched;
       if(!overview)throw new Error("Reports are temporarily unavailable.");
@@ -315,7 +336,7 @@
       friendlyPanel("Best-selling products","Units sold from paid completed orders.",table(sellers.slice(0,5),[{key:"name",label:"Product"},{key:"category",label:"Category"},{key:"quantitySold",label:"Units sold"},{key:"revenue",label:"Revenue"}]),notes[4],true)+
       friendlyPanel("Low-stock products","Current stock that deserves a quick check.",table(lowRows,[{key:"name",label:"Product"},{key:"stock",label:"Now"},{key:"threshold",label:"Low at"}]),notes[5],true)+
       recommendationCards(lowRows.length?[`Check stock for ${lowRows.length} product${lowRows.length===1?"":"s"} that are low or empty.`,sellers.length?`Keep ${sellers[0].name} available; it is your strongest seller right now.`:'Once paid sales are recorded, this area will highlight your strongest sellers.']:['Your stock looks healthy for now. Keep reviewing as new orders arrive.']);
-    A().html("#report-content",html);
+    A().html("#report-content",html);setReportActions(true);
   }
 
   function renderForecast(){
@@ -348,7 +369,7 @@
       friendlyPanel("Expected Inventory Demand","Estimated units needed from recent paid sales.",donut(demandEntries,{label:"Expected inventory demand",center:s.demandUnits,centerLabel:"Units needed",hint:"Estimate only. Hover a slice for the exact unit estimate."}),notes[5],true)+
       recommendationCards(report.recommendations)+
       friendlyPanel("How we made these estimates",report.method?.headline||"Simple, transparent method.",methodPanel(report.method?.points),"No accuracy percentage is shown because future sales are never certain. Every number above is an estimate from recorded shop activity.",true);
-    A().html("#report-content",html);
+    A().html("#report-content",html);setReportActions(true);
   }
 
   function render(){
@@ -398,7 +419,7 @@
         `${panel("Paid amount distribution","Verified paid amounts grouped by date. This is a snapshot by date, not a running total.",donut(intervalSeries(series,"amount"),{label:"Paid amount distribution",center:sum(series,"amount"),centerLabel:"Paid amount",centerFormat:chartMoney,format:chartMoney}),true)}`+
         `${panel("Methods and statuses","Distribution using actual payment records",table(r,[{key:"method",label:"Method"},{key:"status",label:"Status"},{key:"count",label:"Payments"},{key:"amount",label:"Amount"}]),true)}`;
     } else html=panel(META[type][0],META[type][1],table(r,r.length?Object.keys(r[0]).map(key=>({key,label:key.replace(/([A-Z])/g," $1").replace(/_/g," ")})).map((col)=>({...col,render:undefined})):[]),true);
-    A().html("#report-content",html);
+    A().html("#report-content",html);setReportActions(true);
   }
   function unavailable(){return '<div class="reports-unavailable">Website event analytics are not installed yet. Apply <code>database/migrations/analytics_reports.sql</code>, then new website activity will appear. Older visits cannot be reconstructed.</div>';}
   function topProduct(rows,key){const row=rows.slice().sort((a,b)=>(Number(b[key])||0)-(Number(a[key])||0))[0];return row&&Number(row[key])>0?row.name:"—";}

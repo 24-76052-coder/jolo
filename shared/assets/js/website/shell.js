@@ -10,15 +10,23 @@
 
   const NAV = [
     { id: "home", label: "Home", href: "/website/index.html" },
-    { id: "about", label: "About Us", href: "/website/index.html#about" },
     { id: "menu", label: "Menu", href: "/website/menu.html" },
-    { id: "best-sellers", label: "Best Sellers", href: "/website/index.html#best-sellers" },
-    { id: "contact", label: "Contact", href: "/website/index.html#contact" }
+    { id: "about", label: "Our Story", href: "/website/index.html#about" },
+    { id: "contact", label: "Contact Us", href: "/website/index.html#contact" }
+  ];
+
+  const FOOTER_NAV = [
+    { label: "Home", href: "/website/index.html" },
+    { label: "About Us", href: "/website/index.html#about" },
+    { label: "Menu", href: "/website/menu.html" },
+    { label: "Best Sellers", href: "/website/index.html#best-sellers" },
+    { label: "Contact", href: "/website/index.html#contact" }
   ];
 
   // ---- Header and footer markup ----
   function headerMarkup() {
     const links = NAV.map((item) => `<a class="nav-link" data-nav="${item.id}" href="${route(item.href)}">${item.label}</a>`).join("");
+    const orderLink = `<a class="nav-order-link" href="${route("/website/menu.html")}">Order Now</a>`;
     return `<header class="site-header" id="top">
       <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
       <div class="header-inner container-fluid page-width navbar navbar-expand-lg">
@@ -26,7 +34,8 @@
         <button class="navbar-toggler mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Open navigation"><i class="bi bi-list" aria-hidden="true"></i></button>
         <div class="main-nav navbar-collapse collapse" id="main-nav"><nav class="navbar-nav" aria-label="Main navigation">${links}</nav></div>
         <div class="header-actions">
-          <a class="header-cart" href="${route("/website/cart.html")}" aria-label="View shopping cart"><i class="bi bi-cart3" aria-hidden="true"></i><b id="menu-cart-count" data-cart-count>0</b></a>
+          ${orderLink}
+          <a class="header-cart" href="${route("/website/cart.html")}" aria-label="View shopping cart"><i class="bi bi-cart3" aria-hidden="true"></i><span class="header-cart-label">Cart</span><b id="menu-cart-count" data-cart-count>0</b></a>
           <div data-customer-auth-slot></div>
         </div>
       </div>
@@ -34,7 +43,7 @@
   }
 
   function footerMarkup() {
-    const links = NAV.map((item) => `<a href="${route(item.href)}">${item.label}</a>`).join("");
+    const links = FOOTER_NAV.map((item) => `<a href="${route(item.href)}">${item.label}</a>`).join("");
     return `<footer class="site-footer" id="site-footer">
       <div class="page-width footer-main">
         <div class="footer-brand">
@@ -59,7 +68,7 @@
     const path = decodeURIComponent(window.location.pathname || "");
     if (/\/website\/menu\.html$/.test(path)) return "menu";
     if (/\/website\/index\.html$/.test(path) || /\/$/.test(path)) {
-      return { about: "about", "best-sellers": "best-sellers", contact: "contact" }[window.location.hash.replace("#", "")] || "home";
+      return { about: "about", contact: "contact" }[window.location.hash.replace("#", "")] || "home";
     }
     return "";
   }
@@ -113,6 +122,14 @@
     });
   }
 
+  function bindStickyHeader() {
+    const header = document.querySelector(".site-header");
+    if (!header) return;
+    const update = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+  }
+
   // ---- Store hydration and navigation state ----
   async function hydrateStore() {
     if (!window.TrippersAPI?.catalog) return;
@@ -143,6 +160,7 @@
     if (main.nextSibling) main.parentNode.insertBefore(footer, main.nextSibling);
     else main.parentNode.appendChild(footer);
     bindMobileNavigation();
+    bindStickyHeader();
     applyActive(initialNav());
     window.addEventListener("hashchange", () => applyActive(initialNav()));
     watchSections();

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Staff sign-in page for admin and cashier accounts.
+ * Administrator sign-in page.
  * Customer accounts must use auth/customer-login.html instead.
  */
 require_once dirname(__DIR__) . '/backend/includes/bootstrap.php';
@@ -11,16 +11,17 @@ require_once dirname(__DIR__) . '/backend/includes/bootstrap.php';
 <html lang="en">
 <head>
   <meta charset="utf-8">
-<base href="../"><script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|staff|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^\/]*$/,"");document.querySelector("base").href=(location.protocol==="file:"?"../":(b||"")+"/");})();</script>
+<base href="../"><script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^\/]*$/,"");document.querySelector("base").href=(location.protocol==="file:"?"../":(b||"")+"/");})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
-  <meta name="description" content="Trippers Coffee team workspace sign in — admin and staff.">
-  <title>Team Workspace · Trippers Coffee</title>
+  <link rel="icon" href="shared/assets/images/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <meta name="description" content="Trippers Coffee administrator sign in.">
+  <title>Admin Sign In · Trippers Coffee</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="shared/assets/css/appearance.css?v=appearance-apply-theme-20261127&staff-login-redesign-20261127">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/assets/css/appearance.css?v=appearance-apply-theme-20261127&admin-login-20261204">
   <style>
     :root {
       color-scheme: dark;
@@ -126,6 +127,7 @@ require_once dirname(__DIR__) . '/backend/includes/bootstrap.php';
     .pw:focus-within .pw-toggle { background: rgba(221,165,45,.16); }
     body:not([data-page]) .pw:focus-within .login-input { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(221,165,45,.16), 0 8px 22px rgba(0,0,0,.18); }
     .error { min-height: 16px; margin: 8px 0 0; color: #FFB4A1; font-size: 11.5px; line-height: 1.4; }
+    .password-help { margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
     button.submit {
       display: flex;
       align-items: center;
@@ -173,19 +175,20 @@ require_once dirname(__DIR__) . '/backend/includes/bootstrap.php';
   </style>
   <script src="shared/assets/js/appearance.js?v=appearance-apply-theme-20261127c" defer></script>
   <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-times-20261128">
+  <link rel="stylesheet" href="shared/assets/css/admin/admin-consistency.css?v=admin-consistency-20261204b">
 </head>
-<body>
+<body class="admin-signin">
   <main class="shell">
     <section class="card" aria-labelledby="login-heading">
       <header class="brand">
         <span class="brand-mark"><img class="login-logo" src="shared/assets/images/logo.png" alt="Trippers Coffee logo"></span>
-        <span class="eyebrow">Team Workspace</span>
+        <span class="eyebrow">Administrator</span>
         <span class="brand-name">Trippers Coffee</span>
       </header>
 
       <div class="intro">
-        <h1 id="login-heading">Ready for your <em>shift?</em></h1>
-        <p class="sub">Sign in to your Trippers Coffee workspace.</p>
+        <h1 id="login-heading">Welcome <em>back.</em></h1>
+        <p class="sub">Sign in to manage Trippers Coffee orders, payments, and sales.</p>
       </div>
 
       <form id="login-form" novalidate>
@@ -204,12 +207,12 @@ require_once dirname(__DIR__) . '/backend/includes/bootstrap.php';
         <button class="btn submit" type="submit"><span>Sign in</span> <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
       </form>
 
-      <p class="login-signature">Admin and staff workspace · Customers sign in from the storefront.</p>
+      <p class="login-signature">Administrator workspace · Customers sign in from the storefront.</p>
     </section>
   </main>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
   <script src="shared/assets/js/constants.js"></script>
     <script src="shared/assets/js/api.js"></script>
-  <script src="shared/assets/js/staff-login.js?v=root-login-20261127" defer></script>
+  <script src="shared/assets/js/admin-login.js?v=admin-only-20261204" defer></script>
 </body>
 </html>

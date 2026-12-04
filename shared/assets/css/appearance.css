@@ -281,7 +281,7 @@ body[data-page^="admin-"].admin-sidebar-fixed .admin-sidebar-collapse { display:
 }
 
 /* ==========================================================================
-   Preset-only Appearance tab (Admin + Cashier settings)
+   Preset-only Admin Appearance tab
    ========================================================================== */
 
 .settings-tabs { margin-bottom: var(--ui-gap); }
@@ -619,8 +619,7 @@ body[data-page^="admin-"].admin-sidebar-fixed .admin-sidebar-collapse { display:
 
 /* Profile photos replace the initials in the shared sidebar and top bar. */
 .admin-user-avatar.has-avatar-image,
-.topbar-user-avatar.has-avatar-image,
-.cashier-avatar.has-avatar-image {
+.topbar-user-avatar.has-avatar-image {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

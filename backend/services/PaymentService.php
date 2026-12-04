@@ -46,7 +46,7 @@ final class PaymentService
         }
         $payment = self::orderPayment($pdo, $orderNumber, $actor);
         if ($payment['payment_method'] !== $method) fail(422, 'This order was not placed with ' . $method . '.');
-        if ($payment['channel'] === 'pos' && !in_array($actor['role'] ?? '', ['admin', 'cashier'], true)) fail(403, 'Staff access is required for this payment.');
+        if ($payment['channel'] === 'pos' && ($actor['role'] ?? '') !== 'admin') fail(403, 'Administrator access is required for this payment.');
         if ($payment['payment_status'] === 'paid') {
             return ['ok' => true, 'status' => 'paid', 'orderNumber' => $orderNumber, 'alreadyPaid' => true];
         }
@@ -79,10 +79,10 @@ final class PaymentService
 
         $isPos = $payment['channel'] === 'pos';
         $successUrl = $isPos
-            ? absolute_app_url('staff/pos/', ['payment' => 'return', 'order' => $orderNumber])
+            ? absolute_app_url('admin/payments/', ['payment' => 'return', 'order' => $orderNumber])
             : absolute_app_url('website/order-success.html', ['gcash' => 'return', 'order' => $orderNumber]);
         $cancelUrl = $isPos
-            ? absolute_app_url('staff/pos/', ['payment' => 'cancel', 'order' => $orderNumber])
+            ? absolute_app_url('admin/payments/', ['payment' => 'cancel', 'order' => $orderNumber])
             : absolute_app_url('website/checkout.html', ['gcash' => 'cancel', 'order' => $orderNumber]);
         $payload = [
             'data' => [
@@ -308,6 +308,132 @@ final class PaymentService
         }
     }
 
+    /**
+     * Record a payment collected outside the online provider flow.
+     * Cash stores the amount tendered and the change; card and e-wallet
+     * records store the settled total plus the operator reference.
+     */
+    public static function recordManual(PDO $pdo, string $orderNumber, array $actor, array $input): array
+    {
+        if (($actor['role'] ?? '') !== 'admin') fail(403, 'Administrator access is required.');
+        $payment = self::orderPayment($pdo, $orderNumber, $actor);
+        if ($payment['payment_status'] === 'paid') fail(409, 'This payment is already marked paid.');
+        if ($payment['payment_status'] === 'refunded') fail(409, 'This payment has already been refunded.');
+
+        $method = trim((string)($input['method'] ?? ''));
+        if (!in_array($method, ['Cash', 'Card', 'GCash', 'Maya'], true)) {
+            fail(422, 'Choose Cash, Card, GCash, or Maya.');
+        }
+        $total = (float)$payment['total_amount'];
+        $reference = mb_substr(trim((string)($input['reference'] ?? '')), 0, 120);
+        $note = mb_substr(trim((string)($input['note'] ?? '')), 0, 500);
+        $amountPaid = $method === 'Cash'
+            ? round((float)($input['amountPaid'] ?? 0), 2)
+            : round((float)($input['amountPaid'] ?? $total), 2);
+
+        if ($amountPaid <= 0) fail(422, 'Enter the amount received.');
+        if ($method === 'Cash' && $amountPaid < $total) fail(422, 'Cash received must cover the order total of ' . number_format($total, 2) . '.');
+        if ($method !== 'Cash' && $amountPaid < $total) fail(422, 'The recorded amount must cover the order total.');
+        if ($method !== 'Cash' && $reference === '') {
+            fail(422, 'Enter the approval code or transaction reference for this payment.');
+        }
+        $change = $method === 'Cash' ? round($amountPaid - $total, 2) : 0.0;
+
+        $metadata = self::mergeMetadata($payment['metadata_json'] ?? null, [
+            'manual' => true,
+            'note' => $note,
+            'recorded_by' => (int)$actor['id'],
+            'recorded_at' => date('Y-m-d H:i:s'),
+        ]);
+
+        $pdo->prepare(
+            "UPDATE payments
+             SET payment_method=?, payment_provider='manual', provider_status='paid',
+                 payment_status='paid', amount_paid=?, change_amount=?, transaction_reference=?,
+                 metadata_json=?, paid_at=NOW()
+             WHERE id=? AND payment_status IN ('pending','failed')"
+        )->execute([$method, $amountPaid, $change, $reference !== '' ? $reference : null, $metadata, (int)$payment['payment_id']]);
+
+        bump_version();
+        audit($actor, 'payment.record', $orderNumber, $method . ' payment recorded by administrator');
+        return ['ok' => true, 'status' => 'paid', 'orderNumber' => $orderNumber, 'method' => $method, 'change' => $change];
+    }
+
+    /** Reconcile a pending online payment against the provider session. */
+    public static function verify(PDO $pdo, string $orderNumber, array $actor): array
+    {
+        if (($actor['role'] ?? '') !== 'admin') fail(403, 'Administrator access is required.');
+        $payment = self::orderPayment($pdo, $orderNumber, $actor);
+        if ($payment['payment_status'] === 'paid') {
+            return ['ok' => true, 'status' => 'paid', 'orderNumber' => $orderNumber, 'alreadyPaid' => true];
+        }
+        if ($payment['payment_status'] !== 'pending') fail(409, 'This payment can no longer be verified.');
+        $reference = (string)($payment['provider_reference'] ?? '');
+        if ($reference === '') {
+            fail(422, 'No provider session is stored for this payment. Record it manually with its reference instead.');
+        }
+        $config = self::config(false);
+        if (!$config['enabled']) {
+            fail(503, 'Online payments are not configured. Record the payment manually with its reference.');
+        }
+        $session = self::retrieveSession($reference, $config);
+        $attributes = $session['data']['attributes'] ?? [];
+        if (!self::sessionPaid($attributes)) {
+            $status = (string)($attributes['status'] ?? 'pending');
+            return ['ok' => true, 'status' => $status === 'paid' ? 'paid' : 'pending', 'orderNumber' => $orderNumber, 'providerStatus' => $status];
+        }
+        $marked = self::markPaid(
+            $pdo,
+            $reference,
+            'admin-verify-' . date('YmdHis'),
+            self::paidPaymentId($attributes),
+            self::sessionPaidAmount($attributes),
+            (bool)($attributes['livemode'] ?? $config['livemode'])
+        );
+        if (!$marked) {
+            fail(502, 'The provider reported payment, but Trippers could not reconcile the amount. Check the order total and record the payment manually with its reference.');
+        }
+        audit($actor, 'payment.verify', $orderNumber, 'Administrator verified provider payment');
+        return ['ok' => true, 'status' => 'paid', 'orderNumber' => $orderNumber];
+    }
+
+    /** Record a full refund in Trippers. Provider-side refunds are handled separately. */
+    public static function refund(PDO $pdo, string $orderNumber, array $actor, string $reason, string $reference): array
+    {
+        if (($actor['role'] ?? '') !== 'admin') fail(403, 'Administrator access is required.');
+        $payment = self::orderPayment($pdo, $orderNumber, $actor);
+        if ($payment['payment_status'] === 'refunded') fail(409, 'This payment is already refunded.');
+        if ($payment['payment_status'] !== 'paid') fail(409, 'Only a paid payment can be refunded.');
+
+        $reason = mb_substr(trim($reason), 0, 500);
+        if ($reason === '') fail(422, 'Enter a refund reason.');
+        $reference = mb_substr(trim($reference), 0, 120);
+        $metadata = self::mergeMetadata($payment['metadata_json'] ?? null, [
+            'refund_reason' => $reason,
+            'refund_reference' => $reference,
+            'refunded_at' => date('Y-m-d H:i:s'),
+            'refunded_by' => (int)$actor['id'],
+        ]);
+        $pdo->prepare("UPDATE payments SET payment_status='refunded', metadata_json=? WHERE id=? AND payment_status='paid'")
+            ->execute([$metadata, (int)$payment['payment_id']]);
+        bump_version();
+        audit($actor, 'payment.refund', $orderNumber, 'Payment refunded: ' . $reason);
+        return ['ok' => true, 'status' => 'refunded', 'orderNumber' => $orderNumber];
+    }
+
+    private static function mergeMetadata(?string $json, array $extra): string
+    {
+        $metadata = [];
+        if ($json !== null && $json !== '') {
+            $decoded = json_decode($json, true);
+            if (is_array($decoded)) $metadata = $decoded;
+        }
+        foreach ($extra as $key => $value) {
+            if ($value !== '' && $value !== null) $metadata[$key] = $value;
+        }
+        return (string)json_encode($metadata, JSON_UNESCAPED_UNICODE);
+    }
+
     private static function statusPayload(PDO $pdo, string $orderNumber): array
     {
         $stmt = $pdo->prepare(
@@ -333,15 +459,16 @@ final class PaymentService
         $stmt = $pdo->prepare(
             'SELECT o.id AS order_id, o.order_number, o.total_amount, o.fulfillment, o.customer_id, o.cashier_id, o.channel,
                     p.id AS payment_id, p.payment_method, p.payment_status, p.payment_provider,
-                    p.provider_reference, p.transaction_reference
+                    p.provider_reference, p.transaction_reference, p.metadata_json
              FROM orders o JOIN payments p ON p.order_id=o.id
              WHERE o.order_number=? LIMIT 1'
         );
         $stmt->execute([$orderNumber]);
         $row = $stmt->fetch();
+        $isAdmin = $row && ($actor['role'] ?? '') === 'admin';
         $ownsOnlineOrder = $row && $row['channel'] === 'online' && (int)$row['customer_id'] === (int)$actor['id'] && ($actor['role'] ?? '') === 'customer';
-        $ownsPosOrder = $row && $row['channel'] === 'pos' && (int)$row['cashier_id'] === (int)$actor['id'] && in_array($actor['role'] ?? '', ['admin', 'cashier'], true);
-        if (!$row || (!$ownsOnlineOrder && !$ownsPosOrder)) fail(404, 'Order not found.');
+        $ownsPosOrder = $row && $row['channel'] === 'pos' && (int)$row['cashier_id'] === (int)$actor['id'] && ($actor['role'] ?? '') === 'admin';
+        if (!$row || (!$isAdmin && !$ownsOnlineOrder && !$ownsPosOrder)) fail(404, 'Order not found.');
         return $row;
     }
 

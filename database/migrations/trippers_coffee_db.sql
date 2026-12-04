@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS users (
   cart_json LONGTEXT NULL,
   role ENUM('admin','cashier','customer') NOT NULL,
   account_status ENUM('active','inactive','suspended') NOT NULL DEFAULT 'active',
+  must_change_password TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   last_login_at DATETIME NULL,

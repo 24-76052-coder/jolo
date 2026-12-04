@@ -78,18 +78,22 @@ return [
     ['pattern' => '/api/attendance', 'methods' => array (
   0 => 'POST',
 ), 'controller' => 'AttendanceController', 'method' => 'clock', 'file' => __DIR__ . '/../actions/attendance/clock.php'],
+    ['pattern' => '/api/attendance/record', 'methods' => array (
+  0 => 'POST',
+), 'controller' => 'AttendanceController', 'method' => 'record', 'file' => __DIR__ . '/../actions/attendance/record.php'],
     ['pattern' => '/api/users', 'methods' => array (
   0 => 'GET',
-), 'controller' => 'CashierController', 'method' => 'list', 'file' => __DIR__ . '/../actions/cashiers/list.php'],
+), 'controller' => 'StaffController', 'method' => 'list', 'file' => __DIR__ . '/../actions/staff/list.php'],
     ['pattern' => '/api/users', 'methods' => array (
   0 => 'POST',
-), 'controller' => 'CashierController', 'method' => 'create', 'file' => __DIR__ . '/../actions/cashiers/create.php'],
+), 'controller' => 'StaffController', 'method' => 'create', 'file' => __DIR__ . '/../actions/staff/create.php'],
     ['pattern' => '#^/api/users/(\\d+)$#', 'methods' => array (
   0 => 'PATCH',
-), 'controller' => 'CashierController', 'method' => 'update', 'file' => __DIR__ . '/../actions/cashiers/update.php'],
+), 'controller' => 'StaffController', 'method' => 'update', 'file' => __DIR__ . '/../actions/staff/update.php'],
+    ['pattern' => '#^/api/users/(\\d+)/permanent$#', 'methods' => ['DELETE'], 'controller' => 'StaffController', 'method' => 'permanentlyDelete', 'file' => __DIR__ . '/../actions/staff/permanent-delete.php'],
     ['pattern' => '#^/api/users/(\\d+)$#', 'methods' => array (
   0 => 'DELETE',
-), 'controller' => 'CashierController', 'method' => 'deactivate', 'file' => __DIR__ . '/../actions/cashiers/delete.php'],
+), 'controller' => 'StaffController', 'method' => 'deactivate', 'file' => __DIR__ . '/../actions/staff/delete.php'],
     ['pattern' => '/api/profile', 'methods' => array (
   0 => 'PATCH',
 ), 'controller' => 'ProfileController', 'method' => 'update', 'file' => __DIR__ . '/../actions/profile/update.php'],
@@ -190,6 +194,9 @@ return [
     ['pattern' => '/api/payments/gcash/webhook', 'methods' => array (
   0 => 'POST',
 ), 'controller' => 'PaymentController', 'method' => 'gcashWebhook', 'file' => __DIR__ . '/../actions/payments/gcash-webhook.php'],
+    ['pattern' => '/api/payments/record', 'methods' => ['POST'], 'controller' => 'PaymentController', 'method' => 'record', 'file' => __DIR__ . '/../actions/payments/record.php'],
+    ['pattern' => '/api/payments/verify', 'methods' => ['POST'], 'controller' => 'PaymentController', 'method' => 'verify', 'file' => __DIR__ . '/../actions/payments/verify.php'],
+    ['pattern' => '/api/payments/refund', 'methods' => ['POST'], 'controller' => 'PaymentController', 'method' => 'refund', 'file' => __DIR__ . '/../actions/payments/refund.php'],
     ['pattern' => '/api/transactions', 'methods' => array (
   0 => 'GET',
 ), 'controller' => 'TransactionController', 'method' => 'list', 'file' => __DIR__ . '/../actions/transactions/list.php'],

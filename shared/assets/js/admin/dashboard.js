@@ -7,6 +7,8 @@
   const A = () => window.TrippersAdmin;
   const C = () => window.TrippersConfig;
   const U = () => window.TrippersUI;
+  let currentRange = "month";
+  let loadSequence = 0;
 
   window.TrippersPage.start({
     portal: "admin",
@@ -16,20 +18,9 @@
       updateGreeting(user);
       A().bindOrderModals();
 
-      document.querySelectorAll("#sales-period [data-period]").forEach((button) => {
-        button.addEventListener("click", () => {
-          document.querySelectorAll("#sales-period [data-period]").forEach((item) => item.classList.toggle("active", item === button));
-          const period = button.dataset.period;
-          const custom = document.querySelector("#custom-range");
-          if (custom) custom.hidden = period !== "custom";
-          if (period !== "custom") loadDashboard(period);
-        });
-      });
-      document.querySelector("#apply-range")?.addEventListener("click", () => {
-        const from = document.querySelector("#sales-from")?.value || "";
-        const to = document.querySelector("#sales-to")?.value || "";
-        if (!from || !to) { U().toast("Choose both a start and an end date.", "error"); return; }
-        loadDashboard("custom", from, to);
+      document.querySelector("#dashboard-period")?.addEventListener("change", (event) => {
+        const range = event.currentTarget.value;
+        loadDashboard(range).catch((error) => U().toast(error.message || "Could not update dashboard figures.", "error"));
       });
 
       window.addEventListener("trippers:search", (event) => {
@@ -44,35 +35,73 @@
       } catch (error) {
         U().toast(error.message || "Could not load dashboard figures.", "error");
       }
+      window.setInterval(() => {
+        if (document.visibilityState === "hidden") return;
+        loadDashboard(currentRange).catch(() => {});
+      }, 60000);
     }
   });
 
-  async function loadDashboard(range, from = "", to = "") {
-    const result = await window.TrippersAPI.getDashboard({ range, from, to });
-    renderStats(result.stats || {});
-    renderSales(result, range);
+  async function loadDashboard(range) {
+    currentRange = range;
+    const requestSequence = ++loadSequence;
+    const result = await window.TrippersAPI.getDashboard({ range });
+    if (requestSequence !== loadSequence) return;
+    renderStats(result.stats || {}, result.analytics || {}, range);
+    renderCircularAnalytics(result.analytics || {});
     renderRecentOrders(result.recentOrders || []);
   }
 
-  function changeText(value) {
-    const percent = Number(value);
-    if (!Number.isFinite(percent)) return "No prior data";
-    const sign = percent > 0 ? "+" : "";
-    return `${sign}${percent.toFixed(1)}% vs previous period`;
+  function renderCircularAnalytics(data) {
+    const inventoryCategories = data.inventoryCategories || [];
+    const categoryColors = ["#1b9b5a", "#15804c", "#26b96f", "#3bc982", "#0d6c40", "#64d79a", "#247b55", "#42ad73", "#0b5a37", "#79dfa9", "#319265", "#51c78a", "#176540", "#8be2b3", "#2d8057", "#61bd87"];
+    const segments = inventoryCategories.map((row, index) => ({
+      label: row.category,
+      value: Math.max(0, Number(row.quantity) || 0),
+      color: categoryColors[index] || `hsl(${137 + (index * 23 % 44)} ${42 + (index * 7 % 24)}% ${34 + (index * 11 % 25)}%)`
+    }));
+    const total = segments.reduce((sum, item) => sum + item.value, 0);
+    A().html("#dashboard-rings", inventoryCategoryCard(segments, total));
   }
 
-  function comparison(current, previous) {
-    const now = Number(current) || 0;
-    const before = Number(previous) || 0;
-    return before > 0 ? changeText(((now - before) / before) * 100) : "No prior-period data";
+  function inventoryCategoryCard(segments, total) {
+    if (!total) {
+      return `<article class="dashboard-ring-card dashboard-category-ring-card"><div class="dashboard-ring-card-head"><span>Inventory by category</span><i class="bi bi-box-seam" aria-hidden="true"></i></div><div class="dashboard-inventory-empty"><span class="bi bi-inboxes" aria-hidden="true"></span><strong>No stock on hand yet</strong><small>Inventory quantities will appear here after products are stocked.</small></div></article>`;
+    }
+    return donutCard("Inventory by category", total.toLocaleString("en-PH"), "stock units", segments);
   }
 
-  function renderStats(stats) {
+  function donutCard(title, center, sublabel, segments) {
+    const total = segments.reduce((sum, item) => sum + item.value, 0);
+    const circumference = 2 * Math.PI * 39;
+    let offset = 0;
+    const arcs = segments.map((item) => {
+      const length = item.value / total * circumference;
+      const percent = Math.round(item.value / total * 100);
+      const tip = `${item.label}: ${item.value.toLocaleString("en-PH")} units (${percent}%)`;
+      const dash = `${Math.max(0, length - 2).toFixed(2)} ${(circumference - Math.max(0, length - 2)).toFixed(2)}`;
+      const arc = `<circle cx="50" cy="50" r="39" fill="none" stroke="${item.color}" stroke-width="16" style="--arc-dash:${dash};stroke-dasharray:0 ${circumference.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"><title>${C().escape(tip)}</title></circle>`;
+      offset += length;
+      return arc;
+    }).join("");
+    const legend = segments.map((item) => {
+      const percent = Math.round(item.value / total * 100);
+      const displayValue = item.value.toLocaleString("en-PH");
+      const tip = `${item.label}: ${displayValue} units (${percent}%)`;
+      return `<div class="dashboard-ring-legend-row" title="${C().escape(tip)}"><i style="--legend-color:${item.color}"></i><span>${C().escape(item.label)}</span><strong>${C().escape(displayValue)}</strong><small>${percent}%</small></div>`;
+    }).join("");
+    const label = `${title}: ${segments.map((item) => `${item.label} ${item.value} units`).join(", ")}`;
+    return `<article class="dashboard-ring-card dashboard-category-ring-card"><div class="dashboard-ring-card-head"><span>${C().escape(title)}</span><i class="bi bi-pie-chart" aria-hidden="true"></i></div><div class="dashboard-donut" role="img" aria-label="${C().escape(label)}"><svg viewBox="0 0 100 100" aria-hidden="true">${arcs}</svg><div><strong>${C().escape(center)}</strong><small>${C().escape(sublabel)}</small></div></div><div class="dashboard-ring-legend">${legend}</div></article>`;
+  }
+
+  function renderStats(stats, analytics, range) {
+    const periodLabels = { today: "Today", week: "This week", month: "This month", year: "This year" };
+    A().text("#dashboard-period-heading", periodLabels[range] || "This month");
     const cards = [
-      { label: "Total Sales", value: String(stats.orders ?? 0), hint: "Paid and completed orders", icon: "receipt", tone: "cream" },
-      { label: "Total Income", value: C().money(stats.revenue), hint: "Recognized completed sales", icon: "currency-exchange", tone: "gold" },
-      { label: "Total Expenses", value: C().money(stats.expenses), hint: "Recorded business expenses", icon: "wallet2", tone: "orange" },
-      { label: "Net Profit", value: C().money(stats.netProfit), hint: "Income less recorded expenses", icon: "graph-up-arrow", tone: Number(stats.netProfit) < 0 ? "alert" : "cream" }
+      { label: "Completed Orders", value: String(stats.periodOrders ?? 0), hint: "Paid completed sales", icon: "receipt", tone: "cream" },
+      { label: "Revenue", value: C().money(stats.periodRevenue ?? 0), hint: "From completed sales", icon: "currency-exchange", tone: "gold" },
+      { label: "Expenses", value: C().money(analytics.expenses ?? 0), hint: "Recorded in this period", icon: "wallet2", tone: "orange" },
+      { label: "Net Profit", value: C().money(analytics.netProfit ?? 0), hint: "Revenue less expenses", icon: "graph-up-arrow", tone: Number(analytics.netProfit) < 0 ? "alert" : "cream" }
     ];
     A().html("#dashboard-stats", cards.map((card) => `
       <article class="admin-stat-card ${card.tone === "alert" ? "low-stock" : ""}">
@@ -81,91 +110,6 @@
         <strong>${C().escape(card.value)}</strong>
         <small>${C().escape(card.hint)}</small>
       </article>`).join(""));
-    const summary = document.querySelector("#dashboard-summary");
-    if (summary) {
-      summary.textContent = `${C().money(stats.revenue ?? 0)} recognized income from ${stats.orders ?? 0} completed sales, with ${C().money(stats.expenses ?? 0)} recorded expenses.`;
-    }
-  }
-
-  function renderSales(result, range) {
-    const series = result.series || [];
-    const labels = { today: "Today", week: "This week", month: "This month", year: "This year", all: "All time", custom: "Custom range" };
-    A().text("#sales-heading", labels[range] || "Sales overview");
-    A().text("#sales-subtitle", result.from && result.to ? `${C().date(result.from)} - ${C().date(result.to)} | paid completed orders` : "Revenue and order trends from actual paid orders");
-    A().html("#sales-chart", salesChartMarkup(series, range, result.bucket || "day"));
-
-    const stats = result.stats || {};
-    const growth = stats.growthPercent !== null && stats.growthPercent !== undefined && Number.isFinite(Number(stats.growthPercent))
-      ? `${Number(stats.growthPercent) > 0 ? "+" : ""}${Number(stats.growthPercent).toFixed(1)}% vs previous period`
-      : "No prior-period sales to compare";
-    A().html("#sales-totals", [
-      salesMetric("Revenue", C().money(stats.periodRevenue || 0), growth),
-      salesMetric("Completed orders", String(stats.periodOrders || 0), "Paid and fulfilled"),
-      salesMetric("Average order value", C().money(stats.averageOrderValue || 0), "Revenue divided by completed orders"),
-      salesMetric("Sales growth", stats.growthPercent !== null && stats.growthPercent !== undefined && Number.isFinite(Number(stats.growthPercent)) ? `${Number(stats.growthPercent) > 0 ? "+" : ""}${Number(stats.growthPercent).toFixed(1)}%` : "--", "Compared with the previous period")
-    ].join(""));
-    renderSalesInsights(result.insights || {});
-  }
-
-  function salesMetric(label, value, hint) {
-    return `<article class="sales-metric"><span>${C().escape(label)}</span><strong>${C().escape(value)}</strong><small>${C().escape(hint)}</small></article>`;
-  }
-
-  function salesChartMarkup(series, range, bucket) {
-    if (!series.length || !series.some((point) => Number(point.revenue) > 0)) {
-      return U().emptyState("-", "No recognized sales in this range", "Paid delivered or completed orders will appear here.");
-    }
-    const width = 960, height = 250, left = 72, right = 18, top = 18, bottom = 38;
-    const plotWidth = width - left - right, plotHeight = height - top - bottom;
-    const max = Math.max(...series.map((point) => Number(point.revenue) || 0), 1);
-    const coords = series.map((point, index) => ({
-      ...point,
-      x: left + (series.length === 1 ? plotWidth / 2 : (index / (series.length - 1)) * plotWidth),
-      y: top + plotHeight - ((Number(point.revenue) || 0) / max) * plotHeight
-    }));
-    const path = coords.map((point, index) => `${index ? "L" : "M"}${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ");
-    const area = `${path} L${coords[coords.length - 1].x.toFixed(1)},${(top + plotHeight).toFixed(1)} L${coords[0].x.toFixed(1)},${(top + plotHeight).toFixed(1)} Z`;
-    const tickEvery = series.length <= 8 ? 1 : Math.ceil(series.length / 7);
-    const grid = [0, .5, 1].map((fraction) => {
-      const y = top + plotHeight * fraction;
-      return `<g class="sales-chart-grid"><line x1="${left}" x2="${width - right}" y1="${y}" y2="${y}"/><text x="${left - 10}" y="${y + 4}" text-anchor="end">${C().escape(C().money(max * (1 - fraction)))}</text></g>`;
-    }).join("");
-    const labels = coords.map((point, index) => {
-      if (index % tickEvery !== 0 && index !== coords.length - 1) return "";
-      return `<text class="sales-chart-label" x="${point.x}" y="${height - 10}" text-anchor="middle">${C().escape(shortSalesLabel(String(point.label), bucket, range))}</text>`;
-    }).join("");
-    const dots = coords.map((point) => {
-      const title = `${String(point.label)} | ${C().money(point.revenue)} | ${Number(point.orders) || 0} completed orders`;
-      return `<circle class="sales-chart-point" cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="4" tabindex="0" aria-label="${C().escape(title)}"><title>${C().escape(title)}</title></circle>`;
-    }).join("");
-    return `<div class="sales-chart-wrap"><svg class="sales-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${C().escape(`${range} recognized sales chart`)}" preserveAspectRatio="xMidYMid meet"><title>${C().escape(`${range} sales revenue`)}</title>${grid}<path class="sales-chart-area" d="${area}"/><path class="sales-chart-line" d="${path}"/>${dots}${labels}</svg></div>`;
-  }
-
-  function shortSalesLabel(label, bucket, range) {
-    if (bucket === "hour") {
-      const hour = Number(label.match(/ (\d{2}):/)?.[1]);
-      if (!Number.isFinite(hour)) return label;
-      return `${hour % 12 || 12}${hour < 12 ? "a" : "p"}`;
-    }
-    const parts = label.split("-").map(Number);
-    if (parts.length === 3 && parts.every(Number.isFinite)) {
-      return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString("en-PH", { month: "short", ...(range === "month" ? {} : { day: "numeric" }) });
-    }
-    if (parts.length === 2 && parts.every(Number.isFinite)) return new Date(parts[0], parts[1] - 1, 1).toLocaleDateString("en-PH", { month: "short" });
-    return label;
-  }
-
-  function renderSalesInsights(insights) {
-    const best = insights.bestSeller, peakDay = insights.peakDay, peakHour = insights.peakHour;
-    const forecast = insights.forecast || {};
-    const item = (title, value, note) => `<article class="sales-insight-card"><span>${C().escape(title)}</span><strong>${C().escape(value)}</strong><small>${C().escape(note)}</small></article>`;
-    A().html("#sales-insights", [
-      item("Best-selling product", best ? best.name : "Not enough sales yet", best ? `${best.quantity} sold | ${C().money(best.revenue)} sales` : "Paid completed product sales will be ranked here."),
-      item("Highest sales day", peakDay ? C().date(peakDay.label) : "No sales in range", peakDay ? `${C().money(peakDay.revenue)} | ${peakDay.orders} orders` : "No paid completed orders in this period."),
-      item("Peak business hour", peakHour ? peakHour.label : "No sales in range", peakHour ? `${C().money(peakHour.revenue)} | ${peakHour.orders} orders` : "Hourly patterns will appear after paid sales."),
-      item("7-day sales forecast", forecast.nextSevenDaysRevenue == null ? "Not available yet" : C().money(forecast.nextSevenDaysRevenue), forecast.averageDailyRevenue == null ? forecast.message : `${C().money(forecast.averageDailyRevenue)} average per day | ${forecast.message}`),
-      item("Sales trend", insights.trend || "Not enough historical data", "Current period compared across its first and second half")
-    ].join(""));
   }
   function renderRecentOrders(orders) {
     A().html("#recent-orders", orders.length ? orders.map((order) => `

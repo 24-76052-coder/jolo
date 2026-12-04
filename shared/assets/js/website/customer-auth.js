@@ -195,7 +195,8 @@
     const next = nextPage();
     const suffix = next ? `?next=${encodeURIComponent(next)}` : "";
     return `<div class="customer-auth customer-auth-guest">
-      <a class="auth-link auth-login" data-auth-login-link href="${route(`/auth/customer-login.html${suffix}`)}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span>Sign in with Google</span></a>
+      <a class="auth-link auth-login" data-auth-login-link aria-label="Login" title="Login" href="${route(`/auth/customer-login.html${suffix}`)}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span>Login</span></a>
+      <a class="auth-link auth-signup" aria-label="Sign Up" title="Sign Up" href="${route(`/auth/customer-register.html${suffix}`)}"><i class="bi bi-person-plus" aria-hidden="true"></i><span>Sign Up</span></a>
     </div>`;
   }
 
@@ -207,6 +208,7 @@
 
   function mount() {
     const user = current();
+    document.body?.classList.toggle("customer-authenticated", Boolean(user));
     document.querySelectorAll("[data-customer-auth-slot]").forEach((slot) => {
       slot.innerHTML = authMarkup(user);
     });

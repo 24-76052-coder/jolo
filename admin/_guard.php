@@ -34,8 +34,13 @@ if (!$user) {
 }
 
 if ($user['role'] !== 'admin') {
-    $target = $user['role'] === 'cashier' ? 'staff/pos/' : 'website/index.html';
+    $target = $user['role'] === 'customer' ? 'website/index.html' : 'auth/login.php?error=forbidden';
     header('Location: ' . app_url($target), true, 302);
+    exit;
+}
+
+if (!empty($user['must_change_password'])) {
+    header('Location: ' . app_url('auth/login.php') . '?setup=1', true, 302);
     exit;
 }
 

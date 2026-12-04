@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-/** Read-only, credential-free runtime details for Admin and Cashier Settings. */
+/** Read-only, credential-free runtime details for administrator settings. */
 final class SettingsSystemInfoController
 {
     public static function get(array $ctx): void
     {
         extract($ctx, EXTR_SKIP);
-        require_user(['admin', 'cashier']);
+        require_user(['admin']);
 
         $store = SettingsModel::store($pdo);
         $connected = false;

@@ -1,0 +1,87 @@
+/* Homepage contact layout, scoped to the contact section. */
+body[data-view="home"] #contact .contact-layout {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+body[data-view="home"] #contact #contact-content {
+  width: min(100%, 1000px);
+}
+
+body[data-view="home"] #contact .contact-info-card {
+  width: 100%;
+  padding: clamp(22px, 3vw, 34px);
+  border-color: rgba(229, 165, 38, .38);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(54, 34, 22, .96), rgba(33, 19, 12, .98));
+  box-shadow: 0 20px 48px rgba(0, 0, 0, .2);
+}
+
+body[data-view="home"] #contact .contact-info-title {
+  margin-bottom: 20px;
+  font-size: clamp(24px, 2.4vw, 30px);
+}
+
+body[data-view="home"] #contact .contact-info-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+body[data-view="home"] #contact .contact-info-row {
+  min-height: 82px;
+  gap: 15px;
+  padding: 14px 16px;
+  border-color: rgba(229, 165, 38, .25);
+  border-radius: 12px;
+  background: rgba(29, 18, 12, .78);
+  transition: border-color .22s ease, background-color .22s ease, transform .22s ease;
+}
+
+body[data-view="home"] #contact .contact-info-anchor:hover {
+  border-color: rgba(229, 165, 38, .72);
+  background: rgba(74, 47, 29, .72);
+  transform: translateY(-2px);
+}
+
+body[data-view="home"] #contact .contact-info-icon {
+  flex-basis: 46px;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(229, 165, 38, .22);
+  border-radius: 12px;
+  background: rgba(229, 165, 38, .09);
+  font-size: 20px;
+}
+
+body[data-view="home"] #contact .contact-info-label {
+  font-size: 11px;
+  letter-spacing: .14em;
+}
+
+body[data-view="home"] #contact .contact-info-link,
+body[data-view="home"] #contact .contact-info-value {
+  font-size: 16px;
+}
+
+/* Center the last channel when Messenger has not been configured. */
+body[data-view="home"] #contact .contact-info-list > li:nth-child(3):last-child {
+  grid-column: 1 / -1;
+  width: min(100%, 480px);
+  justify-self: center;
+}
+
+@media (max-width: 640px) {
+  body[data-view="home"] #contact .contact-info-card { padding: 20px 16px; }
+  body[data-view="home"] #contact .contact-info-list { grid-template-columns: minmax(0, 1fr); }
+  body[data-view="home"] #contact .contact-info-list > li:nth-child(3):last-child {
+    grid-column: auto;
+    width: auto;
+  }
+  body[data-view="home"] #contact .contact-info-row { min-height: 72px; padding: 12px; }
+  body[data-view="home"] #contact .contact-info-link,
+  body[data-view="home"] #contact .contact-info-value { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-view="home"] #contact .contact-info-row { transition-duration: .01ms; }
+}

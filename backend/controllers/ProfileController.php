@@ -16,7 +16,7 @@ final class ProfileController
     {
         extract($ctx, EXTR_SKIP);
         require_write();
-        $user = require_user(['admin', 'cashier']);
+        $user = require_user(['admin']);
 
         $name = trim((string)($input['name'] ?? $user['full_name']));
         $email = strtolower(trim((string)($input['email'] ?? $user['email'])));
@@ -80,7 +80,7 @@ final class ProfileController
     {
         extract($ctx, EXTR_SKIP);
         require_write();
-        $user = require_user(['admin', 'cashier']);
+        $user = require_user(['admin']);
         $current = (string)($user['avatar'] ?? '');
 
         if (($method ?? 'POST') === 'DELETE') {

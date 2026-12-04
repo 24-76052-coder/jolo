@@ -5,13 +5,10 @@
   "use strict";
 
   const CATEGORY_GROUPS = [
-    { name: "All", label: "All", categories: null },
-    { name: "COFFEE", label: "COFFEE", categories: ["COFFEE"] },
-    { name: "NON-COFFEE – ICED", label: "NON-COFFEE – ICED", categories: ["NON-COFFEE – ICED"] },
-    { name: "PREMIUM NON-COFFEE", label: "PREMIUM NON-COFFEE", categories: ["PREMIUM NON-COFFEE"] },
-    { name: "FRAPPE", label: "FRAPPE", categories: ["FRAPPE"] },
-    { name: "UBE SERIES", label: "UBE SERIES", categories: ["UBE SERIES"] },
-    { name: "MATCHA SERIES", label: "MATCHA SERIES", categories: ["MATCHA SERIES"] }
+    { name: "All", label: "All", icon: "bi-grid", categories: null },
+    { name: "Hot Coffee", label: "Hot Coffee", icon: "bi-cup-hot", categories: ["Coffee", "COFFEE", "Hot Coffee"] },
+    { name: "Non-Coffee", label: "Non-Coffee", icon: "bi-cup-straw", categories: ["Tea", "Non-Coffee", "NON-COFFEE – ICED", "PREMIUM NON-COFFEE", "UBE SERIES", "MATCHA SERIES"] },
+    { name: "Frappes", label: "Frappes", icon: "bi-snow", categories: ["Frappe", "FRAPPE"] }
   ];
   const priceOf = (product) => Math.max(0, Number(product?.price) || 0);
 

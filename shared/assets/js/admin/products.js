@@ -33,7 +33,8 @@
   function archived(product) { return statuses()[product.id] === "Archived"; }
 
   function renderFilters() {
-    const seeded = ["COFFEE", "NON-COFFEE – ICED", "PREMIUM NON-COFFEE", "FRAPPE", "UBE SERIES", "MATCHA SERIES"];
+    const seeded = (window.TrippersCatalog?.categories || []).map((item) => item.name);
+    if (!seeded.length) seeded.push("COFFEE", "NON-COFFEE – ICED", "PREMIUM NON-COFFEE", "FRAPPE", "UBE SERIES", "MATCHA SERIES");
     const names = [...new Set([...seeded, ...products().map((product) => product.category).filter(Boolean)])].sort();
     A().html("#category-options", names.map((name) => `<option value="${C().escape(name)}"></option>`).join(""));
     const select = document.querySelector("#category-filter");
@@ -103,6 +104,21 @@
     document.querySelectorAll("[data-product-close]").forEach((button) => button.addEventListener("click", closeProductModal));
     document.querySelector("#product-form")?.addEventListener("submit", saveProduct);
     document.querySelector("#product-upload")?.addEventListener("change", readImage);
+    document.querySelector("#product-image")?.addEventListener("input", (event) => {
+      imageData = event.target.value.trim();
+      renderImagePreview();
+    });
+    document.querySelector("#product-image-remove")?.addEventListener("click", () => {
+      imageData = "";
+      document.querySelector("#product-image").value = "";
+      document.querySelector("#product-upload").value = "";
+      renderImagePreview();
+    });
+    document.querySelector("#product-image-preview-img")?.addEventListener("error", (event) => {
+      event.currentTarget.hidden = true;
+      const fallback = document.querySelector("#product-image-preview span");
+      if (fallback) fallback.hidden = false;
+    });
     window.addEventListener("trippers:search", (event) => {
       search = event.detail.toLowerCase();
       const input = document.querySelector("#product-search");
@@ -127,7 +143,12 @@
     imageData = product?.image || "";
     A().text("#product-modal-title", product ? `Edit ${product.name}` : "Add product");
     document.querySelector("#product-name").value = product?.name || "";
-    document.querySelector("#product-category").value = product?.category || "COFFEE";
+    const categorySelect = document.querySelector("#product-category");
+    const categoryValue = product?.category || "COFFEE";
+    if (![...categorySelect.options].some((option) => option.value === categoryValue)) {
+      categorySelect.add(new Option(categoryValue, categoryValue));
+    }
+    categorySelect.value = categoryValue;
     document.querySelector("#product-size").value = product?.size || "";
     document.querySelector("#product-price").value = product?.price ?? "";
     document.querySelector("#product-cost").value = product?.cost ?? "";
@@ -138,8 +159,13 @@
     document.querySelector("#product-description").value = product?.description || "";
     const included = Array.isArray(product?.includedItems) ? product.includedItems : String(product?.includedItems || "").split(/[,;]/);
     document.querySelector("#product-included").value = included.map((item) => String(item).trim()).filter(Boolean).join(", ");
-    document.querySelector("#product-image").value = product?.image?.startsWith("http") ? product.image : "";
-    document.querySelector("#product-available").checked = product ? product.enabled !== false : true;
+    document.querySelector("#product-image").value = /^https?:\/\//i.test(product?.image || "") ? product.image : "";
+    document.querySelector("#product-upload").value = "";
+    document.querySelector(".product-advanced").open = false;
+    renderImagePreview();
+    document.querySelector("#product-available").checked = product
+      ? (product.enabled !== undefined ? product.enabled : !archived(product) && product.available !== false)
+      : true;
     document.querySelector("#product-featured").checked = Boolean(product?.featured);
     document.querySelector("#product-bestseller").checked = Boolean(product?.bestSeller);
     A().text("#product-error", "");
@@ -159,14 +185,31 @@
         canvas.width = Math.round(image.width * scale);
         canvas.height = Math.round(image.height * scale);
         canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-        imageData = canvas.toDataURL("image/jpeg", 0.78);
-        if (imageData.length > 900000) { U().toast("That image is still too large. Try a smaller one.", "error"); return; }
+        const resized = canvas.toDataURL("image/jpeg", 0.72);
+        if (resized.length > 850000) { U().toast("That image is too large. Choose a smaller image.", "error"); return; }
+        imageData = resized;
         document.querySelector("#product-image").value = "";
+        renderImagePreview();
         U().toast("Image ready to save", "success");
       };
+      image.onerror = () => U().toast("This image could not be opened. Try a JPG or PNG file.", "error");
       image.src = reader.result;
     };
+    reader.onerror = () => U().toast("Could not read this image file. Please try again.", "error");
     reader.readAsDataURL(file);
+  }
+
+  function renderImagePreview() {
+    const preview = document.querySelector("#product-image-preview");
+    const image = document.querySelector("#product-image-preview-img");
+    const fallback = preview?.querySelector("span");
+    const remove = document.querySelector("#product-image-remove");
+    if (!preview || !image) return;
+    const hasImage = Boolean(imageData);
+    image.hidden = !hasImage;
+    if (fallback) fallback.hidden = hasImage;
+    if (hasImage) image.src = imageData;
+    if (remove) remove.hidden = !hasImage;
   }
 
   async function persist(nextProducts, nextInventory, nextStatus, message) {
@@ -181,7 +224,9 @@
       U().closeModal("product-modal");
       U().toast(message);
     } catch (error) {
-      U().toast(error.message || "Could not save the product.", "error");
+      const message = error.message || "Could not save the product.";
+      A().text("#product-error", message);
+      U().toast(message, "error");
     }
   }
 
@@ -192,10 +237,11 @@
     const size = document.querySelector("#product-size").value.trim();
     const price = Number(document.querySelector("#product-price").value);
     const stock = Number(document.querySelector("#product-stock").value);
-    if (!name || !categoryName || !size || !Number.isFinite(price) || price < 0 || !Number.isFinite(stock) || stock < 0) {
-      A().text("#product-error", "Enter a name, category, size, price and valid stock quantity.");
+    if (!name || !categoryName || !Number.isFinite(price) || price < 0 || !Number.isFinite(stock) || stock < 0) {
+      A().text("#product-error", "Enter a product name, category, selling price, and valid stock quantity.");
       return;
     }
+    A().text("#product-error", "");
     const nextProducts = products().map((product) => ({ ...product }));
     const nextInventory = { ...inventory() };
     const nextStatus = { ...statuses() };

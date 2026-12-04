@@ -1,4 +1,4 @@
-/* Trippers Coffee - Admin and staff sidebar, top bar, badges, and sign-out wiring.
+/* Trippers Coffee - Admin sidebar, top bar, badges, and sign-out wiring.
    IIFE module; exposes one window.Trippers* object. */
 
 (function () {
@@ -15,21 +15,22 @@
       { key: "products", label: "Products", icon: "cup-hot", href: route("/admin/products/") },
       { key: "categories", label: "Categories", icon: "grid", href: route("/admin/categories/") },
       { key: "inventory", label: "Inventory", icon: "boxes", href: route("/admin/inventory/"), badge: "lowStock" },
-      { key: "suppliers", label: "Suppliers & Stock In", icon: "truck", href: route("/admin/suppliers/") }
+      { key: "suppliers", label: "Suppliers & deliveries", icon: "truck", href: route("/admin/suppliers/") }
     ] },
     { label: "Sales & customers", items: [
       { key: "orders", label: "Orders", icon: "receipt", href: route("/admin/orders/"), badge: "pending" },
+      { key: "pos", label: "Point of sale", icon: "shop", href: route("/admin/pos/") },
       { key: "customers", label: "Customers", icon: "people", href: route("/admin/customers/") },
       { key: "payments", label: "Payments", icon: "credit-card", href: route("/admin/payments/") },
-      { key: "transactions", label: "Transactions", icon: "arrow-left-right", href: route("/admin/transactions/") }
+      { key: "transactions", label: "Sales history", icon: "arrow-left-right", href: route("/admin/transactions/") }
     ] },
     { label: "Staff management", items: [
-      { key: "cashiers", label: "Staff", icon: "person-badge", href: route("/admin/cashiers/") },
+      { key: "staff", label: "Staff records", icon: "person-badge", href: route("/admin/staff/") },
       { key: "attendance", label: "Attendance", icon: "calendar-check", href: route("/admin/attendance/") }
     ] },
     { label: "Analytics", items: [
       { key: "reports", label: "Reports & Analytics", icon: "graph-up-arrow", href: route("/admin/reports/") },
-      { key: "activity-logs", label: "Activity Log", icon: "clock-history", href: route("/admin/activity-logs/") }
+      { key: "activity-logs", label: "Activity history", icon: "clock-history", href: route("/admin/activity-logs/") }
     ] },
     { label: "System", items: [
       { key: "settings", label: "Settings", icon: "gear", href: route("/admin/settings/") }
@@ -43,23 +44,16 @@
     inventory: "Store management",
     suppliers: "Store management",
     orders: "Sales & customers",
+    pos: "Sales & customers",
     customers: "Sales & customers",
     payments: "Sales & customers",
     transactions: "Sales & customers",
-    cashiers: "Staff management",
+    staff: "Staff management",
     attendance: "Staff management",
     reports: "Analytics",
     "activity-logs": "Analytics",
     settings: "System"
   };
-
-  const cashierNav = [
-    { key: "pos", label: "New order", icon: "plus-square", href: route("/staff/pos/") },
-    { key: "orders", label: "Current orders", icon: "receipt", href: route("/staff/orders/") },
-    { key: "history", label: "Transaction history", icon: "clock-history", href: route("/staff/history/") },
-    { key: "attendance", label: "Attendance", icon: "calendar-check", href: route("/staff/attendance/") },
-    { key: "settings", label: "Settings", icon: "gear", href: route("/staff/settings/") }
-  ];
 
   function navMarkup(items, page, className) {
     return items.map((item) => {
@@ -91,6 +85,7 @@
     topbar.innerHTML = `
       <div class="admin-topbar-left">
         <button class="admin-mobile-toggle" type="button" data-sidebar-toggle aria-label="Toggle sidebar" aria-expanded="true" title="Toggle sidebar"><span></span><span></span><span></span></button>
+        <img class="admin-topbar-logo" src="${route("/shared/assets/images/logo.png")}" alt="Trippers Coffee">
         <div class="admin-breadcrumb"><span>TRIPPERS COFFEE <i>›</i> ${escape((adminSections[page] || "Overview").toUpperCase())}</span><strong>${escape(title || "Dashboard")}</strong></div>
       </div>
       <div class="admin-topbar-right">
@@ -146,65 +141,6 @@
     });
   }
 
-  function mountCashier({ user, page, title }) {
-    const sidebar = document.querySelector("[data-shell-sidebar]");
-    const topbar = document.querySelector("[data-shell-topbar]");
-    if (!sidebar || !topbar) return;
-
-    sidebar.innerHTML = `
-      <div class="sidebar-brand-wrap admin-sidebar-brand">
-        <a class="coffee-brand admin-sidebar-logo-link" href="${route("/website/index.html")}" aria-label="Trippers Coffee website"><img class="pos-logo-image admin-sidebar-logo-image" src="${route("/shared/assets/images/logo.png")}" alt="Trippers Coffee"></a>
-      </div>
-      <nav class="sidebar-nav admin-sidebar-nav" aria-label="Staff navigation">
-        <section class="admin-nav-group">
-          <p class="nav-label admin-nav-label">Service</p>
-          ${navMarkup(cashierNav.slice(0, 2), page, "nav-item shell-nav-link")}
-        </section>
-        <section class="admin-nav-group">
-          <p class="nav-label admin-nav-label nav-label-spaced">Personal</p>
-          ${navMarkup(cashierNav.slice(2), page, "nav-item shell-nav-link")}
-        </section>
-      </nav>
-      <div class="sidebar-bottom admin-sidebar-bottom">
-        <a class="shell-side-link" href="${route("/website/index.html")}" target="_blank" rel="noreferrer" data-tooltip="Customer site"><span class="shell-side-icon"><i class="bi bi-shop-window" aria-hidden="true"></i></span><span class="shell-side-label">Customer site</span></a>
-        <button class="shell-side-link cashier-sidebar-logout" type="button" data-logout data-tooltip="Sign out"><span class="shell-side-icon"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span><span class="shell-side-label">Sign out</span></button>
-      </div>`;
-
-    topbar.innerHTML = `
-      <div class="topbar-left admin-topbar-left">
-        <button class="mobile-nav-toggle admin-mobile-toggle" type="button" data-sidebar-toggle aria-label="Toggle sidebar" aria-expanded="false" title="Toggle sidebar"><span></span><span></span><span></span></button>
-        <div class="register-breadcrumb admin-breadcrumb"><span>TRIPPERS COFFEE <i>›</i> STAFF</span><strong>${escape(title || "POS")}</strong></div>
-      </div>
-      <div class="topbar-right admin-topbar-right">
-        <label class="menu-search admin-topbar-search admin-search"><span aria-hidden="true"><i class="bi bi-search" aria-hidden="true"></i></span><input type="search" data-page-search placeholder="Search this page..." autocomplete="off"></label>
-        <button class="pos-theme-toggle admin-theme-toggle" data-theme-toggle type="button" aria-label="Switch theme" title="Switch theme"><i data-theme-icon class="bi bi-sun" aria-hidden="true"></i><span data-theme-label>Light</span></button>
-        <a class="admin-notification-link" href="${route("/staff/orders/")}" aria-label="View current orders" title="View current orders"><i class="bi bi-bell" aria-hidden="true"></i><b data-cashier-notification-count hidden></b></a>
-        <a class="admin-view-site" href="${route("/website/index.html")}" target="_blank" rel="noreferrer">View site <span><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></span></a>
-        <details class="shell-profile-menu cashier-profile-menu"><summary class="topbar-user admin-topbar-user"><span class="topbar-user-avatar admin-user-avatar" data-auth-avatar></span><span class="topbar-user-name"><strong data-auth-name></strong><small data-auth-role>Staff</small></span><span class="shell-profile-caret" aria-hidden="true">⌄</span></summary><div class="shell-profile-popover"><strong data-auth-name></strong><small data-auth-email></small><small data-auth-role>Staff</small><button type="button" data-logout>Sign out</button></div></details>
-      </div>`;
-
-    ensureBackdrop("sidebar-backdrop");
-    wireSidebar(sidebar, "sidebar-backdrop", "[data-sidebar-toggle]", { desktopClosable: true, desktopBreakpoint: 1021 });
-    const pendingCount = (window.TrippersData?.orders() || []).filter((order) => window.TrippersConfig.isActive(order.status)).length;
-    const notificationCount = document.querySelector("[data-cashier-notification-count]");
-    if (notificationCount && pendingCount) {
-      notificationCount.hidden = false;
-      notificationCount.textContent = pendingCount > 99 ? "99+" : String(pendingCount);
-    }
-
-    document.querySelector("[data-page-search]")?.addEventListener("input", (event) => {
-      const value = event.target.value.trim();
-      ["#menu-search", "#orders-search", "#history-search"].forEach((selector) => {
-        const input = document.querySelector(selector);
-        if (input && input.value !== value) {
-          input.value = value;
-          input.dispatchEvent(new Event("input", { bubbles: true }));
-        }
-      });
-      window.dispatchEvent(new CustomEvent("trippers:search", { detail: value }));
-    });
-  }
-
   function ensureBackdrop(id) {
     if (document.querySelector(`#${id}`)) return;
     const backdrop = document.createElement("div");
@@ -242,8 +178,7 @@
   }
 
   function mount(options) {
-    if (options.portal === "cashier") mountCashier(options);
-    else mountAdmin(options);
+    mountAdmin(options);
     window.TrippersAuth.renderUI(options.user);
   }
 

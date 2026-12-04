@@ -80,15 +80,6 @@
 
   if (page === "login") {
     const form = document.querySelector("#login-form");
-    try {
-      const remembered = localStorage.getItem("trippersRememberedEmail");
-      if (remembered) {
-        const emailInput = form?.querySelector("#login-email");
-        if (emailInput && !emailInput.value) emailInput.value = remembered;
-        const rememberInput = form?.querySelector('[name="remember"]');
-        if (rememberInput) rememberInput.checked = true;
-      }
-    } catch { /* Storage may be unavailable. */ }
     Promise.resolve(customer.ready?.()).then(() => {
       if (customer.current()) {
         const note = document.querySelector("[data-already-signed-in]");
@@ -107,7 +98,7 @@
       const data = values(form);
       submitButton(form, true);
       try {
-        await customer.login({ email: data.email, password: data.password, remember: Boolean(data.remember) });
+        await customer.login({ email: data.email, password: data.password });
         redirect();
       } catch (error) {
         setError(form, error.message || "We couldn't log you in. Please try again.");

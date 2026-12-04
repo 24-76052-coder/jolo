@@ -10,7 +10,7 @@ final class OrderService
     public static function create(PDO $pdo, array $input, array $actor): array
     {
         $channel = ($input['channel'] ?? '') === 'pos' ? 'pos' : 'online';
-        if ($channel === 'pos' && !in_array($actor['role'], ['admin','cashier'], true)) fail(403,'Only staff can create counter transactions.');
+        if ($channel === 'pos' && $actor['role'] !== 'admin') fail(403,'Only an administrator can create counter transactions.');
         if ($channel === 'online' && $actor['role'] !== 'customer') fail(401,'Sign in with a customer account to place an online order.');
         $key = trim((string)($input['idempotencyKey'] ?? ''));
         if (!preg_match('/^[A-Za-z0-9_-]{16,80}$/',$key)) fail(422,'Order token is missing or invalid. Please retry checkout.');

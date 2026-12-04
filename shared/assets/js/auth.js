@@ -1,4 +1,4 @@
-/* Trippers Coffee - Session checks, role guards, and portal redirects for admin and staff pages.
+/* Trippers Coffee - Session checks, role guards, and admin portal redirects.
    IIFE module; exposes one window.Trippers* object. */
 
 (function () {
@@ -10,8 +10,8 @@
   }
 
   // ---- Portal and redirect helpers ----
-  function portalFor(pathname) {
-    return String(pathname || "").includes("/staff/") ? "cashier" : "admin";
+  function portalFor() {
+    return "admin";
   }
 
   function redirectToLogin(next, error, portal) {
@@ -39,18 +39,18 @@
     }
     currentUser = me.user;
     if (roles && roles.length && !roles.includes(me.user.role)) {
-      redirectToLogin("", "forbidden", me.user.role);
+      redirectToLogin("", "forbidden", portal || "admin");
       return null;
     }
     if (portal && me.user.role !== portal) {
-      redirectToLogin("", "forbidden", me.user.role);
+      redirectToLogin("", "forbidden", portal);
       return null;
     }
     return me.user;
   }
 
   async function logout() {
-    const portal = currentUser?.role || portalFor(window.location.pathname);
+    const portal = currentUser?.role === "customer" ? "customer" : "admin";
     if (!window.confirm("Are you sure you want to log out?")) return;
     try { await window.TrippersAPI.logout(); } catch { /* Clear the page anyway. */ }
     document.cookie = "trippers_demo_role=; path=/; max-age=0; SameSite=Lax";

@@ -15,7 +15,7 @@
   let group = "all";
   let status = "all";
   let method = "all";
-  let cashier = "all";
+  let staff = "all";
   let fromDate = "";
   let toDate = "";
   let selected = null;
@@ -81,13 +81,13 @@
   function renderFilters() {
     const statuses = [...new Set(transactions.map((transaction) => statusName(transaction.status)).filter(Boolean))].sort();
     const methods = [...new Set(transactions.map((transaction) => transaction.method).filter(Boolean))].sort();
-    const cashiers = [...new Set(transactions.map((transaction) => transaction.cashier).filter(Boolean))].sort();
+    const staffNames = [...new Set(transactions.map((transaction) => transaction.cashier).filter(Boolean))].sort();
     const statusSelect = document.querySelector("#transaction-status");
     if (statusSelect) statusSelect.innerHTML = `<option value="all">All statuses</option>${statuses.map((value) => `<option value="${esc(value)}">${esc(value)}</option>`).join("")}`;
     const methodSelect = document.querySelector("#transaction-method");
     if (methodSelect) methodSelect.innerHTML = `<option value="all">All methods</option>${methods.map((value) => `<option value="${esc(value)}">${esc(value)}</option>`).join("")}`;
-    const cashierSelect = document.querySelector("#transaction-cashier");
-    if (cashierSelect) cashierSelect.innerHTML = `<option value="all">All staff</option>${cashiers.map((value) => `<option value="${esc(value)}">${esc(value)}</option>`).join("")}`;
+    const staffSelect = document.querySelector("#transaction-staff");
+    if (staffSelect) staffSelect.innerHTML = `<option value="all">All staff</option>${staffNames.map((value) => `<option value="${esc(value)}">${esc(value)}</option>`).join("")}`;
   }
 
   function visible() {
@@ -95,7 +95,7 @@
       if (group !== "all" && groupOf(transaction) !== group) return false;
       if (status !== "all" && statusName(transaction.status).toLowerCase() !== status.toLowerCase()) return false;
       if (method !== "all" && transaction.method !== method) return false;
-      if (cashier !== "all" && transaction.cashier !== cashier) return false;
+      if (staff !== "all" && transaction.cashier !== staff) return false;
       const key = dayKey(transaction.createdAt);
       if (fromDate && (!key || key < fromDate)) return false;
       if (toDate && (!key || key > toDate)) return false;
@@ -198,7 +198,7 @@
       return;
     }
     const order = linkedOrder(selected);
-    const header = order ? A().printableOrder(order) : `<div class="print-brand"><div><h1>TRIPPERS COFFEE</h1><p>Good coffee. Good trips. Good memories.</p></div><div><strong>${esc(selected.orderNumber || selected.id)}</strong><p class="print-muted">${esc(C().dateTime(selected.createdAt))}</p></div></div>
+    const header = order ? A().printableOrder(order) : `${U().receiptHeader(selected.orderNumber || selected.id, C().dateTime(selected.createdAt))}
       <h2>Order summary</h2><p>Customer: ${esc(selected.customer || "Guest")} · ${esc(selected.channel === "pos" ? "In-store" : "Online")} · ${esc(selected.status)}</p>
       <table><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody><tr><td>Order total</td><td>${esc(C().money(selected.total))}</td></tr></tbody></table>`;
     U().print(`Receipt ${esc(selected.orderNumber || selected.id)}`, `${header}
@@ -216,12 +216,12 @@
     group = "all";
     status = "all";
     method = "all";
-    cashier = "all";
+    staff = "all";
     fromDate = "";
     toDate = "";
     const searchInput = document.querySelector("#transaction-search");
     if (searchInput) searchInput.value = "";
-    [["#transaction-status", "all"], ["#transaction-method", "all"], ["#transaction-cashier", "all"]].forEach(([selector, value]) => {
+    [["#transaction-status", "all"], ["#transaction-method", "all"], ["#transaction-staff", "all"]].forEach(([selector, value]) => {
       const input = document.querySelector(selector);
       if (input) input.value = value;
     });
@@ -249,7 +249,7 @@
     }));
     document.querySelector("#transaction-status")?.addEventListener("change", (event) => { status = event.target.value; render(); });
     document.querySelector("#transaction-method")?.addEventListener("change", (event) => { method = event.target.value; render(); });
-    document.querySelector("#transaction-cashier")?.addEventListener("change", (event) => { cashier = event.target.value; render(); });
+    document.querySelector("#transaction-staff")?.addEventListener("change", (event) => { staff = event.target.value; render(); });
     document.querySelector("#transaction-search")?.addEventListener("input", (event) => { search = event.target.value.trim().toLowerCase(); render(); });
     document.querySelector("#transaction-from")?.addEventListener("change", (event) => { fromDate = event.target.value; render(); });
     document.querySelector("#transaction-to")?.addEventListener("change", (event) => { toDate = event.target.value; render(); });

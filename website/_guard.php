@@ -31,7 +31,7 @@ if (!$user) {
 }
 
 if ($user['role'] !== 'customer') {
-    $target = $user['role'] === 'admin' ? 'admin/dashboard/' : 'staff/pos/';
+    $target = $user['role'] === 'admin' ? 'admin/dashboard/' : 'auth/login.php?error=forbidden';
     header('Location: ' . app_url($target), true, 302);
     exit;
 }

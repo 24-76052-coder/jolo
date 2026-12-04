@@ -8,13 +8,12 @@ Apache, except the folders denied in `.htaccess`.
 
 | Path | Purpose |
 | --- | --- |
-| `index.php` | Root redirect to the staff sign-in page. |
+| `index.php` | Root redirect to the administrator sign-in page. |
 | `.htaccess` | URL rewrites and access rules (blocks `backend/`, `database/`, `vendor/`). |
 | `README.md` | Setup, configuration, and behaviour reference. |
 | `docs/` | Architecture and database notes. Not served over HTTP. |
-| `auth/` | Sign-in pages: staff (`login.php`) and customer (`customer-*.html`, `forgot-password.html`). |
+| `auth/` | Sign-in pages: administrator (`login.php`) and customer (`customer-*.html`, `forgot-password.html`). |
 | `admin/` | Admin modules. Each module is a folder with one `index.html`. `_guard.php` enforces the admin role. |
-| `staff/` | Staff (cashier) modules. `_guard.php` enforces the staff role. |
 | `website/` | Public storefront and customer-only pages. `_guard.php` protects account/checkout/success. |
 | `backend/` | All server-side PHP. Only `backend/api/index.php` executes over HTTP. |
 | `shared/assets/` | CSS, JavaScript, and images shared by the pages. |
@@ -55,12 +54,11 @@ HTTP /api/...  ->  backend/api/index.php  ->  backend/api/routes.php
 | `shared/assets/js/api.js` | `TrippersAPI`: every JSON request. Add new endpoints here. |
 | `shared/assets/js/data-store.js` | `TrippersData`: shared cache for products, orders, settings, and the guest cart. |
 | `shared/assets/js/ui.js` | `TrippersUI`: toasts, dialogs, and formatting helpers. |
-| `shared/assets/js/page.js` | Per-page bootstrap for admin/staff pages. |
-| `shared/assets/js/shell.js` | Admin/staff sidebar and top bar. |
-| `shared/assets/js/theme.js` | Light/dark toggle for admin and staff. |
-| `shared/assets/js/appearance.js` | Nine appearance presets for admin and staff. |
+| `shared/assets/js/page.js` | Per-page bootstrap for admin pages. |
+| `shared/assets/js/shell.js` | Admin sidebar and top bar. |
+| `shared/assets/js/theme.js` | Light/dark toggle for admin and customer pages. |
+| `shared/assets/js/appearance.js` | Nine appearance presets for admin and customer pages. |
 | `shared/assets/js/admin/` | One script per admin module. |
-| `shared/assets/js/staff/` | One script per staff module. |
 | `shared/assets/js/website/` | Customer storefront scripts. `site.js` owns the menu, cart, and modal. |
 
 CSS is layered, and load order matters:
@@ -74,8 +72,8 @@ CSS is layered, and load order matters:
 7. `typography-refresh.css` (shared last-loaded type layer)
 8. `website/customer-polish.css` (customer-only final refinements)
 
-Admin and staff use `appearance.css`, `manage.css`, and their module CSS
-instead of the website layers. Do not load website CSS in admin/staff pages or
+Admin pages use `appearance.css`, `manage.css`, and their module CSS
+instead of the website layers. Do not load website CSS in admin pages or
 vice versa.
 
 ## Where to add things
@@ -86,6 +84,9 @@ vice versa.
 - **New admin page:** create `admin/<module>/index.html`, add its nav entry in
   `shared/assets/js/shell.js`, its script in `shared/assets/js/admin/`, and a
   matching route/controller when it needs data.
+- **In-store sale:** `/admin/pos/` uses the existing `POST /api/orders` and
+  payment endpoints. It stores counter sales in the same orders, inventory,
+  and payments tables used by the rest of the application.
 - **New customer section:** edit `website/index.html` (or `menu.html`) and the
   matching renderer in `shared/assets/js/website/site.js`. Keep IDs used by
   `site.js` intact.

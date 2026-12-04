@@ -3,32 +3,35 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-<base href="../../"><script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|staff|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^\/]*$/,"");document.querySelector("base").href=(location.protocol==="file:"?"../../":(b||"")+"/");})();</script>
+<base href="../../"><script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^\/]*$/,"");document.querySelector("base").href=(location.protocol==="file:"?"../../":(b||"")+"/");})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <link rel="icon" href="shared/assets/images/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <meta name="description" content="Review recorded payments for Trippers Coffee orders.">
   <title>Payments · Trippers Coffee Admin</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="shared/assets/css/admin/admin.css">
   <link rel="stylesheet" href="shared/assets/css/theme.css">
-  <link rel="stylesheet" href="shared/assets/css/manage.css?v=larger-sidebar-logo-20261128">
+  <link rel="stylesheet" href="shared/assets/css/manage.css?v=payments-orders-20261204">
   <link rel="stylesheet" href="shared/assets/css/appearance.css?v=appearance-apply-theme-20261127">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
 <script src="shared/assets/js/theme.js" defer></script>
   <script src="shared/assets/js/constants.js" defer></script>
     <script src="shared/assets/js/api.js" defer></script>
   <script src="shared/assets/js/data-store.js" defer></script>
   <script src="shared/assets/js/auth.js" defer></script>
-  <script src="shared/assets/js/ui.js" defer></script>
-  <script src="shared/assets/js/shell.js?v=activity-label-20261128" defer></script>
+  <script src="shared/assets/js/ui.js?v=receipt-contact-logo-20261203a" defer></script>
+  <script src="shared/assets/js/shell.js?v=admin-shell-20261204" defer></script>
   <script src="shared/assets/js/page.js" defer></script>
-  <script src="shared/assets/js/admin/common.js" defer></script>
+  <script src="shared/assets/js/admin/common.js?v=order-history-payment-20261204" defer></script>
   <script src="shared/assets/js/appearance.js?v=appearance-apply-theme-20261127c" defer></script>
-  <script src="shared/assets/js/admin/payments.js" defer></script>
-  <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-times-20261128">
+  <script src="shared/assets/js/admin/payments.js?v=payment-ledger-20261204" defer></script>
+  <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-dashboard-final-20261202">
+  <link rel="stylesheet" href="shared/assets/css/workspace-refresh.css?v=payments-readability-20261203a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/assets/css/admin/admin-consistency.css?v=admin-consistency-20261204b">
 </head>
 <body class="admin-dashboard-page" data-page="admin-payments">
   <aside class="admin-sidebar" data-shell-sidebar></aside>
@@ -39,16 +42,20 @@
       <div class="admin-page-heading">
         <div>
           <p class="admin-kicker">SALES &amp; CUSTOMERS</p>
-          <h1>Payments, <em>in the clear.</em></h1>
-          <p>A read-only ledger of every payment captured for an order.</p>
+          <h1>Payments</h1>
+          <p>Track payments received, still pending, and refunded.</p>
         </div>
-        <button class="admin-outline-button" id="export-payments" type="button"><i class="bi bi-download" aria-hidden="true"></i> Export CSV</button>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="admin-gold-button" id="record-payment-open" type="button"><i class="bi bi-plus-lg" aria-hidden="true"></i> Record payment</button>
+          <button class="admin-outline-button" id="export-payments" type="button"><i class="bi bi-download" aria-hidden="true"></i> Export CSV</button>
+        </div>
       </div>
 
       <div class="manage-grid stats" id="payment-summary" style="margin-bottom:18px"></div>
 
       <section class="manage-card padded">
-        <div class="manage-toolbar">
+        <div class="payment-toolbar">
+          <span class="payment-filter-heading">Filter by payment status</span>
           <nav class="manage-tabs" id="payment-status-tabs" aria-label="Filter payments by status">
             <button class="manage-tab active" type="button" data-status-filter="all" aria-pressed="true">All payments</button>
             <button class="manage-tab" type="button" data-status-filter="paid" aria-pressed="false">Paid</button>
@@ -56,14 +63,19 @@
             <button class="manage-tab" type="button" data-status-filter="failed" aria-pressed="false">Failed</button>
             <button class="manage-tab" type="button" data-status-filter="refunded" aria-pressed="false">Refunded</button>
           </nav>
-          <select id="payment-method-filter" class="form-select manage-select" aria-label="Filter by payment method"><option value="all">All methods</option></select>
-          <label class="admin-search"><span aria-hidden="true"><i class="bi bi-search" aria-hidden="true"></i></span><input id="payment-search" type="search" placeholder="Search payments..." autocomplete="off"></label>
-          <label class="manage-field"><span>From</span><input id="payment-from" class="form-control manage-input" type="date" aria-label="Payments from date"></label>
-          <label class="manage-field"><span>To</span><input id="payment-to" class="form-control manage-input" type="date" aria-label="Payments to date"></label>
-          <button class="btn manage-button ghost small" id="payment-clear" type="button">Clear filters</button>
+          <div class="payment-filter-grid" aria-label="Additional payment filters">
+            <label class="payment-filter-field" for="payment-method-filter"><span>Payment method</span><select id="payment-method-filter" class="form-select manage-select"><option value="all">All methods</option></select></label>
+            <label class="payment-filter-field payment-search-field" for="payment-search"><span>Find a payment</span><span class="admin-search"><i class="bi bi-search" aria-hidden="true"></i><input id="payment-search" type="search" placeholder="ID, order, customer, or reference" autocomplete="off"></span></label>
+            <label class="payment-filter-field" for="payment-from"><span>From date</span><input id="payment-from" class="form-control manage-input" type="date" aria-label="Payments from date"></label>
+            <label class="payment-filter-field" for="payment-to"><span>To date</span><input id="payment-to" class="form-control manage-input" type="date" aria-label="Payments to date"></label>
+            <button class="btn manage-button ghost" id="payment-clear" type="button"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reset filters</button>
+          </div>
         </div>
         <div class="table-responsive manage-table-wrap"><table class="align-middle table-hover table manage-table"><thead><tr><th>Payment ID</th><th>Order</th><th>Method</th><th>Amount</th><th>Status</th><th>Date</th><th>Customer / Staff</th><th class="cell-right">Actions</th></tr></thead><tbody id="payment-rows"></tbody></table></div>
-        <div class="admin-table-footer" id="payment-count"></div>
+        <div class="admin-table-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <span id="payment-count"></span>
+          <nav aria-label="Payment pages"><ul class="pagination pagination-sm mb-0" id="payment-pagination"></ul></nav>
+        </div>
       </section>
     </main>
   </div>
@@ -73,6 +85,40 @@
       <div class="manage-modal-head"><h2 id="payment-detail-title">Payment details</h2><button class="manage-modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
       <div class="manage-modal-body" id="payment-detail-body"></div>
       <div class="manage-modal-foot"><button class="btn manage-button secondary" type="button" id="print-payment">Print details</button><button class="btn manage-button primary" type="button" data-modal-close>Done</button></div>
+    </div>
+  </div>
+
+  <div class="manage-modal" id="payment-record-modal" role="dialog" aria-modal="true" aria-labelledby="payment-record-title" aria-hidden="true">
+    <div class="manage-modal-card">
+      <div class="manage-modal-head"><h2 id="payment-record-title">Record payment</h2><button class="manage-modal-close" type="button" data-record-close aria-label="Close">×</button></div>
+      <form id="record-payment-form" class="manage-modal-body manage-form" novalidate>
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label" for="record-order">Order number</label><input class="form-control manage-input" id="record-order" placeholder="#260604ABC123" required></div>
+          <div class="col-md-6"><label class="form-label" for="record-method">Payment method</label><select class="form-select manage-select" id="record-method"><option>Cash</option><option>Card</option><option>GCash</option><option>Maya</option></select></div>
+          <div class="col-md-6"><label class="form-label" for="record-amount">Amount received</label><input class="form-control manage-input" id="record-amount" type="number" min="0" step="0.01" required></div>
+          <div class="col-12"><label class="form-label" for="record-reference">Approval code or reference</label><input class="form-control manage-input" id="record-reference" maxlength="120" placeholder="Required for Card, GCash, and Maya"></div>
+          <div class="col-12"><label class="form-label" for="record-note">Note</label><textarea class="form-control manage-input" id="record-note" rows="2" maxlength="500"></textarea></div>
+        </div>
+        <p class="manage-hint" id="record-payment-hint">Cash records the amount tendered and calculates change. Other methods must cover the order total.</p>
+        <p class="admin-login-error" id="record-payment-error" role="alert"></p>
+        <div class="manage-modal-foot"><button class="btn manage-button secondary" type="button" data-record-close>Cancel</button><button class="btn manage-button primary" id="record-payment-submit" type="submit">Save payment</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="manage-modal" id="payment-refund-modal" role="dialog" aria-modal="true" aria-labelledby="payment-refund-title" aria-hidden="true">
+    <div class="manage-modal-card">
+      <div class="manage-modal-head"><h2 id="payment-refund-title">Refund payment</h2><button class="manage-modal-close" type="button" data-refund-close aria-label="Close">×</button></div>
+      <form id="refund-payment-form" class="manage-modal-body manage-form" novalidate>
+        <p class="manage-hint" id="refund-payment-target"></p>
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label" for="refund-reason">Refund reason</label><textarea class="form-control manage-input" id="refund-reason" rows="2" maxlength="500" required></textarea></div>
+          <div class="col-12"><label class="form-label" for="refund-reference">Provider refund reference</label><input class="form-control manage-input" id="refund-reference" maxlength="120" placeholder="Optional reference from PayMongo or the bank"></div>
+        </div>
+        <p class="manage-hint">This records the refund in Trippers. Process any provider-side refund separately.</p>
+        <p class="admin-login-error" id="refund-payment-error" role="alert"></p>
+        <div class="manage-modal-foot"><button class="btn manage-button secondary" type="button" data-refund-close>Cancel</button><button class="btn manage-button danger" id="refund-payment-submit" type="submit">Record refund</button></div>
+      </form>
     </div>
   </div>
 </body>

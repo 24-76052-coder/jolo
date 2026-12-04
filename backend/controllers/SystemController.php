@@ -16,29 +16,27 @@ final class SystemController
     public static function getState(array $ctx): void
     {
         extract($ctx, EXTR_SKIP);
-                $user=require_user(['admin','cashier','customer']); $snapshot=StateModel::snapshot($pdo,$user);
+                $user=require_user(['admin', 'customer']); $snapshot=StateModel::snapshot($pdo,$user);
                 respond(['version'=>(int)(setting('data_version',['value'=>1])['value'] ?? 1),'user'=>public_user($user),'state'=>$snapshot]);
     }
 
     public static function putState(array $ctx): void
     {
         extract($ctx, EXTR_SKIP);
-                require_write(); $user=require_user(['admin','cashier','customer']); $key=$match[1]; $value=$input['value'] ?? null;
+                require_write(); $user=require_user(['admin', 'customer']); $key=$match[1]; $value=$input['value'] ?? null;
                 $private=in_array($key,['trippersCart','trippersLastOrder','trippersCustomerName','trippersLoyaltyEmail'],true);
                 if ($user['role']==='customer' && $key!=='trippersCart') fail(403,'Customers can only update their own cart.');
-                if ($user['role']==='cashier' && !$private) fail(403,'Staff accounts cannot change administrative data.');
                 if ($key==='trippersCart') { if(!is_array($value)) fail(422,'Cart data must be a list.'); CartModel::save($pdo,(int)$user['id'],$value); }
                 elseif ($user['role']==='admin' && $key==='trippersProducts' && is_array($value)) {
-                    $allowedCategories=['COFFEE','NON-COFFEE – ICED','PREMIUM NON-COFFEE','FRAPPE','UBE SERIES','MATCHA SERIES'];
                     $pdo->beginTransaction(); try {
                       $find=$pdo->prepare('SELECT id FROM products WHERE product_code=?');
                       $up=$pdo->prepare('INSERT INTO products (category_id,product_code,name,size,description,price,cost,image_path,availability,product_status,featured,best_seller,badge,emoji,included_items,options_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE category_id=VALUES(category_id),name=VALUES(name),size=VALUES(size),description=VALUES(description),price=VALUES(price),cost=VALUES(cost),image_path=VALUES(image_path),availability=VALUES(availability),product_status=VALUES(product_status),featured=VALUES(featured),best_seller=VALUES(best_seller),badge=VALUES(badge),emoji=VALUES(emoji),included_items=VALUES(included_items),options_json=VALUES(options_json)');
                       $findStatus=$pdo->prepare('SELECT product_status FROM products WHERE product_code=?');
                       foreach($value as $p){
                         $code=trim((string)($p['id']??''));$name=trim((string)($p['name']??''));$cat=trim((string)($p['category']??''));$image=(string)($p['image']??'');
-                        if($code===''||$name===''||!in_array($cat,$allowedCategories,true))continue;
+                        if($code===''||$name===''||$cat==='')continue;
                         if(strlen($image)>1048576)fail(422,'Product images must be smaller than 1 MB.');
-                        if($image!==''&&!preg_match('#^(?:data:image/[a-z0-9.+-]+;base64,|https://|/(?!/)|uploads/)#i',$image))fail(422,'Use an HTTPS URL, a project-relative path, or a data image.');
+                        if($image!==''&&!preg_match('#^(?:data:image/[a-z0-9.+-]+;base64,|https?://|/(?!/)|uploads/)#i',$image))fail(422,'Use an HTTP(S) URL, a project-relative path, or a data image.');
                         $cid=CatalogModel::categoryId($pdo,$cat);
                         $findStatus->execute([$code]);$oldStatus=(string)$findStatus->fetchColumn();
                         $status=array_key_exists('status',$p)?(strtolower((string)$p['status'])==='archived'?'archived':'active'):($oldStatus?:'active');
@@ -75,7 +73,7 @@ final class SystemController
     public static function info(array $ctx): void
     {
         extract($ctx, EXTR_SKIP);
-        require_user(['admin', 'cashier']);
+        require_user(['admin']);
 
         $store = SettingsModel::store($pdo);
         $databaseConnected = false;

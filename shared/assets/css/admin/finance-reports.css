@@ -2,6 +2,7 @@
 .finance-heading, .finance-expense-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
 .finance-heading h2, .finance-legacy-heading h2, .finance-card-heading h3, .finance-expense-toolbar h3 { margin: 0; color: var(--admin-cream, #F4EBDD); font-family: "Times New Roman", Times, serif; font-size: clamp(25px, 3vw, 36px); }
 .finance-heading > div:first-child > p:last-child { margin: 6px 0 0; color: var(--admin-muted, #A58C70); font-size: 13px; }
+.finance-card-help { margin: 6px 0 0; color: var(--admin-muted, #A58C70); font-size: 12px; line-height: 1.45; }
 .finance-period { display: grid; gap: 6px; min-width: 180px; color: var(--admin-muted, #A58C70); font-size: 12px; }
 .finance-custom-range { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; padding: 14px; border: 1px solid var(--admin-border, #50351F); border-radius: 12px; background: var(--admin-surface, #26170F); }
 .finance-custom-range[hidden] { display: none; }
@@ -25,6 +26,8 @@
 .finance-monthly-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .finance-monthly-chart svg line { stroke: rgba(236,212,181,.18); }
 .finance-monthly-chart svg text { fill: var(--admin-muted-light, #C1A68A); font-size: 11px; }
+.finance-monthly-chart svg .finance-gridline { stroke: rgba(236,212,181,.13); stroke-dasharray: 3 5; }
+.finance-monthly-chart svg .finance-axis-label { fill: var(--admin-muted, #A58C70); font-size: 10px; }
 .finance-bar-income { fill: #E5A923; }
 .finance-bar-expenses { fill: #C96B2C; }
 .finance-chart-legend { display: flex; justify-content: flex-end; gap: 16px; margin: 0 6px 7px; color: var(--admin-muted-light, #C1A68A); font-size: 11px; }
@@ -45,6 +48,7 @@
 .finance-expense-filters label { min-width: min(100%, 250px); }
 .finance-list-count { margin: 10px 0 0; color: var(--admin-muted, #A58C70); font-size: 12px; }
 .finance-legacy-heading { margin: 28px 0 12px; padding-top: 20px; border-top: 1px solid var(--admin-border, #50351F); }
+.finance-legacy-heading > p:last-child { margin: 5px 0 0; color: var(--admin-muted, #A58C70); font-size: 13px; line-height: 1.5; }
 .finance-legacy-heading h2 { font-size: 27px; }
 .finance-expense-modal { width: min(620px, calc(100% - 24px)); }
 .finance-expense-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }

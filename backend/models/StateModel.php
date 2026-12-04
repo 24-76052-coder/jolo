@@ -19,9 +19,6 @@ final class StateModel
         if ($user['role'] === 'admin') {
             $public['trippersAttendance'] = $pdo->query("SELECT CAST(a.id AS CHAR) id, CAST(a.cashier_id AS CHAR) userId, u.full_name userName, u.role, a.shift_date date, a.time_in timeIn, a.time_out timeOut, a.status FROM attendance a JOIN users u ON u.id=a.cashier_id ORDER BY a.shift_date DESC, a.id DESC")->fetchAll();
             $public['trippersInventoryHistory'] = $pdo->query("SELECT CAST(t.id AS CHAR) id, p.product_code productId, t.quantity_change quantity, t.transaction_type type, t.notes note, CAST(t.user_id AS CHAR) userId, u.full_name userName, CASE WHEN u.role IN ('admin','cashier') THEN u.full_name WHEN u.role='customer' THEN 'Online order' ELSE 'System' END employeeName, t.created_at createdAt FROM inventory_transactions t JOIN products p ON p.id=t.product_id LEFT JOIN users u ON u.id=t.user_id ORDER BY t.id DESC LIMIT 500")->fetchAll();
-        } elseif ($user['role'] === 'cashier') {
-            $stmt = $pdo->prepare("SELECT CAST(a.id AS CHAR) id, CAST(a.cashier_id AS CHAR) userId, u.full_name userName, u.role, a.shift_date date, a.time_in timeIn, a.time_out timeOut, a.status FROM attendance a JOIN users u ON u.id=a.cashier_id WHERE a.cashier_id=? ORDER BY a.shift_date DESC");
-            $stmt->execute([$user['id']]); $public['trippersAttendance'] = $stmt->fetchAll(); $public['trippersInventoryHistory'] = [];
         } else {
             $cartLines = CartService::lines($pdo, (int)$user['id']);
             $public = [

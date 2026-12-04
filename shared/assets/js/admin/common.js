@@ -61,7 +61,6 @@
     const today = new Date().toISOString().slice(0, 10);
     const todayOrders = all.filter((order) => String(order.createdAt || "").slice(0, 10) === today);
     const revenueOrders = validOrders(all);
-    const cashierCount = document.querySelector("[data-cashier-count]")?.dataset.cashierCount;
     return {
       all,
       todayOrders,
@@ -69,7 +68,6 @@
       ordersToday: todayOrders.length,
       revenue: sum(revenueOrders),
       products: data().products().length,
-      cashiers: cashierCount === "unavailable" ? null : Number(cashierCount) || 0,
       lowStock: lowStock(),
       active: all.filter((order) => config().isActive(order.status)).length
     };
@@ -126,27 +124,16 @@
     return [...map.values()].sort((a, b) => b.quantity - a.quantity);
   }
 
-  function cashierTotals(list) {
-    const map = new Map();
-    validOrders(list).forEach((order) => {
-      const key = order.cashierId || order.placedBy || "Online";
-      const entry = map.get(key) || { name: order.placedBy || "Online", orders: 0, revenue: 0 };
-      entry.orders += 1;
-      entry.revenue += Number(order.total) || 0;
-      map.set(key, entry);
-    });
-    return [...map.values()].sort((a, b) => b.revenue - a.revenue);
-  }
-
   function orderRow(order, actions = "") {
     const count = (order.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+    const pendingReview = order.channel === "online" && order.status === "New";
     return `<tr>
       <td><strong>${escape(order.id)}</strong><br><small>${config().dateTime(order.createdAt)}</small></td>
       <td>${escape(order.customer || "Guest")}<br><small>${escape(order.channel === "pos" ? "In-store" : "Online")}</small></td>
       <td>${count} item${count === 1 ? "" : "s"}</td>
-      <td><strong>${config().money(order.total)}</strong></td>
-      <td>${ui().statusBadge(order.status)}</td>
-      <td><div class="cell-actions">${actions}<button class="manage-button secondary small" type="button" data-order-view="${escape(order.id)}">View</button></div></td>
+      <td><strong>${config().money(order.total)}</strong><br><small class="order-payment-mini ${String(order.paymentStatus || "pending").toLowerCase() === "paid" ? "is-paid" : "is-pending"}">${escape(order.paymentStatus || "Pending")}</small></td>
+      <td>${ui().statusBadge(pendingReview ? "Pending" : order.status)}</td>
+      <td><div class="cell-actions">${actions}<button class="manage-button ${pendingReview ? "primary" : "secondary"} small" type="button" data-order-view="${escape(order.id)}">${pendingReview ? "Review order" : "View"}</button></div></td>
     </tr>`;
   }
 
@@ -156,23 +143,87 @@
       if (!button) return;
       const order = orders().find((item) => item.id === button.dataset.orderView);
       if (!order) return;
-      const items = (order.items || []).map((item) => `<tr><td>${escape(item.name)}</td><td>${Number(item.quantity) || 1}</td><td>${config().money(item.price)}</td><td>${config().money((Number(item.price) || 0) * (Number(item.quantity) || 1))}</td></tr>`).join("");
+      const items = (order.items || []).map((item) => {
+        const optionValues = Array.isArray(item.options) ? item.options : Object.values(item.options || {});
+        const options = optionValues.map((option) => typeof option === "object" ? option?.label : option).filter(Boolean).join(", ");
+        const details = [options, item.notes].filter(Boolean).join(" · ");
+        return `<tr><td>${escape(item.name)}${details ? `<br><small>${escape(details)}</small>` : ""}</td><td>${Number(item.quantity) || 1}</td><td>${config().money(item.price)}</td><td>${config().money((Number(item.price) || 0) * (Number(item.quantity) || 1))}</td></tr>`;
+      }).join("");
+      const pendingReview = order.channel === "online" && order.status === "New";
+      text("#order-detail-title", pendingReview ? `Review order ${order.id}` : "Order details");
+      const itemCount = (order.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
       html("#order-detail-body", `
-        <div class="manage-grid two" style="margin-bottom:16px">
-          <div><p class="manage-hint">Order number</p><strong>${escape(order.id)}</strong></div>
-          <div><p class="manage-hint">Placed</p><strong>${config().dateTime(order.createdAt)}</strong></div>
-          <div><p class="manage-hint">Customer</p><strong>${escape(order.customer || "Guest")}</strong></div>
-          <div><p class="manage-hint">Status</p>${ui().statusBadge(order.status)}</div>
-          <div><p class="manage-hint">Channel</p><strong>${order.channel === "pos" ? "In-store" : "Online"}</strong></div>
-          <div><p class="manage-hint">Payment</p><strong>${escape(order.payment || "—")}</strong></div>
+        <div class="order-review-overview">
+          <div><span>Order number</span><strong>${escape(order.id)}</strong></div>
+          <div><span>Placed</span><strong>${config().dateTime(order.createdAt)}</strong></div>
+          <div><span>Status</span>${ui().statusBadge(pendingReview ? "Pending review" : order.status)}</div>
         </div>
-        <div class="table-responsive manage-table-wrap"><table class="table table-hover align-middle manage-table"><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th class="cell-right">Line total</th></tr></thead><tbody>${items || `<tr><td colspan="4" class="manage-table-empty">No items recorded.</td></tr>`}</tbody></table></div>
-        <div style="margin-top:14px;text-align:right"><p class="manage-hint">Subtotal ${config().money(order.subtotal)} · Tax ${config().money(order.tax)} · Delivery ${config().money(order.deliveryFee)}</p><strong style="font-size:20px;color:var(--gold)">${config().money(order.total)}</strong></div>`);
+        <section class="order-review-section">
+          <div class="order-review-section-head"><span>1</span><div><h3>Customer details</h3><p>Contact information provided with this order.</p></div></div>
+          <div class="order-review-grid">
+            <div><span>Customer</span><strong>${escape(order.customer || "Guest")}</strong></div>
+            <div><span>Email</span><strong>${escape(order.customerEmail || "Not provided")}</strong></div>
+            <div><span>Phone</span><strong>${escape(order.customerPhone || "Not provided")}</strong></div>
+            <div><span>Channel</span><strong>${order.channel === "pos" ? "In-store" : "Website order"}</strong></div>
+          </div>
+        </section>
+        <section class="order-review-section">
+          <div class="order-review-section-head"><span>2</span><div><h3>Items <small>${itemCount} total</small></h3><p>Check quantities, options, and special instructions.</p></div></div>
+          <div class="table-responsive"><table class="table align-middle order-review-items"><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th class="text-end">Total</th></tr></thead><tbody>${items || `<tr><td colspan="4" class="manage-table-empty">No items recorded.</td></tr>`}</tbody></table></div>
+        </section>
+        <section class="order-review-section">
+          <div class="order-review-section-head"><span>3</span><div><h3>Pickup or delivery</h3><p>Confirm how the customer will receive the order.</p></div></div>
+          <div class="order-review-grid">
+            <div><span>Fulfillment</span><strong>${escape(order.fulfillment || "Pickup")}</strong></div>
+            ${order.fulfillment === "Delivery" ? `<div class="order-review-wide"><span>Delivery address</span><strong>${escape(order.address || "Not provided")}</strong></div>` : `<div><span>Pickup location</span><strong>Trippers Coffee</strong></div>`}
+          </div>
+          ${order.note ? `<div class="order-review-customer-note"><span>Customer note</span><p>${escape(order.note)}</p></div>` : ""}
+        </section>
+        <section class="order-review-section">
+          <div class="order-review-section-head"><span>4</span><div><h3>Payment</h3><p>Check the method and whether payment has been received.</p></div></div>
+          <div class="order-review-grid">
+            <div><span>Method</span><strong>${escape(order.payment || "Not selected")}</strong></div>
+            <div><span>Payment status</span><strong class="order-review-payment ${String(order.paymentStatus || "pending").toLowerCase() === "paid" ? "is-paid" : "is-pending"}">${escape(order.paymentStatus || "Pending")}</strong></div>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <a class="btn manage-button secondary small" href="admin/payments/?order=${encodeURIComponent(order.id)}"><i class="bi bi-credit-card" aria-hidden="true"></i> Manage payment</a>
+            <span class="manage-hint align-self-center">Record a manual payment, verify an online payment, or issue a refund.</span>
+          </div>
+        </section>
+        <section class="order-review-section">
+          <div class="order-review-section-head"><span>5</span><div><h3>Status history</h3><p>Every status change recorded for this order.</p></div></div>
+          <div id="order-history-body" class="manage-hint">Loading status history…</div>
+        </section>
+        ${pendingReview ? `<div class="order-review-note"><strong>Before you accept</strong><span>Check the customer contact details, items, and pickup or delivery information. If a paid order is rejected, record the refund in Payments.</span></div>` : ""}
+        <section class="order-review-totals" aria-label="Order total breakdown">
+          <div><span>Subtotal</span><strong>${config().money(order.subtotal)}</strong></div>
+          <div><span>Tax</span><strong>${config().money(order.tax)}</strong></div>
+          <div><span>Delivery</span><strong>${config().money(order.deliveryFee)}</strong></div>
+          <div class="order-review-grand-total"><span>Order total</span><strong>${config().money(order.total)}</strong></div>
+        </section>`);
       ui().openModal("order-detail-modal");
+      loadOrderHistory(order.id);
     });
     document.querySelectorAll("[data-modal-close]").forEach((button) => {
       button.addEventListener("click", () => ui().closeModal(button.closest(".manage-modal")?.id || "order-detail-modal"));
     });
+  }
+
+  async function loadOrderHistory(orderId) {
+    const host = document.querySelector("#order-history-body");
+    if (!host) return;
+    try {
+      const result = await window.TrippersAPI.getOrderHistory(orderId);
+      const history = result.history || [];
+      host.className = "";
+      host.innerHTML = history.length ? `
+        <div class="table-responsive manage-table-wrap"><table class="table table-hover align-middle manage-table"><thead><tr><th>When</th><th>New status</th><th>Previous</th><th>Note</th><th>Changed by</th></tr></thead><tbody>
+          ${history.map((entry) => `<tr><td>${config().dateTime(entry.at)}</td><td>${ui().statusBadge(entry.newStatus)}</td><td>${escape(entry.oldStatus || "—")}</td><td>${escape(entry.note || "—")}</td><td>${escape(entry.changedBy || "System")}</td></tr>`).join("")}
+        </tbody></table></div>` : `<p class="manage-hint mb-0">No status changes recorded yet.</p>`;
+    } catch (error) {
+      host.className = "manage-hint";
+      host.textContent = error.message || "Could not load status history.";
+    }
   }
 
   function orderDetailModal() {
@@ -187,7 +238,7 @@
 
   function printableOrder(order) {
     const rows = (order.items || []).map((item) => `<tr><td>${escape(item.name)}</td><td>${item.quantity}</td><td>${config().money(item.price)}</td><td>${config().money(item.price * item.quantity)}</td></tr>`).join("");
-    return `<div class="print-brand"><div><h1>TRIPPERS COFFEE</h1><p>Good coffee. Good trips. Good memories.</p></div><div><strong>${escape(order.id)}</strong><p class="print-muted">${config().dateTime(order.createdAt)}</p></div></div>
+    return `${ui().receiptHeader(order.id, config().dateTime(order.createdAt))}
       <h2>Order summary</h2><p>Customer: ${escape(order.customer || "Guest")} · ${order.channel === "pos" ? "In-store" : "Online"} · ${escape(order.status)}</p>
       <table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="print-total">Total: ${config().money(order.total)}</p>`;
@@ -195,7 +246,7 @@
 
   window.TrippersAdmin = {
     html, text, on, orders, validOrders, sum, inRange, lowStock, stats,
-    salesByPeriod, chartMarkup, productTotals, cashierTotals, orderRow,
+    salesByPeriod, chartMarkup, productTotals, orderRow,
     bindOrderModals, orderDetailModal, printableOrder, escape
   };
 })();

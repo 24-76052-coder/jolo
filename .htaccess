@@ -14,21 +14,14 @@ RewriteRule ^uploads/.*\.(?:php|phtml|phar|cgi|pl|py|sh)$ - [F,L,NC]
 # application directory, including when that directory name contains spaces.
 RewriteRule ^api(?:/.*)?$ backend/api/index.php [QSA,L,NC]
 
-# Old Cashier URLs redirect to the Staff workspace. The database role remains
-# `cashier`; only the public URL and visible labels were renamed.
-RewriteCond %{REQUEST_URI} ^(.*)/cashier/dashboard\.php$ [NC]
-RewriteRule ^cashier/dashboard\.php$ %1/staff/dashboard.php [R=301,L,NC]
-RewriteCond %{REQUEST_URI} ^(.*)/cashier/([A-Za-z0-9_-]+)\.html$ [NC]
-RewriteRule ^cashier/([A-Za-z0-9_-]+)\.html$ %1/staff/%2/ [R=301,L,NC]
+# The former staff/cashier workspace has been retired. Deny every old URL.
+RewriteRule ^(?:staff|cashier)(?:/|$) - [R=404,L,NC]
 
 # Enforce role access on the server for every portal module. Public URLs stay
-# clean (/admin/products/, /staff/pos/) while the assets remain centralized.
+# clean (/admin/products/) while the assets remain centralized.
 RewriteRule ^admin/([A-Za-z0-9_-]+)/?$ admin/_guard.php?page=$1 [L,QSA,NC]
 RewriteRule ^admin/([A-Za-z0-9_-]+)/index\.html$ admin/_guard.php?page=$1 [L,QSA,NC]
 RewriteRule ^admin/([A-Za-z0-9_-]+)\.html$ admin/_guard.php?page=$1 [L,QSA,NC]
-RewriteRule ^staff/([A-Za-z0-9_-]+)/?$ staff/_guard.php?page=$1 [L,QSA,NC]
-RewriteRule ^staff/([A-Za-z0-9_-]+)/index\.html$ staff/_guard.php?page=$1 [L,QSA,NC]
-RewriteRule ^staff/([A-Za-z0-9_-]+)\.html$ staff/_guard.php?page=$1 [L,QSA,NC]
 RewriteRule ^website/(account|checkout|order-success)/?$ website/_guard.php?page=$1 [L,QSA,NC]
 RewriteRule ^website/(account|checkout|order-success)\.html$ website/_guard.php?page=$1 [L,QSA,NC]
 

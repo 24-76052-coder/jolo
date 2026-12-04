@@ -1,0 +1,28 @@
+/* Image-only polish for the existing homepage Best Sellers cards. */
+body[data-view="home"] #best-sellers-grid .favorite-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #21130c;
+}
+
+body[data-view="home"] #best-sellers-grid .favorite-image .best-seller-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: brightness(1.02) contrast(1.025) saturate(1.04);
+  image-rendering: auto;
+  backface-visibility: hidden;
+  transition: transform 420ms cubic-bezier(.2, .7, .2, 1);
+}
+
+body[data-view="home"] #best-sellers-grid .favorite-card:hover .best-seller-photo {
+  transform: scale(1.035);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-view="home"] #best-sellers-grid .favorite-image .best-seller-photo { transition-duration: .01ms; }
+}

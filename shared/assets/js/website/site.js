@@ -12,6 +12,12 @@
   const menuData = () => window.TrippersMenu;
   const money = (value) => window.TrippersConfig.money(value);
   const esc = (value) => window.TrippersConfig.escape(value);
+  const BEST_SELLER_PHOTOS = Object.freeze({
+    "spanish-latte": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&crop=entropy&w=1200&h=900&q=88",
+    "caramel-macchiato": "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&crop=entropy&w=1200&h=900&q=88",
+    "cafe-latte": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&crop=entropy&w=1200&h=900&q=88",
+    "matcha-latte": "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&crop=entropy&w=1200&h=900&q=88"
+  });
 
   let catalog = {
     products: [],
@@ -116,6 +122,7 @@
     const groups = categoryGroups();
     activeCategory = initialCategory();
     if (activeCategory !== "All" && !groups.some((group) => group.name === activeCategory)) activeCategory = "All";
+    renderMenuHero();
     renderCategoryPills();
     renderCategoryCards();
     renderMenu();
@@ -148,19 +155,32 @@
   }
 
   // ---- Categories, filters, and URL state ----
+  function normalizeCategoryName(value) {
+    return String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+  }
+
   function categoryGroups() {
     const groups = CATEGORY_GROUPS.map((group) => ({
       name: group.name,
       label: group.label,
+      icon: group.icon || "bi-tag",
       categories: group.categories ? [...group.categories] : null
     }));
-    const known = new Set();
-    groups.forEach((group) => (group.categories || []).forEach((name) => known.add(name)));
+    const known = new Map();
+    groups.forEach((group) => (group.categories || []).forEach((name) => known.set(normalizeCategoryName(name), group)));
     catalog.categories.forEach((category) => {
       const name = String(category.name || category.label || "").trim();
-      if (!name || known.has(name)) return;
-      known.add(name);
-      groups.push({ name, label: String(category.label || name), categories: [name] });
+      if (!name) return;
+      const normalized = normalizeCategoryName(name);
+      if (known.has(normalized)) {
+        const matchingGroup = known.get(normalized);
+        if (!matchingGroup) return;
+        if (!matchingGroup.categories.some((item) => normalizeCategoryName(item) === normalized)) matchingGroup.categories.push(name);
+        return;
+      }
+      const group = { name, label: String(category.label || name), icon: "bi-tag", categories: [name] };
+      known.set(normalized, group);
+      groups.push(group);
     });
     return groups;
   }
@@ -169,11 +189,11 @@
     if (view !== "menu") return "All";
     const requested = new URLSearchParams(window.location.search).get("category");
     if (!requested) return "All";
-    const wanted = requested.toLowerCase();
+    const wanted = normalizeCategoryName(requested);
     const match = categoryGroups().find((group) =>
-      group.name.toLowerCase() === wanted ||
-      group.label.toLowerCase() === wanted ||
-      (group.categories || []).some((name) => name.toLowerCase() === wanted)
+      normalizeCategoryName(group.name) === wanted ||
+      normalizeCategoryName(group.label) === wanted ||
+      (group.categories || []).some((name) => normalizeCategoryName(name) === wanted)
     );
     return match ? match.name : "All";
   }
@@ -184,22 +204,53 @@
 
   function groupForCategory(categoryName) {
     return categoryGroups().find((group) =>
-      group.name === categoryName || (group.categories || []).includes(categoryName)
+      normalizeCategoryName(group.name) === normalizeCategoryName(categoryName) ||
+      (group.categories || []).some((name) => normalizeCategoryName(name) === normalizeCategoryName(categoryName))
     ) || categoryGroups()[0];
   }
 
   function displayCategory(product) {
+    const categoryName = String(product?.category || "");
+    const group = categoryGroups().find((item) => item.name !== "All" &&
+      (item.categories || []).some((name) => normalizeCategoryName(name) === normalizeCategoryName(categoryName))
+    );
+    if (group) return group.label;
     const matched = catalog.categories.find((category) => category.name === product?.category);
-    return matched?.label || product?.category || "Menu";
+    return matched?.label || categoryName || "Menu";
+  }
+
+  function renderMenuHero() {
+    const image = document.querySelector("#menu-hero-image");
+    if (!image) return;
+    const featured = catalog.products.find((product) => product.featured && product.image && product.available !== false)
+      || catalog.products.find((product) => product.bestSeller && product.image && product.available !== false)
+      || catalog.products.find((product) => product.image);
+    if (featured) {
+      image.src = featured.image;
+      image.onerror = () => { image.hidden = true; };
+      image.hidden = false;
+    }
   }
 
   function renderCategoryPills() {
     const container = document.querySelector("#category-pills");
     if (!container) return;
-    container.innerHTML = categoryGroups().map((group) => {
+    const visibleGroups = categoryGroups().filter((group) => group.name === "All" || categoryProductCount(group) > 0);
+    container.innerHTML = visibleGroups.map((group) => {
       const active = group.name === activeCategory;
-      return `<button class="category-pill${active ? " active" : ""}" type="button" data-category="${esc(group.name)}" role="tab" aria-selected="${active}">${esc(group.label)}</button>`;
+      const count = categoryProductCount(group);
+      return `<button class="category-pill${active ? " active" : ""}" type="button" data-category="${esc(group.name)}" role="tab" aria-selected="${active}"><i class="bi ${esc(group.icon)}" aria-hidden="true"></i><span class="category-pill-label">${esc(group.label)}</span><span class="category-count" aria-label="${count} ${count === 1 ? "item" : "items"}">${count}</span></button>`;
     }).join("");
+  }
+
+  function categoryProductCount(group) {
+    if (!group.categories) return catalog.products.length;
+    const names = new Set(group.categories.map(normalizeCategoryName));
+    const countedCategories = catalog.categories.filter((category) => names.has(normalizeCategoryName(category.name || category.label)));
+    if (countedCategories.length && countedCategories.every((category) => Number.isFinite(Number(category.productCount)))) {
+      return countedCategories.reduce((total, category) => total + Math.max(0, Number(category.productCount) || 0), 0);
+    }
+    return catalog.products.filter((product) => names.has(normalizeCategoryName(product.category))).length;
   }
 
   function renderCategoryCards() {
@@ -213,15 +264,32 @@
       const name = String(category.name || category.label || "");
       const label = String(category.label || name);
       const group = groupForCategory(name);
+      const normalizedName = normalizeCategoryName(name);
+      const theme = normalizedName.includes("premium") ? "premium"
+        : normalizedName.includes("matcha") ? "matcha"
+        : normalizedName.includes("ube") ? "ube"
+        : normalizedName.includes("frappe") ? "frappe"
+        : normalizedName.includes("noncoffee") || normalizedName.includes("tea") ? "noncoffee"
+        : normalizedName.includes("coffee") ? "coffee"
+        : "classic";
       const representative = catalog.products.find((product) => product.category === name && product.available)
         || catalog.products.find((product) => product.category === name);
       const image = representative?.image
-        ? `<img src="${esc(representative.image)}" alt="${esc(label)}" loading="lazy" onerror="this.style.display='none'">`
+        ? `<img src="${esc(representative.image)}" alt="" loading="lazy" onerror="this.style.display='none';this.parentElement.classList.add('is-fallback')">`
         : "";
       const count = catalog.products.filter((product) => product.category === name).length;
-      return `<a class="category-card" href="website/menu.html?category=${encodeURIComponent(group.name)}">
-        ${image}
-        <div class="category-card-body"><h3>${esc(label)}</h3><span>${count} ${count === 1 ? "item" : "items"}</span></div>
+      const initial = Array.from(label.trim())[0] || "T";
+      const icon = esc(group.icon || "bi-cup-hot");
+      return `<a class="category-card category-card--${theme}" href="website/menu.html?category=${encodeURIComponent(group.name)}" aria-label="${esc(label)}, ${count} ${count === 1 ? "item" : "items"}">
+        <span class="category-card-back category-card-back--red" aria-hidden="true"></span>
+        <span class="category-card-back category-card-back--navy" aria-hidden="true"></span>
+        <span class="category-card-face">
+          <span class="category-card-corner category-card-corner--top" aria-hidden="true"><b>${esc(initial)}</b><i class="bi ${icon}"></i></span>
+          <span class="category-card-kicker" aria-hidden="true">TRIPPERS COFFEE</span>
+          <span class="category-card-image${image ? "" : " is-fallback"}">${image}<span class="category-card-fallback"><i class="bi ${icon}" aria-hidden="true"></i></span></span>
+          <span class="category-card-body"><span class="category-card-label">MENU CATEGORY</span><h3>${esc(label)}</h3><span class="category-card-count">${count} ${count === 1 ? "item" : "items"}</span></span>
+          <span class="category-card-corner category-card-corner--bottom" aria-hidden="true"><b>${esc(initial)}</b><i class="bi ${icon}"></i></span>
+        </span>
       </a>`;
     }).join("");
   }
@@ -540,8 +608,8 @@
   function filteredProducts() {
     const items = catalog.products.filter((product) => {
       const group = activeGroup();
-      const categoryMatch = !group.categories || group.categories.includes(product.category);
-      const searchMatch = !searchTerm || `${product.name} ${displayCategory(product)} ${product.category} ${product.description || ""}`.toLowerCase().includes(searchTerm);
+      const categoryMatch = !group.categories || group.categories.some((category) => normalizeCategoryName(category) === normalizeCategoryName(product.category));
+      const searchMatch = !searchTerm || `${product.name} ${displayCategory(product)} ${product.category} ${product.size || ""} ${product.badge || ""} ${product.description || ""}`.toLowerCase().includes(searchTerm);
       return categoryMatch && searchMatch;
     });
     if (view !== "menu") return items;
@@ -551,6 +619,8 @@
     else if (activeSort === "best-sellers") {
       const sold = new Map(bestSellerRows.map((row) => [String(row.product.id), row.quantity]));
       sorted.sort((a, b) => (sold.get(String(b.id)) || 0) - (sold.get(String(a.id)) || 0) || a.name.localeCompare(b.name));
+    } else if (activeSort === "name-asc") {
+      sorted.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
     } else {
       sorted.sort((a, b) =>
         Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
@@ -579,11 +649,14 @@
 
   function productCardTemplate(product) {
     const available = isPurchasable(product, productMap);
+    const image = product.image
+      ? `<img src="${esc(product.image)}" alt="${esc(product.name)}" loading="lazy" onerror="this.style.display='none'">`
+      : "";
     const badge = !available
       ? '<span class="product-badge sold-out">Out of stock</span>'
       : product.badge ? `<span class="product-badge"><i class="bi bi-stars" aria-hidden="true"></i> ${esc(product.badge)}</span>` : "";
     return `<article class="product-card" data-product-id="${esc(product.id)}">
-      <div class="product-image"><span class="product-image-fallback" aria-hidden="true">${esc(product.emoji || "☕")}</span><img src="${esc(product.image || "")}" alt="${esc(product.name)}" loading="lazy" onerror="this.style.display='none'">${badge}</div>
+      <div class="product-image"><span class="product-image-fallback" aria-hidden="true"><i class="bi bi-cup-hot"></i></span>${image}${badge}</div>
       <div class="product-body"><p class="product-category">${esc(displayCategory(product))}</p><h3>${esc(product.name)}</h3>${product.size ? `<p class="product-size">${esc(product.size)}</p>` : ""}<p class="product-description">${esc(product.description || "Made fresh for your trip.")}</p>
         <div class="product-status"><span class="availability ${available ? "in-stock" : "sold-out"}"><i class="bi ${available ? "bi-check-circle-fill" : "bi-x-circle-fill"}" aria-hidden="true"></i>${available ? "Available" : "Out of stock"}</span></div>
         <div class="product-footer"><span class="product-price">${esc(money(product.price))}</span><div class="product-card-actions"><button class="product-details-link" type="button" data-view-product="${esc(product.id)}">View Details</button><div class="card-buy-actions"><button class="add-product" type="button" data-add-product="${esc(product.id)}"${available ? "" : " disabled"}><i class="bi bi-cart-plus" aria-hidden="true"></i>${available ? "Add" : "Sold out"}</button><button class="buy-now" type="button" data-buy-product="${esc(product.id)}"${available ? "" : " disabled"}><i class="bi bi-lightning-charge" aria-hidden="true"></i>${available ? "Buy Now" : "Sold out"}</button></div></div></div>
@@ -594,13 +667,35 @@
   function favoriteCardTemplate(product) {
     const available = isPurchasable(product, productMap);
     const quantity = bestSellerRows.find((row) => String(row.product.id) === String(product.id))?.quantity || 0;
+    const photos = bestSellerImageSources(product);
     const badge = !available
       ? '<span class="product-badge sold-out">Out of stock</span>'
       : `<span class="product-badge"><i class="bi bi-stars" aria-hidden="true"></i> ${quantity} sold</span>`;
     return `<article class="favorite-card" data-product-id="${esc(product.id)}">
-      <div class="favorite-image"><span class="product-image-fallback" aria-hidden="true">${esc(product.emoji || "☕")}</span><img src="${esc(product.image || "")}" alt="${esc(product.name)}" loading="lazy" onerror="this.style.display='none'">${badge}</div>
+      <div class="favorite-image"><img class="best-seller-photo" src="${esc(photos.src)}" data-fallback-src="${esc(photos.fallback)}" alt="${esc(product.name)}" loading="lazy" decoding="async" onerror="if(this.dataset.fallbackSrc){const fallback=this.dataset.fallbackSrc;this.dataset.fallbackSrc='';this.src=fallback}else{this.remove()}">${badge}</div>
       <div class="favorite-body"><p class="product-category">${esc(displayCategory(product))}</p><h3>${esc(product.name)}</h3><p>${esc(product.description || "")}</p><div class="favorite-footer"><span class="favorite-price">${esc(money(product.price))}</span><div class="card-buy-actions"><button class="favorite-add" type="button" data-add-product="${esc(product.id)}"${available ? "" : " disabled"}>${available ? "Add" : "Sold out"}</button><button class="buy-now" type="button" data-buy-product="${esc(product.id)}"${available ? "" : " disabled"}>${available ? "Buy Now" : "Sold out"}</button></div></div></div>
     </article>`;
+  }
+
+  function bestSellerImageSources(product) {
+    const id = String(product?.id || "");
+    const supplied = String(product?.image || "").trim();
+    const hasUsableImage = supplied && !/(?:\?{3}|placeholder|no[-_ ]?image|image[-_ ]?missing)/i.test(supplied);
+    const category = normalizeCategoryName(product?.category);
+    const categoryFallback = category.includes("matcha")
+      ? BEST_SELLER_PHOTOS["matcha-latte"]
+      : category.includes("frappe")
+        ? BEST_SELLER_PHOTOS["caramel-macchiato"]
+        : category.includes("noncoffee") || category.includes("ube") || category.includes("tea")
+          ? "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&crop=entropy&w=1200&h=900&q=88"
+          : BEST_SELLER_PHOTOS["cafe-latte"];
+    const src = BEST_SELLER_PHOTOS[id] || (hasUsableImage ? supplied : categoryFallback);
+    const fallback = categoryFallback === src && hasUsableImage && supplied !== src
+      ? supplied
+      : categoryFallback !== src
+        ? categoryFallback
+        : BEST_SELLER_PHOTOS["spanish-latte"];
+    return { src, fallback };
   }
 
   function renderBestSellers() {
@@ -632,9 +727,9 @@
     const rows = [
       { label: "Instagram", value: "tripperscoffee", icon: "bi-instagram", href: "https://www.instagram.com/tripperscoffee/" },
       { label: "TikTok", value: "trippers.coffee", icon: "bi-tiktok", href: "https://www.tiktok.com/@trippers.coffee" },
-      { label: "Email", value: "tripperscoffee@gmail.com", icon: "bi-envelope", href: "mailto:tripperscoffee@gmail.com" },
-      { label: "Messenger", value: "Trippers Coffee", icon: "bi-messenger", href: messengerUrl }
+      { label: "Email", value: "tripperscoffee@gmail.com", icon: "bi-envelope", href: "mailto:tripperscoffee@gmail.com" }
     ];
+    if (messengerUrl) rows.push({ label: "Messenger", value: "Trippers Coffee", icon: "bi-messenger", href: messengerUrl });
     contact.innerHTML = `<section class="contact-info-card" aria-labelledby="contact-info-title">
       <h3 id="contact-info-title" class="contact-info-title">Contact info</h3>
       <ul class="contact-info-list">

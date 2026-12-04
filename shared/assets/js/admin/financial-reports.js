@@ -16,6 +16,8 @@
   let expenses = [];
   let editingId = "";
   let busy = false;
+  let summaryRequest = 0;
+  let expenseRequest = 0;
 
   function init() {
     if (!$(".finance-workspace") || !window.TrippersAPI) return;
@@ -28,8 +30,6 @@
       range = "custom";
       void refresh();
     });
-    $("#finance-from")?.addEventListener("change", expenseReload);
-    $("#finance-to")?.addEventListener("change", expenseReload);
     $("#expense-category-filter")?.addEventListener("change", expenseReload);
     $("#expense-refresh")?.addEventListener("click", expenseReload);
     $("#expense-add")?.addEventListener("click", () => openExpense());
@@ -62,12 +62,19 @@
       U().toast("Choose both start and end dates for the report.", "error");
       return;
     }
+    if (range === "custom" && $("#finance-from").value > $("#finance-to").value) {
+      U().toast("The start date must be before or the same as the end date.", "error");
+      return;
+    }
+    const requestId = ++summaryRequest;
     try {
-      summary = await window.TrippersAPI.getFinanceSummary(params());
+      const nextSummary = await window.TrippersAPI.getFinanceSummary(params());
+      if (requestId !== summaryRequest) return;
+      summary = nextSummary;
       renderSummary();
       await loadExpenses();
     } catch (error) {
-      U().toast(error.message || "Could not load financial reports.", "error");
+      if (requestId === summaryRequest) U().toast(error.message || "Could not load financial reports.", "error");
     }
   }
 
@@ -75,19 +82,20 @@
     if (!summary) return;
     const total = summary.totals || {};
     const cards = [
-      ["Total Sales", String(total.sales || 0), "Paid, delivered or completed orders"],
-      ["Total Income", C().money(total.income || 0), "Recognized valid sales"],
-      ["Total Expenses", C().money(total.expenses || 0), `${summary.period.from} to ${summary.period.to}`],
-      ["Net Profit", C().money(total.netProfit || 0), "Income minus recorded expenses"]
+      ["Completed orders", String(total.sales || 0), "Paid orders delivered or completed"],
+      ["Income", C().money(total.income || 0), "From paid completed orders"],
+      ["Expenses", C().money(total.expenses || 0), `Recorded ${summary.period.from} to ${summary.period.to}`],
+      ["After recorded expenses", C().money(total.netProfit || 0), "Income minus saved expenses; product costs may be missing"]
     ];
     $("#finance-kpis").innerHTML = cards.map(([label, value, note]) => `
       <article class="finance-kpi"><span>${esc(label)}</span><strong>${esc(value)}</strong><small>${esc(note)}</small></article>`).join("");
     const periods = summary.periodSummaries || {};
     $("#finance-period-cards").innerHTML = [
       ["Daily", periods.daily], ["Weekly", periods.weekly], ["Monthly", periods.monthly], ["Yearly", periods.yearly]
-    ].map(([label, row]) => `<article class="finance-period-card"><span>${esc(label)} income</span><strong>${esc(C().money(row?.income || 0))}</strong><small>${esc(C().money(row?.expenses || 0))} expenses · ${esc(C().money(row?.netProfit || 0))} net</small></article>`).join("");
+    ].map(([label, row]) => `<article class="finance-period-card"><span>${esc(label)} income</span><strong>${esc(C().money(row?.income || 0))}</strong><small>${esc(C().money(row?.expenses || 0))} expenses · ${esc(C().money(row?.netProfit || 0))} after expenses</small></article>`).join("");
     renderMonthlyChart(summary.monthlySeries || []);
-    renderBreakdown("#finance-category-breakdown", summary.expenseCategories || [], "label", "amount", "No expenses recorded in this period.");
+    renderMonthlyRows(summary.monthlySeries || []);
+    renderBreakdown("#finance-category-breakdown", summary.expenseCategories || [], "label", "amount", "No expenses recorded in this period. Add an expense in the Expenses tab to track it here.");
     renderBreakdown("#finance-payment-breakdown", summary.paymentBreakdown || [], "method", "amount", "No paid completed sales in this period.", "sales");
     const currentFrom = $("#finance-from");
     const currentTo = $("#finance-to");
@@ -101,18 +109,32 @@
       host.innerHTML = `<p class="finance-empty">Income and expense records will appear here as they are recorded.</p>`;
       return;
     }
-    const width = 760, height = 245, left = 42, top = 18, bottom = 46;
+    const width = 800, height = 250, left = 70, top = 18, bottom = 46;
     const plotHeight = height - top - bottom;
-    const max = Math.max(...rows.flatMap((row) => [Number(row.income) || 0, Number(row.expenses) || 0]), 1);
+    const observedMax = Math.max(...rows.flatMap((row) => [Number(row.income) || 0, Number(row.expenses) || 0]), 1);
+    const step = observedMax / 4;
+    const max = step * 4;
     const groupWidth = (width - left - 8) / rows.length;
     const barWidth = Math.min(15, groupWidth * .27);
+    const grid = Array.from({ length: 5 }, (_, index) => {
+      const value = step * index;
+      const y = top + plotHeight - value / max * plotHeight;
+      const label = value >= 1000000 ? `₱${(value / 1000000).toFixed(1)}m` : value >= 1000 ? `₱${Math.round(value / 1000)}k` : `₱${Math.round(value)}`;
+      return `<g><line class="finance-gridline" x1="${left}" x2="${width}" y1="${y}" y2="${y}"/><text class="finance-axis-label" x="${left - 8}" y="${y + 4}" text-anchor="end">${esc(label)}</text></g>`;
+    }).join("");
     const bars = rows.map((row, index) => {
       const x = left + index * groupWidth + groupWidth / 2;
       const incomeHeight = (Number(row.income) || 0) / max * plotHeight;
       const expenseHeight = (Number(row.expenses) || 0) / max * plotHeight;
       return `<g><rect class="finance-bar-income" x="${x - barWidth - 2}" y="${top + plotHeight - incomeHeight}" width="${barWidth}" height="${incomeHeight}" rx="3"><title>${esc(row.label)} income: ${esc(C().money(row.income))}</title></rect><rect class="finance-bar-expenses" x="${x + 2}" y="${top + plotHeight - expenseHeight}" width="${barWidth}" height="${expenseHeight}" rx="3"><title>${esc(row.label)} expenses: ${esc(C().money(row.expenses))}</title></rect><text x="${x}" y="${height - 12}" text-anchor="middle">${esc(String(row.label).split(" ")[0])}</text></g>`;
     }).join("");
-    host.innerHTML = `<div class="finance-chart-legend"><span><i class="income"></i>Income</span><span><i class="expense"></i>Expenses</span></div><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Monthly income and expenses for the last twelve months" preserveAspectRatio="xMidYMid meet"><line x1="${left}" x2="${width}" y1="${top + plotHeight}" y2="${top + plotHeight}"/>${bars}</svg>`;
+    host.innerHTML = `<div class="finance-chart-legend"><span><i class="income"></i>Income</span><span><i class="expense"></i>Expenses</span></div><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Monthly income and expenses for the latest twelve months, in Philippine pesos" preserveAspectRatio="xMidYMid meet">${grid}${bars}</svg>`;
+  }
+
+  function renderMonthlyRows(rows) {
+    const host = $("#finance-monthly-pl");
+    if (!host) return;
+    host.innerHTML = rows.length ? rows.map((row) => `<tr><td>${esc(row.label)}</td><td class="cell-right">${esc(C().money(row.income))}</td><td class="cell-right">${esc(C().money(row.expenses))}</td><td class="cell-right">${esc(C().money(row.netProfit))}</td></tr>`).join("") : `<tr><td colspan="4" class="manage-table-empty">No monthly records yet.</td></tr>`;
   }
 
   function renderBreakdown(selector, rows, labelKey, amountKey, emptyText, countKey = "entries") {
@@ -129,8 +151,10 @@
   }
 
   async function loadExpenses() {
+    const requestId = ++expenseRequest;
     try {
       const result = await window.TrippersAPI.getExpenses(expenseParams());
+      if (requestId !== expenseRequest) return;
       expenses = result.expenses || [];
       $("#expense-expenses-month")?.replaceChildren();
       $("#expense-summary-month")?.replaceChildren();
@@ -139,6 +163,7 @@
       ].map(([label, value]) => `<article class="finance-period-card"><span>${esc(label)} expenses</span><strong>${esc(C().money(value || 0))}</strong><small>Saved expense records</small></article>`).join("");
       renderExpenseRows();
     } catch (error) {
+      if (requestId !== expenseRequest) return;
       $("#expense-rows").innerHTML = `<tr><td colspan="6" class="manage-table-empty">${esc(error.message || "Could not load expenses.")}</td></tr>`;
       U().toast(error.message || "Could not load expenses.", "error");
     }

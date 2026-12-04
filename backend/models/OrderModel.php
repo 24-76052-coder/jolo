@@ -11,8 +11,6 @@ final class OrderModel
     {
         if ($user['role'] === 'customer') {
             $stmt = $pdo->prepare('SELECT * FROM orders WHERE customer_id=? ORDER BY created_at DESC'); $stmt->execute([$user['id']]); $orders = $stmt->fetchAll();
-        } elseif ($user['role'] === 'cashier') {
-            $orders = $pdo->query('SELECT * FROM orders ORDER BY created_at DESC')->fetchAll();
         } else $orders = $pdo->query('SELECT * FROM orders ORDER BY created_at DESC')->fetchAll();
         $orderIds = array_map(static fn(array $order): int => (int)$order['id'], $orders);
         $itemsByOrder = [];

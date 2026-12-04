@@ -108,6 +108,7 @@ html[data-theme] body[data-page="admin-reports"] {
 .reports-view-copy { min-width:0; flex:1; }
 .reports-view-copy strong { display:block; font-family:'Cormorant Garamond',Georgia,serif; font-size:1.38rem; line-height:1.1; }
 .reports-view-copy small { display:block; margin-top:5px; color:var(--report-muted); font-size:.74rem; line-height:1.4; }
+.reports-view-switch button[aria-pressed="true"] .reports-view-copy small { color:var(--report-on-gold); }
 .reports-view-badge { position:absolute; top:14px; right:14px; padding:4px 8px; border-radius:999px; font-size:.58rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
 .reports-view-badge.actual { color:var(--report-on-gold); background:linear-gradient(135deg,var(--report-gold),var(--report-gold-bright)); }
 .reports-view-badge.estimate { color:var(--report-gold); border:1px solid var(--report-gold); background:var(--report-soft); }
