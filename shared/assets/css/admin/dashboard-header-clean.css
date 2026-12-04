@@ -1,0 +1,108 @@
+/* Make the dashboard header scan in a clear left-to-right order. */
+body[data-page="admin-dashboard"] .admin-topbar {
+  min-height: 78px;
+  padding-inline: clamp(20px, 2.4vw, 40px);
+  gap: 18px;
+}
+
+body[data-page="admin-dashboard"] .admin-topbar-left {
+  min-width: 0;
+  gap: 14px;
+}
+
+body[data-page="admin-dashboard"] .admin-topbar .admin-mobile-toggle {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  margin: 0;
+  padding: 0 !important;
+  place-items: center;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 11px !important;
+  color: var(--color-primary) !important;
+  background: var(--bg-secondary) !important;
+  box-shadow: none;
+  transition: border-color .18s ease, color .18s ease, background-color .18s ease;
+}
+
+body[data-page="admin-dashboard"] .admin-topbar .admin-mobile-toggle:hover {
+  border-color: var(--color-primary) !important;
+  color: var(--text-primary) !important;
+  background: var(--bg-card) !important;
+}
+
+body[data-page="admin-dashboard"] .admin-topbar .admin-mobile-toggle span {
+  display: block;
+  width: 17px;
+  height: 2px;
+  flex: 0 0 2px;
+  border-radius: 2px;
+  background: var(--color-primary);
+}
+
+body[data-page="admin-dashboard"] .admin-breadcrumb { min-width: 0; gap: 4px; }
+body[data-page="admin-dashboard"] .admin-breadcrumb > span { line-height: 1.2; }
+body[data-page="admin-dashboard"] .admin-breadcrumb strong {
+  display: block;
+  overflow: hidden;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.12;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-page="admin-dashboard"] .admin-topbar-right {
+  min-width: 0;
+  gap: 9px;
+}
+
+body[data-page="admin-dashboard"] .admin-topbar-search {
+  flex: 0 1 290px;
+  width: clamp(190px, 20vw, 290px);
+}
+
+body[data-page="admin-dashboard"] .admin-topbar-user {
+  min-width: 0;
+  max-width: 210px;
+}
+
+body[data-page="admin-dashboard"] .admin-topbar-user > span:not(.shell-profile-caret) { min-width: 0; }
+body[data-page="admin-dashboard"] .admin-topbar-user strong {
+  display: block;
+  max-width: 135px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 1401px) {
+  body[data-page="admin-dashboard"] .admin-topbar {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) auto;
+    align-items: center;
+  }
+
+  body[data-page="admin-dashboard"] .admin-topbar-right { flex-wrap: nowrap; }
+}
+
+@media (min-width: 801px) and (max-width: 1400px) {
+  body[data-page="admin-dashboard"] .admin-topbar { padding-inline: 18px; gap: 12px; }
+  body[data-page="admin-dashboard"] .admin-topbar-right { gap: 7px; }
+  body[data-page="admin-dashboard"] .admin-topbar-search { width: clamp(160px, 18vw, 230px); }
+  body[data-page="admin-dashboard"] .admin-topbar-user > span:not(.shell-profile-caret) { display: none; }
+  body[data-page="admin-dashboard"] .admin-view-site { width: 42px; min-width: 42px; justify-content: center; padding-inline: 0; font-size: 0; }
+  body[data-page="admin-dashboard"] .admin-view-site span { margin: 0; font-size: 14px; }
+}
+
+@media (max-width: 800px) {
+  body[data-page="admin-dashboard"] .admin-topbar { gap: 10px; }
+  body[data-page="admin-dashboard"] .admin-topbar-left { gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="admin-dashboard"] .admin-topbar .admin-mobile-toggle { transition: none; }
+}

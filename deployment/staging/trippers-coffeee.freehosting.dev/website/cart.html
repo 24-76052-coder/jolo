@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- Trippers Coffee - Customer cart page. The same cart drawer markup is shared with other storefront pages. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
+<base href="../">
+  <script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^/]*$/,"");document.querySelector("base").href=(location.protocol==="file:"?"../":(b||"")+"/");})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="shared/assets/images/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <meta name="description" content="Review your Trippers Coffee cart before checkout.">
+  <title>Your Cart — Trippers Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/assets/css/theme.css">
+  <link rel="stylesheet" href="shared/assets/css/website/site.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-redesign.css">
+  <link rel="stylesheet" href="shared/assets/css/website/premium.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-typography.css?v=menu-background-20261201">
+  <script src="shared/assets/js/constants.js" defer></script>
+    <script src="shared/assets/js/api.js" defer></script>
+  <script src="shared/assets/js/data-store.js" defer></script>
+  <script src="shared/assets/js/ui.js" defer></script>
+  <script src="shared/assets/js/website/shell.js?v=admin-shell-20261204" defer></script>
+  <script src="shared/assets/js/website/customer-auth.js?v=customer-auth-cart-state-20261201" defer></script>
+  <script src="shared/assets/js/website/menu-catalog.js" defer></script>
+  <script src="shared/assets/js/website/site.js" defer></script>
+  <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-times-20261128">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-polish.css?v=menu-backg-20261201">
+  <link rel="stylesheet" href="shared/assets/css/website/site-header-theme.css?v=site-header-actions-unified-20261202">
+</head>
+<body data-shell data-page="storefront" data-view="cart">
+  <main>
+    <section class="menu-section container-fluid page-width" aria-labelledby="cart-title">
+      <div class="section-heading centered-heading"><p class="section-kicker">Your order</p><h2 id="cart-title">Your <em>cart.</em> <span class="cart-count-badge" id="cart-count">0</span></h2><p>Review your picks, adjust quantities, and head to checkout when you're ready.</p></div>
+      <a class="text-link" href="website/menu.html">← Back to the menu</a>
+      <div class="cart-layout">
+        <section class="cart-panel" aria-label="Cart items">
+          <h3 class="cart-panel-head">Items <span id="cart-page-count">(0)</span></h3>
+          <p class="cart-count-meta"><strong id="cart-page-distinct">0</strong> products · <strong id="cart-page-quantity">0</strong> total items</p>
+          <div class="cart-items-page" id="cart-page-items" aria-live="polite"></div>
+          <div class="cart-empty" id="cart-page-empty" hidden><div class="empty-cart-icon">☕</div><h3>Your cart is waiting.</h3><p>Add a coffee, pastry, or snack to get started.</p><a class="btn button button-gold" href="website/menu.html">Explore menu <span>→</span></a></div>
+        </section>
+        <aside class="cart-summary-panel" id="cart-page-footer" aria-label="Cart summary">
+          <h2>Summary</h2>
+          <div class="cart-summary-row"><span>Subtotal</span><strong id="cart-page-subtotal">₱0</strong></div>
+          <div class="cart-summary-row"><span>Tax (estimate)</span><strong id="cart-page-tax">₱0</strong></div>
+          <div class="cart-summary-row"><span>Discount</span><strong id="cart-page-discount">₱0</strong></div>
+          <div class="cart-summary-row"><span>Delivery fee (if delivery)</span><strong id="cart-page-delivery">₱60</strong></div>
+          <div class="cart-summary-total"><span>Estimated total</span><strong id="cart-page-total">₱60</strong></div>
+          <a class="btn button button-gold full-width" data-checkout-link href="website/checkout.html">Proceed to checkout <span>→</span></a>
+          <a class="btn button button-outline full-width" href="website/menu.html">Keep browsing</a>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top"><span>↑</span><small>TOP</small></button>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span>✓</span><span id="toast-message">Added to cart</span></div>
+  <noscript><div class="noscript-message">Please enable JavaScript to browse the Trippers menu and use the cart.</div></noscript>
+</body>
+</html>

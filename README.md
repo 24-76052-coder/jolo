@@ -52,7 +52,7 @@ Admin bootstrap keys: `TRIPPERS_ADMIN_NAME`, `TRIPPERS_ADMIN_EMAIL`, `TRIPPERS_A
 
 ## Customer accounts
 
-Customer accounts can be created and used at `/auth/customer-register.html` and `/auth/customer-login.html` with a verified Gmail account through Google Sign-In. Google sign-up creates a customer-only account automatically from the verified Google profile; no password is issued. Administrator accounts sign in with email/password at `/auth/login.php`. Staff records no longer have sign-in access; they are retained for attendance, sales, and transaction history. Password reset email delivery is not configured, so the forgot-password page directs customers to contact the store administrator.
+Customers can create an account at `/auth/customer-register.html` with their full name, email, and password, then sign in at `/auth/customer-login.html` with email/password or Google. New accounts are active customer-only accounts and are signed in immediately after registration. Email verification and password-reset email delivery are not configured; the forgot-password page directs customers to contact the store administrator. Administrator accounts sign in with email/password at `/auth/login.php`. Staff records no longer have sign-in access; they are retained for attendance, sales, and transaction history.
 
 To enable Google Sign-In, create an OAuth client in Google Cloud with an authorized redirect URI matching `GOOGLE_REDIRECT_URI`, then add the keys above to the private `.env` file. If it is not configured, the Google button shows a safe “not configured yet” message on the sign-in page.
 
@@ -70,7 +70,7 @@ To enable Google Sign-In, create an OAuth client in Google Cloud with an authori
 
 The former `/staff/...`, `/cashier/...`, and `/admin/cashiers/` routes are retired and return 404. In-store sales are entered from `/admin/pos/`. The persisted `cashier` role value is kept for database compatibility and historical attribution, while the admin panel labels those records **Staff**.
 
-Admin modules: `dashboard`, `products`, `categories`, `inventory`, `suppliers`, `orders`, `pos`, `customers`, `payments`, `transactions`, `staff`, `attendance`, `activity-logs`, `reports`, `settings`. The Admin point of sale creates in-store orders through the same order, inventory, and payment records used by the rest of the system.
+Admin navigation: `dashboard`, `products`, `categories`, `inventory`, `suppliers`, `orders`, `pos`, `customers`, `payments`, `transactions`, `activity-logs`, `reports`, and `settings`. Staff and attendance records remain available for historical attribution and reporting, but their screens are no longer linked in the Admin sidebar. The Admin point of sale creates in-store orders through the same order, inventory, and payment records used by the rest of the system.
 
 Administrator accounts are created only by an administrator or the CLI bootstrap script. Staff records are created from **Staff records** without login credentials. Public registration always creates an active `customer` account; role and status values submitted by a browser are ignored.
 

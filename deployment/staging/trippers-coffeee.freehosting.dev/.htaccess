@@ -1,0 +1,30 @@
+Options -Indexes
+RewriteEngine On
+DirectoryIndex index.php
+
+# Keep credentials, source code, schema, and CLI helpers private. Only the
+# front controller under backend/api is allowed to execute over HTTP.
+RewriteRule ^(?:database/|docs/|vendor/|\.git/|\.vscode/|backend/(?:config|includes|database|scripts|data|controllers|actions|models|services|middleware|helpers|validation|tests)(?:/|$)) - [F,L,NC]
+RewriteRule ^backend/api/routes\.php$ - [F,L,NC]
+
+# Uploaded files are public assets only; never execute code from this folder.
+RewriteRule ^uploads/.*\.(?:php|phtml|phar|cgi|pl|py|sh)$ - [F,L,NC]
+
+# The front end calls clean /api/... paths. This rewrite works inside the
+# application directory, including when that directory name contains spaces.
+RewriteRule ^api(?:/.*)?$ backend/api/index.php [QSA,L,NC]
+
+# The former staff/cashier workspace has been retired. Deny every old URL.
+RewriteRule ^(?:staff|cashier)(?:/|$) - [R=404,L,NC]
+
+# Enforce role access on the server for every portal module. Public URLs stay
+# clean (/admin/products/) while the assets remain centralized.
+RewriteRule ^admin/([A-Za-z0-9_-]+)/?$ admin/_guard.php?page=$1 [L,QSA,NC]
+RewriteRule ^admin/([A-Za-z0-9_-]+)/index\.html$ admin/_guard.php?page=$1 [L,QSA,NC]
+RewriteRule ^admin/([A-Za-z0-9_-]+)\.html$ admin/_guard.php?page=$1 [L,QSA,NC]
+RewriteRule ^website/(account|checkout|order-success)/?$ website/_guard.php?page=$1 [L,QSA,NC]
+RewriteRule ^website/(account|checkout|order-success)\.html$ website/_guard.php?page=$1 [L,QSA,NC]
+
+<FilesMatch "^(\.env|\.gitignore)$">
+  Require all denied
+</FilesMatch>

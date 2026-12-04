@@ -1,0 +1,1111 @@
+/* ==========================================================================
+   Trippers Coffee — Typography Refresh
+   A single, last-loaded type layer for admin pages and the
+   customer website. It refines font hierarchy and restores clear button
+   colours; layout, IDs, data attributes and behaviour stay in existing layers.
+   ========================================================================== */
+
+:root {
+  --tc-type-display: "Cormorant Garamond", Georgia, serif;
+  --tc-type-body: "Montserrat", Arial, sans-serif;
+  --tc-type-mono: "DM Mono", "Courier New", monospace;
+
+  /* Button colour tokens derived from the active appearance preset. */
+  --tc-gold: var(--btn-primary-bg, var(--color-primary, var(--gold, #DDA52D)));
+  --tc-gold-hover: var(--btn-primary-hover, var(--color-primary-hover, var(--gold-bright, #F0BC48)));
+  --tc-gold-ink: var(--btn-primary-text, #241609);
+  --tc-gold-rgb: var(--color-primary-rgb, var(--gold-rgb, 221, 165, 45));
+  --tc-ghost-bg: rgba(var(--tc-gold-rgb), .13);
+  --tc-ghost-bg-hover: rgba(var(--tc-gold-rgb), .22);
+  --tc-ghost-border: rgba(var(--tc-gold-rgb), .42);
+
+  /* Bootstrap base buttons should inherit the brand, not default white. */
+  --bs-btn-color: var(--text-primary, var(--cream, #F4E6D2));
+  --bs-btn-bg: var(--tc-ghost-bg);
+  --bs-btn-border-color: var(--tc-ghost-border);
+  --bs-btn-hover-color: var(--tc-gold);
+  --bs-btn-hover-bg: var(--tc-ghost-bg-hover);
+  --bs-btn-hover-border-color: var(--tc-gold);
+  --bs-btn-active-color: var(--tc-gold-ink);
+  --bs-btn-active-bg: var(--tc-gold);
+  --bs-btn-active-border-color: var(--tc-gold);
+}
+
+html {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--tc-type-body);
+}
+
+:is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--tc-type-display);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+:is(h1, h2, h3) em {
+  color: var(--gold-bright, var(--color-primary-hover, #F0BC48));
+  font-style: italic;
+  font-weight: 500;
+}
+
+p,
+li {
+  line-height: 1.7;
+}
+
+strong,
+b {
+  font-weight: 700;
+}
+
+/* Shared editorial micro-labels ------------------------------------------- */
+:is(
+  .eyebrow,
+  .section-kicker,
+  .admin-kicker,
+  .admin-card-kicker,
+  .manage-kicker,
+  .panel-kicker,
+  .auth-card-kicker,
+  .checkout-kicker,
+  .field-label,
+  .notes-label,
+  .admin-stat-label
+) {
+  font-family: var(--tc-type-body);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .2em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+:is(
+  .eyebrow,
+  .section-kicker,
+  .admin-kicker,
+  .admin-card-kicker,
+  .manage-kicker,
+  .auth-card-kicker,
+  .checkout-kicker
+) {
+  color: var(--gold, var(--color-primary, #DDA52D));
+}
+
+/* Buttons and actions ------------------------------------------------------ */
+:is(
+  .btn,
+  .button,
+  .manage-button,
+  .primary-button,
+  .outline-action,
+  .auth-submit,
+  .submit,
+  .charge-button,
+  .place-order,
+  .add-product,
+  .filter-button,
+  .mode-button,
+  .category-tab
+) {
+  font-family: var(--tc-type-body);
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+:is(
+  .button-gold,
+  .auth-submit,
+  .submit,
+  .place-order,
+  .charge-button,
+  .admin-gold-button
+) {
+  text-transform: uppercase;
+}
+
+:is(.btn-sm, .filter-button, .mode-button, .category-tab) {
+  font-size: 11px;
+  letter-spacing: .06em;
+}
+
+/* Smooth interactive feedback for admin controls --------------- */
+:is(
+  .btn,
+  .button,
+  .manage-button,
+  .primary-button,
+  .outline-action,
+  .auth-submit,
+  .submit,
+  .charge-button,
+  .place-order,
+  .add-product,
+  .admin-gold-button,
+  .filter-button,
+  .mode-button,
+  .category-tab,
+  .manage-tab
+) {
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    background-color .18s ease,
+    border-color .18s ease,
+    color .18s ease,
+    filter .18s ease;
+}
+
+:is(
+  .btn,
+  .button,
+  .manage-button,
+  .primary-button,
+  .outline-action,
+  .auth-submit,
+  .submit,
+  .charge-button,
+  .place-order,
+  .add-product,
+  .admin-gold-button,
+  .filter-button,
+  .mode-button,
+  .category-tab,
+  .manage-tab
+):not(:disabled):not([aria-disabled="true"]):hover {
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .18);
+  transform: translateY(-1px);
+}
+
+:is(
+  .btn,
+  .button,
+  .manage-button,
+  .primary-button,
+  .outline-action,
+  .auth-submit,
+  .submit,
+  .charge-button,
+  .place-order,
+  .add-product,
+  .admin-gold-button,
+  .filter-button,
+  .mode-button,
+  .category-tab,
+  .manage-tab
+):not(:disabled):not([aria-disabled="true"]):active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+/* Restore colour to quiet buttons -----------------------------------------
+   Outline/ghost/secondary controls used to read as white text on nothing.
+   They now carry a light gold tint with gold text, and fill on hover. */
+:is(
+  .button-outline,
+  .outline-action,
+  .btn-outline-warning,
+  .manage-button.ghost,
+  .manage-button.secondary,
+  .admin-text-button,
+  .admin-outline-button,
+  .admin-view-site,
+  .admin-theme-toggle,
+  .shell-side-link,
+  .admin-product-tabs button:not(.active),
+  .theme-toggle,
+  .password-toggle,
+  .pw-toggle,
+  .hero-scroll,
+  .product-details-link,
+  .mode-button,
+  .filter-button:not(.active),
+  .category-tab:not(.active),
+  .manage-tab:not(.active)
+):not(:disabled):not([aria-disabled="true"]) {
+  color: var(--tc-gold) !important;
+  background-color: var(--tc-ghost-bg) !important;
+  border-color: var(--tc-ghost-border) !important;
+}
+
+:is(
+  .button-outline,
+  .outline-action,
+  .btn-outline-warning,
+  .manage-button.ghost,
+  .manage-button.secondary,
+  .admin-text-button,
+  .admin-outline-button,
+  .admin-view-site,
+  .admin-theme-toggle,
+  .shell-side-link,
+  .admin-product-tabs button:not(.active),
+  .theme-toggle,
+  .password-toggle,
+  .pw-toggle,
+  .hero-scroll,
+  .product-details-link,
+  .mode-button,
+  .filter-button:not(.active),
+  .category-tab:not(.active),
+  .manage-tab:not(.active)
+):not(:disabled):not([aria-disabled="true"]):hover {
+  color: var(--tc-gold-ink) !important;
+  background-color: var(--tc-gold) !important;
+  border-color: var(--tc-gold) !important;
+}
+
+/* Keep primary actions solid and readable across every preset. */
+:is(
+  .button-gold,
+  .manage-button.primary,
+  .primary-button,
+  .charge-button:not(:disabled),
+  .auth-submit,
+  .submit,
+  .place-order,
+  .admin-gold-button,
+  .admin-product-tabs button.active,
+  .add-product
+):not(:disabled):not([aria-disabled="true"]) {
+  color: var(--tc-gold-ink) !important;
+  background-color: var(--tc-gold) !important;
+  border-color: var(--tc-gold) !important;
+}
+
+/* Settings panels and appearance presets ---------------------------------- */
+[data-settings-panel]:not([hidden]) {
+  animation: tc-settings-panel-in .24s ease both;
+}
+
+@keyframes tc-settings-panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.appearance-theme-card {
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease,
+    border-color .2s ease,
+    background-color .2s ease;
+}
+
+.appearance-theme-card:hover:not(:disabled) {
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .2);
+  transform: translateY(-2px);
+}
+
+/* Forms, labels and data --------------------------------------------------- */
+label,
+.form-label,
+.manage-field label,
+.auth-field > span,
+.checkout-form-column legend {
+  font-family: var(--tc-type-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+:is(
+  input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),
+  select,
+  textarea,
+  .form-control,
+  .form-select
+) {
+  font-family: var(--tc-type-body);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: .015em;
+  line-height: 1.5;
+}
+
+:is(input::placeholder, textarea::placeholder) {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+table th {
+  font-family: var(--tc-type-body);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+table td {
+  font-size: 12px;
+  letter-spacing: .01em;
+}
+
+:is(table th, table td) :is(strong, .amount, .price, .item-price, .order-item-price) {
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  font-family: var(--tc-type-body);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* Staff / admin sign-in ---------------------------------------------------- */
+body:not([data-page]) .eyebrow {
+  color: var(--gold-bright, #F0BC48);
+  font-size: 10px;
+  letter-spacing: .3em;
+}
+
+body:not([data-page]) .brand-name {
+  font-size: 25px;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+body:not([data-page]) h1 {
+  font-size: clamp(34px, 4.8vw, 44px);
+  letter-spacing: -.04em;
+}
+
+body:not([data-page]) .sub {
+  font-size: 13px;
+  letter-spacing: .012em;
+}
+
+body:not([data-page]) label {
+  color: var(--text, #F4E6D2);
+  letter-spacing: .16em;
+}
+
+body:not([data-page]) .login-input {
+  font-weight: 500;
+}
+
+body:not([data-page]) button.submit {
+  font-size: 13px;
+  letter-spacing: .16em;
+}
+
+body:not([data-page]) .login-signature {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(var(--tc-gold-rgb), .22);
+  color: var(--tc-gold);
+  font-family: var(--tc-type-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Admin workspace ---------------------------------------------------------- */
+body[data-page^="admin-"] .admin-sidebar-brand strong {
+  font-family: var(--tc-type-display);
+  font-size: 22px;
+  letter-spacing: .025em;
+}
+
+body[data-page^="admin-"] .admin-sidebar-brand small {
+  letter-spacing: .24em;
+}
+
+body[data-page^="admin-"] .admin-page-heading h1 {
+  font-size: clamp(32px, 3.2vw, 46px);
+  letter-spacing: -.04em;
+}
+
+body[data-page^="admin-"] .admin-page-heading > div:first-child > p:last-child {
+  font-size: 12px;
+  letter-spacing: .015em;
+  line-height: 1.7;
+}
+
+body[data-page^="admin-"] .admin-stat-card > .admin-stat-label {
+  font-size: 9px;
+  letter-spacing: .16em;
+}
+
+body[data-page^="admin-"] .admin-stat-card > strong {
+  font-size: clamp(24px, 2.2vw, 32px);
+  letter-spacing: -.045em;
+}
+
+body[data-page^="admin-"] :is(
+  .manage-card-head h2,
+  .manage-card-head h3,
+  .admin-card-heading h2,
+  .manage-modal-head h2
+) {
+  font-family: var(--tc-type-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+body[data-page^="admin-"] .admin-topbar-context,
+body[data-page^="admin-"] .admin-view-site {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+body[data-page^="admin-"] .admin-nav-badge {
+  font-size: 9px;
+  letter-spacing: .04em;
+}
+
+/* Admin and staff workspace ------------------------------------------------ */
+body[data-page="admin-pos"],
+body[data-page="admin-pos"] {
+  font-family: var(--tc-type-body);
+}
+
+body[data-page="admin-pos"] :is(
+  .eyebrow,
+  .panel-kicker
+) {
+  font-size: 9px;
+  letter-spacing: .2em;
+}
+
+body[data-page="admin-pos"] .metric-card > div:nth-child(2) > span {
+  color: var(--text-secondary, #6e7c73);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+body[data-page="admin-pos"] .metric-card > div:nth-child(2) > strong {
+  font-family: var(--tc-type-display);
+  font-size: 22px;
+  letter-spacing: -.045em;
+}
+
+body[data-page="admin-pos"] :is(
+  .panel-header h2,
+  .order-panel-top h2,
+  .customizer-body h2,
+  .payment-heading h2,
+  .payment-success h2
+) {
+  font-family: var(--tc-type-display);
+  letter-spacing: -.04em;
+}
+
+body[data-page="admin-pos"] :is(
+  .menu-item .item-body strong,
+  .order-item-copy strong,
+  .recent-order-copy strong
+) {
+  font-family: var(--tc-type-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+body[data-page="admin-pos"] :is(
+  .menu-item .item-body small,
+  .order-item-copy small,
+  .recent-order-copy small
+) {
+  font-size: 10px;
+  letter-spacing: .015em;
+  line-height: 1.45;
+}
+
+body[data-page="admin-pos"] :is(
+  .item-price,
+  .order-item-price,
+  .recent-order-total
+) {
+  font-family: var(--tc-type-body);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="admin-pos"] .charge-button strong {
+  font-family: var(--tc-type-body);
+  font-size: 13px;
+  letter-spacing: .02em;
+}
+
+body[data-page="admin-pos"] .menu-search kbd,
+body[data-page="admin-pos"] .shortcut-hint {
+  font-family: var(--tc-type-mono);
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+
+/* Customer website --------------------------------------------------------- */
+body[data-page] .section-kicker,
+body[data-page] .auth-card-kicker,
+body[data-page] .checkout-kicker {
+  color: var(--text-accent, var(--gold, #DDA52D));
+  letter-spacing: .22em;
+}
+
+body[data-page="storefront"] .hero-content h1,
+body[data-page="storefront"] #hero-title {
+  letter-spacing: -.055em;
+}
+
+body[data-page="storefront"] .hero-content h1 em,
+body[data-page="storefront"] #hero-title em {
+  color: var(--text-accent-hover, #F0BC48);
+  font-weight: 500;
+}
+
+body[data-page] :is(
+  .product-body h3,
+  .favorite-body h3,
+  .combo-body h3
+) {
+  font-size: 21px;
+  letter-spacing: -.02em;
+}
+
+body[data-page] .auth-card h2 {
+  font-size: clamp(38px, 4vw, 48px);
+  letter-spacing: -.035em;
+}
+
+body[data-page] :is(
+  .product-price,
+  .favorite-price,
+  .order-reference strong,
+  .summary-total strong
+) {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+}
+
+body[data-page] .footer-column h2 {
+  font-family: var(--tc-type-body);
+  font-size: 11px;
+  letter-spacing: .2em;
+}
+
+/* Responsive refinement ---------------------------------------------------- */
+@media (max-width: 575.98px) {
+  :is(h1, h2, h3) {
+    letter-spacing: -.018em;
+  }
+
+  :is(
+    .eyebrow,
+    .section-kicker,
+    .admin-kicker,
+    .manage-kicker,
+    .panel-kicker,
+    .auth-card-kicker,
+    .checkout-kicker
+  ) {
+    font-size: 9px;
+    letter-spacing: .16em;
+  }
+
+  table th,
+  .badge {
+    font-size: 9px;
+    letter-spacing: .08em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(h1, h2, h3) {
+    text-wrap: stable;
+  }
+
+  :is(
+    .btn,
+    .button,
+    .manage-button,
+    .primary-button,
+    .outline-action,
+    .auth-submit,
+    .submit,
+    .charge-button,
+    .place-order,
+    .add-product,
+    .admin-gold-button,
+    .filter-button,
+    .mode-button,
+    .category-tab,
+    .manage-tab,
+    .appearance-theme-card
+  ) {
+    transition: none;
+  }
+
+  :is(
+    .btn,
+    .button,
+    .manage-button,
+    .primary-button,
+    .outline-action,
+    .auth-submit,
+    .submit,
+    .charge-button,
+    .place-order,
+    .add-product,
+    .admin-gold-button,
+    .filter-button,
+    .mode-button,
+    .category-tab,
+    .manage-tab,
+    .appearance-theme-card
+  ):hover,
+  [data-settings-panel]:not([hidden]) {
+    animation: none;
+    box-shadow: none;
+    transform: none;
+  }
+}
+
+/* Admin POS typography: clearer working sizes with an editorial brand face. */
+body.admin-pos-page {
+  --tc-type-display: "Cormorant Garamond", Georgia, serif;
+  --tc-type-body: "DM Sans", Arial, sans-serif;
+  --tc-type-ui: "Manrope", Arial, sans-serif;
+  --tc-type-mono: "DM Mono", "Courier New", monospace;
+  font-family: var(--tc-type-body);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body.admin-pos-page :is(button, input, textarea, select, .field-label, .notes-label) {
+  font-family: var(--tc-type-ui);
+}
+
+body.admin-pos-page .page-intro h1 { font-size: clamp(38px, 3.2vw, 48px); line-height: 1.02; letter-spacing: -.04em; }
+body.admin-pos-page .page-intro > div > p:not(.eyebrow) { max-width: 620px; font-size: 13px; line-height: 1.6; }
+body.admin-pos-page .eyebrow { margin-bottom: 10px; font-size: 10px; letter-spacing: .18em; }
+body.admin-pos-page .panel-header h2, body.admin-pos-page .order-panel-top h2 { font-size: 23px; line-height: 1.1; letter-spacing: -.025em; }
+body.admin-pos-page .panel-kicker { font-size: 10px; font-weight: 700; letter-spacing: .15em; }
+body.admin-pos-page .live-pill { font-size: 11px; }
+body.admin-pos-page .metric-card > div:nth-child(2) > span { font-size: 11px; }
+body.admin-pos-page .metric-card > div:nth-child(2) > strong { font-family: var(--tc-type-body); font-size: 25px; font-weight: 700; letter-spacing: -.04em; }
+body.admin-pos-page .metric-card small { font-size: 10px; }
+body.admin-pos-page .metric-badge { font-size: 9px !important; }
+body.admin-pos-page .category-tab { min-height: 36px; padding-inline: 13px; font-size: 12px; font-weight: 650; }
+body.admin-pos-page .menu-search { height: 40px; }
+body.admin-pos-page .menu-search input, body.admin-pos-page .customer-input-wrap input { font-size: 12px; }
+body.admin-pos-page .filter-button { min-height: 35px; font-size: 11px; }
+body.admin-pos-page .item-badge { font-size: 9px; }
+body.admin-pos-page .item-body { padding: 11px 11px 10px; }
+body.admin-pos-page .item-body strong { font-size: 15px; line-height: 1.2; letter-spacing: -.015em; }
+body.admin-pos-page .item-body small { font-size: 10px; line-height: 1.45; }
+body.admin-pos-page .item-price { font-size: 12px; font-weight: 500; }
+body.admin-pos-page .item-add { width: 28px; height: 28px; font-size: 19px; }
+body.admin-pos-page .order-number { font-size: 11px; }
+body.admin-pos-page .clear-order { font-size: 11px; }
+body.admin-pos-page .field-label, body.admin-pos-page .notes-label { font-size: 10px; letter-spacing: .09em; }
+body.admin-pos-page .field-label span, body.admin-pos-page .notes-label span { font-size: 10px; }
+body.admin-pos-page .customer-input-wrap { height: 39px; }
+body.admin-pos-page .order-item-copy strong { font-family: var(--tc-type-body); font-size: 13px; font-weight: 700; }
+body.admin-pos-page .order-item-copy small { font-size: 10px; }
+body.admin-pos-page .order-item-quantity span, body.admin-pos-page .order-item-quantity button { font-size: 11px; }
+body.admin-pos-page .order-item-remove { font-size: 10px; }
+body.admin-pos-page .order-item-price { font-size: 11px; }
+body.admin-pos-page .summary-line { font-size: 12px; }
+body.admin-pos-page .summary-line strong { font-size: 11px; }
+body.admin-pos-page .summary-line small { font-size: 10px; }
+body.admin-pos-page .summary-total { font-size: 14px; }
+body.admin-pos-page .summary-total strong { font-size: 26px; }
+body.admin-pos-page .charge-button, body.admin-pos-page .primary-button { min-height: 50px; font-size: 12px; font-weight: 750; letter-spacing: .025em; }
+body.admin-pos-page .hold-link, body.admin-pos-page .view-all-button { font-size: 11px; }
+body.admin-pos-page .quick-action strong { font-size: 12px; }
+body.admin-pos-page .quick-action small { font-size: 10px; }
+body.admin-pos-page .recent-order-copy strong { font-size: 12px; }
+body.admin-pos-page .recent-order-copy small { font-size: 10px; }
+body.admin-pos-page .recent-order-total { font-size: 11px; }
+body.admin-pos-page .recent-order-status { font-size: 9px; }
+body.admin-pos-page .payment-method strong { font-size: 12px; }
+body.admin-pos-page .payment-method small, body.admin-pos-page .payment-note, body.admin-pos-page .payment-feedback { font-size: 10px; }
+body.admin-pos-page .payment-detail p, body.admin-pos-page .payment-detail-row { font-size: 11px; }
+
+@media (max-width: 640px) {
+  body.admin-pos-page .page-intro h1 { font-size: clamp(34px, 8vw, 42px); }
+  body.admin-pos-page .metric-card > div:nth-child(2) > strong { font-size: 22px; }
+  body.admin-pos-page .item-body strong { font-size: 14px; }
+  body.admin-pos-page .payment-method small { font-size: 9px; }
+}
+
+/* The hero indicator shares the legacy site sheet; reset its old vertical,
+   right-anchored button rules so it stays a compact control at the center. */
+.hero-section > .hero-scroll {
+  right: auto !important;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  width: max-content;
+  min-width: 0;
+  max-width: calc(100% - 32px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  writing-mode: horizontal-tb !important;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.hero-section > .hero-scroll:hover,
+.hero-section > .hero-scroll:focus-visible {
+  background: transparent !important;
+  transform: translateX(-50%);
+}
+
+/* Customer brand finish: scoped to public pages so staff and admin screens
+   keep their existing type and appearance settings. */
+body[data-shell][data-page] {
+  --tc-type-display: "Cormorant Garamond", Georgia, serif;
+  --tc-type-body: "DM Sans", Arial, sans-serif;
+  --tc-type-ui: "Manrope", Arial, sans-serif;
+  --tc-bg: #160E09;
+  --tc-surface: #26170F;
+  --tc-card: #26170F;
+  --tc-elevated: #342218;
+  --tc-gold: #E5A923;
+  --tc-gold-hover: #F0BC48;
+  --tc-text: #F4EBDD;
+  --tc-secondary: #A58C70;
+  --tc-muted: #A58C70;
+  --tc-border: rgba(229, 169, 35, .22);
+  font-family: var(--tc-type-body);
+}
+
+body[data-shell][data-page] :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--tc-type-display);
+}
+
+body[data-shell][data-page] :is(button, .button, .auth-submit, .place-order, .buy-now,
+  .button-buy, .add-product, .favorite-add, .cart-button,
+  .site-header .nav-link, .site-header .auth-link, .site-header .store-link,
+  .site-header .header-cart, .site-header .theme-toggle, .site-header .customer-auth-guest,
+  .customer-profile-toggle, .section-kicker, .product-category, .product-badge,
+  .availability, .product-details-link, .category-pill, .menu-sort, .text-link,
+  .hero-pill,
+  .footer-column h2, label, .auth-field > span) {
+  font-family: var(--tc-type-ui);
+}
+
+body[data-shell][data-page] .site-header {
+  box-shadow: 0 10px 30px rgba(10, 6, 3, .16);
+  transition: background-color .24s ease, box-shadow .24s ease;
+}
+
+body[data-shell][data-page] .site-header .nav-link {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .09em;
+}
+
+body[data-shell][data-page] .site-header .nav-link::after {
+  height: 1px;
+  transform-origin: center;
+}
+
+body[data-shell][data-page] :is(.button, .auth-submit, .place-order, .buy-now, .button-buy,
+  .add-product, .favorite-add, .cart-button) {
+  min-height: 46px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .09em;
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease,
+    box-shadow .2s ease, transform .2s ease;
+}
+
+body[data-shell][data-page] :is(.button-gold, .auth-submit, .place-order):hover {
+  box-shadow: 0 8px 22px rgba(229, 169, 35, .17);
+}
+
+body[data-shell][data-page] .button-outline {
+  border: 1px solid var(--tc-gold);
+  border-radius: 6px;
+}
+
+body[data-shell][data-page] :is(.product-card, .favorite-card, .combo-card, .promotion-card,
+  .location-card, .about-value-card, .auth-card, .cart-panel, .checkout-panel) {
+  border-radius: 10px;
+}
+
+body[data-shell][data-page] :is(.product-card, .favorite-card, .combo-card):hover {
+  border-color: rgba(229, 169, 35, .52);
+  box-shadow: 0 18px 40px rgba(8, 4, 2, .28);
+}
+
+body[data-shell][data-page] :is(input, select, textarea, .auth-control):focus {
+  border-color: var(--tc-gold);
+  box-shadow: 0 0 0 3px rgba(229, 169, 35, .13);
+}
+
+body[data-shell][data-page] .hero-content h1 {
+  font-weight: 500;
+  letter-spacing: -.045em;
+}
+
+body[data-shell][data-page] .hero-content h1 em {
+  color: var(--tc-gold);
+  font-style: italic;
+}
+
+body[data-shell][data-page] .hero-scroll {
+  font-family: var(--tc-type-ui);
+  font-size: 9px;
+  letter-spacing: .17em;
+}
+
+body[data-shell][data-page] :is(.premium-section, section[id]) {
+  scroll-margin-top: calc(var(--tc-header, 78px) + 12px);
+}
+
+@media (max-width: 640px) {
+  body[data-shell][data-page] .hero-section > .hero-scroll {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 8px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-shell][data-page] :is(.site-header, .site-header *, .button, .product-card,
+    .favorite-card, .combo-card) {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Payment modal readability: compact order metadata and stronger text contrast. */
+body.admin-pos-page .payment-modal { width: min(500px, calc(100% - 28px)); border-radius: 18px; }
+body.admin-pos-page .payment-view { padding: 30px 34px 28px; }
+body.admin-pos-page .payment-heading { padding-right: 34px; }
+body.admin-pos-page .payment-heading h2 { font-size: clamp(28px, 4vw, 34px); line-height: 1.08; }
+body.admin-pos-page .payment-lock { display: none; }
+body.admin-pos-page .payment-total-card { margin: 20px 0 18px; padding: 18px 20px; }
+body.admin-pos-page .payment-total-card > span { font-size: 11px; letter-spacing: .12em; }
+body.admin-pos-page .payment-total-card > strong { margin-block: 7px 9px; font-size: clamp(38px, 6vw, 46px); letter-spacing: -.035em; }
+body.admin-pos-page .payment-total-card > .payment-order-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 7px; color: #d5b99a; font-size: 12px; line-height: 1.5; }
+body.admin-pos-page .payment-total-card > .payment-order-meta > span { display: inline; color: inherit; font-size: inherit; font-weight: 500; letter-spacing: 0; text-transform: none; }
+body.admin-pos-page .payment-total-card > .payment-order-meta > #payment-item-count::before { margin-right: 7px; color: #9d8065; content: "·"; }
+body.admin-pos-page .payment-methods { gap: 11px; }
+body.admin-pos-page .payment-method { min-height: 76px; gap: 11px; padding: 12px; border-radius: 12px; }
+body.admin-pos-page .payment-method:disabled { opacity: .78; }
+body.admin-pos-page .payment-method strong { color: #fff0dc; font-size: 14px; line-height: 1.25; }
+body.admin-pos-page .payment-method small { margin-top: 4px; color: #d0b99f; font-size: 11px; line-height: 1.4; }
+body.admin-pos-page .payment-method:disabled small { color: #c3aa91; }
+body.admin-pos-page .payment-method-icon { width: 36px; height: 36px; flex-basis: 36px; border-radius: 10px; }
+body.admin-pos-page .payment-detail { min-height: 66px; margin-top: 16px; padding: 14px; border-radius: 10px; }
+body.admin-pos-page .payment-detail p { margin-bottom: 8px; color: #f0dfca; font-size: 12px; line-height: 1.5; }
+body.admin-pos-page .payment-detail-row { color: #d0b99f; font-size: 11px; line-height: 1.5; }
+body.admin-pos-page .payment-detail-row strong { color: #fff0dc; font-size: 11px; font-weight: 600; }
+body.admin-pos-page .payment-feedback { padding: 12px 14px; font-size: 12px; }
+body.admin-pos-page .payment-status-actions { gap: 10px; }
+body.admin-pos-page .payment-status-actions .btn, body.admin-pos-page .payment-status-actions .outline-action { min-height: 46px; font-size: 12px; }
+body.admin-pos-page .confirm-payment { min-height: 56px; margin-top: 18px; font-size: 13px; }
+body.admin-pos-page .confirm-payment:disabled { opacity: 1; color: #f3e3ca; background: #75582e; }
+body.admin-pos-page .confirm-payment:disabled strong { color: #f3e3ca; }
+body.admin-pos-page .payment-note { margin-top: 13px; color: #d0b99f; font-size: 11px; line-height: 1.55; }
+
+@media (max-width: 640px) {
+  body.admin-pos-page .payment-view { padding: 25px 18px 22px; }
+  body.admin-pos-page .payment-method { min-height: 72px; gap: 8px; padding: 10px; }
+  body.admin-pos-page .payment-method strong { font-size: 13px; }
+  body.admin-pos-page .payment-method small { font-size: 10px; }
+  body.admin-pos-page .payment-total-card > .payment-order-meta { font-size: 11px; }
+}
+
+/* Shared Trippers editorial typography across Admin workspace. */
+body:is(.admin-dashboard-page, .admin-pos-page) {
+  --tc-type-display: "Cormorant Garamond", Georgia, serif;
+  --tc-type-body: "Montserrat", Arial, sans-serif;
+  --tc-type-ui: "Montserrat", Arial, sans-serif;
+  --tc-type-mono: "DM Mono", "Courier New", monospace;
+  font-family: var(--tc-type-body) !important;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :where(*:not(i):not(.bi):not(svg):not(path):not(code):not(pre)) {
+  font-family: var(--tc-type-body) !important;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(h1,h2,h3,h4,h5,h6,.admin-stat-card > strong,.metric-card > div > strong,.item-body strong,.order-panel-top h2) {
+  font-family: var(--tc-type-display) !important;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.admin-kicker,.admin-card-kicker,.panel-kicker,.nav-label,.admin-stat-label,.register-breadcrumb,.admin-sidebar-nav .shell-nav-link) {
+  font-family: var(--tc-type-ui) !important;
+}
+
+/* Readability and action sizing shared by every admin module. */
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.admin-page-heading h1,.page-intro h1,.manage-title) {
+  font-size: clamp(30px, 3vw, 36px);
+  line-height: 1.12;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.admin-card-heading h2,.manage-card-head h2,.manage-card-head h3,.panel-header h2,.order-panel-top h2,.dashboard-section-heading h2,.dashboard-report-heading h2) {
+  font-size: clamp(21px, 2vw, 25px);
+  line-height: 1.18;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.admin-page-heading p:last-child,.manage-subtitle,.admin-panel-subtitle,.intro-copy,.dashboard-report-heading p:last-child) {
+  font-size: 14px;
+  line-height: 1.6;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.admin-stat-label,.admin-stat-card small,.manage-stat span,.manage-stat small) { font-size: 13px; line-height: 1.45; }
+body:is(.admin-dashboard-page, .admin-pos-page) .admin-stat-card > strong { font-size: clamp(28px, 2.4vw, 36px); line-height: 1.1; }
+body:is(.admin-dashboard-page, .admin-pos-page) .manage-stat strong { font-size: clamp(28px, 2.4vw, 34px); }
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.admin-sidebar-nav .shell-nav-link,.admin-sidebar-bottom .shell-side-link,.app-sidebar .shell-nav-link,.sidebar-nav .nav-item) {
+  min-height: 46px;
+  font-size: 15px;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.manage-table,.admin-table,table) { font-size: 14px; }
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.manage-table td,.admin-table td,table td) { font-size: 14px; line-height: 1.5; }
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.manage-table th,.admin-table th,table th) { font-size: 11px; line-height: 1.4; }
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.manage-input,.manage-select,.manage-textarea,.admin-search input,.admin-toolbar select,.admin-search,.menu-search input,.form-control,.form-select) {
+  font-size: 14px;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.manage-input,.manage-select,.admin-toolbar select,.menu-search) { min-height: 44px; }
+
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.manage-button,.admin-gold-button,.admin-outline-button,.btn:not(.manage-modal-close),.charge-button,.primary-button,.outline-action,.mode-button,.filter-button,.manage-tab,.category-tab,.admin-product-tabs button) {
+  min-height: 44px;
+  padding-inline: 15px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .015em;
+  transition: transform .18s ease, box-shadow .18s ease, color .18s ease, background-color .18s ease, border-color .18s ease;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.manage-button.small,.filter-button,.mode-button,.manage-tab,.category-tab,.admin-product-tabs button) {
+  min-height: 40px;
+  font-size: 13px;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.manage-button.primary,.admin-gold-button,.charge-button,.primary-button,.admin-product-tabs button.active) {
+  color: var(--btn-primary-text, var(--bg-main)) !important;
+  background: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.manage-button.secondary,.manage-button.ghost,.admin-outline-button,.outline-action,.mode-button,.filter-button:not(.active),.category-tab:not(.active),.admin-product-tabs button:not(.active)) {
+  color: var(--color-primary-hover) !important;
+  background: var(--bg-secondary) !important;
+  border: 1px solid rgba(var(--color-primary-rgb), .4) !important;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.manage-button.danger,.order-item-remove) {
+  color: var(--status-out-text, #f0a18a) !important;
+  background: rgba(var(--status-out-rgb), .1) !important;
+  border: 1px solid rgba(var(--status-out-rgb), .38) !important;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) .manage-modal-foot .manage-button.secondary {
+  color: var(--text-secondary) !important;
+  background: var(--bg-secondary) !important;
+  border-color: var(--border-color) !important;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.manage-button,.admin-gold-button,.admin-outline-button,.charge-button,.primary-button) .bi { font-size: 16px; }
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.manage-button,.admin-gold-button,.admin-outline-button,.btn,.charge-button,.primary-button,.outline-action,.mode-button,.filter-button,.manage-tab,.category-tab,.admin-product-tabs button):not(:disabled):hover {
+  box-shadow: 0 7px 18px rgba(0,0,0,.2);
+  transform: translateY(-1px);
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(button,a,input,select,textarea):focus-visible {
+  outline: 2px solid var(--color-primary-hover, #f0bc48);
+  outline-offset: 3px;
+}
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.admin-text-button,.clear-order,.order-item-remove) {
+  min-height: 38px;
+  font-size: 13px;
+}
+
+/* POS controls stay prominent while preserving its compact point-of-sale flow. */
+body.admin-pos-page .menu-search { height: 46px; }
+body.admin-pos-page .item-body strong { font-size: 14px; }
+body.admin-pos-page .item-body small { font-size: 12px; line-height: 1.45; }
+body.admin-pos-page .item-price { font-size: 14px; }
+body.admin-pos-page .item-add { width: 32px; height: 32px; font-size: 21px; }
+body.admin-pos-page .metric-card > div:nth-child(2) > span { font-size: 13px; }
+body.admin-pos-page .metric-card > div:nth-child(2) > strong { font-size: clamp(25px, 2vw, 30px); }
+body.admin-pos-page .metric-card small { font-size: 12px; white-space: normal; }
+body.admin-pos-page .quantity-stepper { height: 48px; }
+body.admin-pos-page .quantity-stepper button { width: 42px; height: 46px; font-size: 20px; }
+body.admin-pos-page .quantity-stepper span { min-width: 28px; font-size: 14px; }
+body.admin-pos-page .payment-method { min-height: 76px; }
+body.admin-pos-page .payment-method strong { font-size: 14px; }
+body.admin-pos-page .payment-method small { font-size: 12px; }
+body.admin-pos-page :is(.register-breadcrumb,.order-item-copy strong,.quick-action strong,.recent-order-copy strong) { font-size: 14px; }
+body.admin-pos-page :is(.order-item-copy small,.quick-action small,.recent-order-copy small,.payment-success > p:not(.panel-kicker)) { font-size: 12px; line-height: 1.45; }
+body.admin-pos-page .quick-action { min-height: 58px; }
+body.admin-dashboard-page .dashboard-ring-card-head { font-size: 14px; }
+body.admin-pos-page .charge-button,.admin-pos-page .primary-button { min-height: 54px; font-size: 15px; }
+body.admin-pos-page .charge-button strong,.admin-pos-page .primary-button strong { font-size: 15px; }
+body.admin-pos-page .clear-order { color: var(--status-out-text); text-underline-offset: 4px; }
+
+body.admin-dashboard-page .admin-stat-grid { gap: 16px; }
+body.admin-dashboard-page :is(.dashboard-ring-legend-row,.dashboard-report-card,.sales-metric,.sales-insight-card) { font-size: 12px; }
+body.admin-dashboard-page .dashboard-ring-legend-row { font-size: 12px; }
+body.admin-dashboard-page .dashboard-ring-legend-row strong { font-size: 13px; }
+body.admin-dashboard-page .dashboard-ring-legend-row small { font-size: 11px; }
+body.admin-dashboard-page .dashboard-report-list li { font-size: 12px; }
+body.admin-dashboard-page .dashboard-report-card h3 { font-size: 21px; }
+body.admin-dashboard-page .dashboard-report-card > small,
+body.admin-dashboard-page .dashboard-report-list li > span small,
+body.admin-dashboard-page .dashboard-ring-card > small,
+body.admin-dashboard-page .dashboard-donut > div > small { font-size: 11px; }
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.admin-table td small,.manage-table td small,table td small) { font-size: 12px; }
+
+@media (max-width: 640px) {
+body:is(.admin-dashboard-page, .admin-pos-page) :is(.admin-gold-button,.admin-outline-button,.manage-button,.btn:not(.manage-modal-close),.charge-button,.primary-button,.outline-action) { min-height: 44px; }
+  body.admin-pos-page .menu-grid { gap: 10px; }
+}
+
+/* Admin dashboard screenshot fixes: full-width sales and legible metrics. */
+body.admin-dashboard-page :where(*:not(i):not(.bi):not(svg):not(path):not(code):not(pre)) { font-family: "Montserrat", Arial, sans-serif !important; }
+body.admin-dashboard-page :is(h1,h2,h3,h4,h5,h6,.admin-stat-card > strong,.dashboard-donut > div > strong,.dashboard-report-numbers strong,.sales-insight-card > strong) { font-family: "Cormorant Garamond", Georgia, serif !important; }
+body.admin-dashboard-page .sales-overview { width: 100%; padding: 28px; }
+body.admin-dashboard-page .sales-overview .admin-card-heading h2 { font-size: 25px !important; }
+body.admin-dashboard-page .sales-overview .admin-panel-subtitle { font-size: 14px !important; line-height: 1.55; }
+body.admin-dashboard-page .sales-overview .manage-tab { min-height: 44px; padding-inline: 16px; font-size: 14px !important; }
+body.admin-dashboard-page .sales-metric { min-height: 132px; padding: 16px; }
+body.admin-dashboard-page .sales-metric > span { font-size: 14px !important; }
+body.admin-dashboard-page .sales-metric > strong { font-size: 25px !important; line-height: 1.2; }
+body.admin-dashboard-page .sales-metric > small { font-size: 13px !important; line-height: 1.45; }
+body.admin-dashboard-page .sales-insight-card > span { font-size: 13px !important; }
+body.admin-dashboard-page .sales-insight-card > strong { font-size: 21px !important; line-height: 1.2; }
+body.admin-dashboard-page .sales-insight-card > small { font-size: 12px !important; line-height: 1.5; }
+body.admin-dashboard-page .dashboard-ring-legend-row,
+body.admin-dashboard-page .dashboard-report-list li { font-size: 13px !important; }
+body.admin-dashboard-page .dashboard-ring-legend-row strong { font-size: 14px !important; }
+body.admin-dashboard-page .dashboard-report-card > small { font-size: 12px !important; }
+@media (max-width: 900px) {
+  body.admin-dashboard-page .sales-overview { padding: 22px 18px; }
+  body.admin-dashboard-page .sales-overview .admin-card-heading { align-items: flex-start; flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:is(.admin-dashboard-page, .admin-pos-page) *,
+  body:is(.admin-dashboard-page, .admin-pos-page) *::before,
+  body:is(.admin-dashboard-page, .admin-pos-page) *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

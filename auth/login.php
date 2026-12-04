@@ -176,6 +176,7 @@ require_once dirname(__DIR__) . '/backend/includes/bootstrap.php';
   <script src="shared/assets/js/appearance.js?v=appearance-apply-theme-20261127c" defer></script>
   <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-times-20261128">
   <link rel="stylesheet" href="shared/assets/css/admin/admin-consistency.css?v=admin-consistency-20261204b">
+  <link rel="stylesheet" href="shared/assets/css/admin/signin-glass.css?v=signin-glass-20261205a">
 </head>
 <body class="admin-signin">
   <main class="shell">

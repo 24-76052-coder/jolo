@@ -203,7 +203,7 @@ final class AuthController
 
     private static function googleRedirectUri(): string
     {
-        $configured = trim((string)(getenv('GOOGLE_REDIRECT_URI') ?: ''));
+        $configured = trim((string)(trippers_env('GOOGLE_REDIRECT_URI') ?: ''));
         if ($configured !== '') return rawurldecode($configured);
         $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
             || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
@@ -236,9 +236,53 @@ final class AuthController
 
     public static function customerRegister(array $ctx): void
     {
-        // Customer accounts are provisioned by the store. The website only
-        // offers Google sign-in for an existing customer email.
-        fail(410, 'Account creation is no longer available. Sign in with your Google account or contact the store.');
+        extract($ctx, EXTR_SKIP);
+        require_write();
+
+        $name = trim((string)($input['name'] ?? $input['fullName'] ?? $input['full_name'] ?? ''));
+        $email = strtolower(trim((string)($input['email'] ?? '')));
+        $password = (string)($input['password'] ?? '');
+
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 120) {
+            fail(422, 'Enter your full name (2 to 120 characters).');
+        }
+        if (!valid_email($email)) fail(422, 'Enter a valid email address.');
+        if (mb_strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
+            fail(422, 'Choose a password with at least 8 characters, including a letter and a number.');
+        }
+
+        $stmt = $pdo->prepare('SELECT id FROM users WHERE email=? LIMIT 1');
+        $stmt->execute([$email]);
+        if ($stmt->fetchColumn() !== false) {
+            fail(409, 'An account with this email already exists. Sign in instead.');
+        }
+
+        try {
+            $insert = $pdo->prepare(
+                "INSERT INTO users (full_name,email,password_hash,role,account_status,last_login_at)
+                 VALUES (?,?,?,'customer','active',NOW())"
+            );
+            $insert->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
+            $userId = (int)$pdo->lastInsertId();
+
+            $stmt = $pdo->prepare("SELECT * FROM users WHERE id=? AND role='customer' AND account_status='active' LIMIT 1");
+            $stmt->execute([$userId]);
+            $user = $stmt->fetch();
+            if (!$user) throw new RuntimeException('The new customer account could not be loaded.');
+        } catch (PDOException $error) {
+            if ((string)$error->getCode() === '23000') {
+                fail(409, 'An account with this email already exists. Sign in instead.');
+            }
+            throw $error;
+        }
+
+        $guestSessionId = session_id();
+        $visitorId = (string)($_SESSION['analytics_visitor_id'] ?? '');
+        set_authenticated_session($user);
+        WebsiteAnalyticsService::associateGuestSession($pdo, (int)$user['id'], $visitorId, $guestSessionId);
+        WebsiteAnalyticsService::recordLogin($pdo, (int)$user['id'], $visitorId);
+        audit(null, 'customer.signup', $email, 'Customer account created with email and password');
+        respond(['user' => public_user(current_user())], 201);
     }
 
     public static function customerLogout(array $ctx): void

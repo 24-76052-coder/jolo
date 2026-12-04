@@ -56,6 +56,7 @@
     logout: () => post("/api/auth/logout", {}),
     forgotPassword: (email) => post("/api/auth/forgot", { email }),
     customerMe: () => get("/api/customer/me"),
+    customerRegister: (payload) => post("/api/customer/register", payload),
     customerLogin: (email, password, remember = false) => post("/api/customer/login", { email, password, remember }),
     customerLogout: () => post("/api/customer/logout", {}),
     updateCustomerProfile: (payload) => patch("/api/customer/profile", payload),

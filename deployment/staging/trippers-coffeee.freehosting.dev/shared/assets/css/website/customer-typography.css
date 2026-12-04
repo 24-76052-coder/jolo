@@ -1,0 +1,483 @@
+/* Trippers Coffee — centralized customer typography system.
+   Loaded after premium.css on customer pages only. Admin and Staff dashboards
+   never load this file. The hero wording, gold italic highlight, background,
+   and structure are intentionally preserved. */
+
+body[data-page] {
+  --font-heading: "Cormorant Garamond", Georgia, serif;
+  --font-body: "DM Sans", Arial, sans-serif;
+  --font-button: "Manrope", Arial, sans-serif;
+
+  --font-size-small: 13px;
+  --font-size-label: 14px;
+  --font-size-nav: 15px;
+  --font-size-body: 17px;
+  --font-size-button: 15px;
+  --font-size-product: 22px;
+  --font-size-section: clamp(36px, 3.6vw, 48px);
+  --font-size-page: clamp(44px, 4.4vw, 60px);
+  --font-size-hero: clamp(64px, 6vw, 88px);
+
+  --tc-bg: #160E09;
+  --tc-surface: #26170F;
+  --tc-card: #26170F;
+  --tc-elevated: #342218;
+  --tc-gold: #E5A923;
+  --tc-gold-hover: #F0BC48;
+  --tc-text: #F4EBDD;
+  --tc-secondary: #C6B8A4;
+  --tc-muted: #C6B8A4;
+  --tc-border: rgba(229, 169, 35, .22);
+
+  --text-primary: #F4EBDD;
+  --text-secondary: #C6B8A4;
+  --text-muted: #C6B8A4;
+  --text-accent: #E5A923;
+  --text-accent-hover: #F0BC48;
+
+  --leading-body: 1.7;
+  --leading-heading: 1.06;
+
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  line-height: var(--leading-body);
+  letter-spacing: .005em;
+  color: var(--text-primary);
+}
+
+body[data-page] :is(button, .button, .auth-submit, .place-order, .buy-now, .button-buy, .add-product, .favorite-add, .cart-button, .site-header .nav-link, .site-header .auth-link, .site-header .store-link, .customer-profile-toggle) {
+  font-family: var(--font-button);
+}
+
+body[data-page] p,
+body[data-page] li {
+  line-height: var(--leading-body);
+}
+
+body[data-page] :is(h1, h2, h3, h4) {
+  margin-top: 0;
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  line-height: var(--leading-heading);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+body[data-page] h1 { font-size: var(--font-size-page); }
+body[data-page] h2 { font-size: var(--font-size-section); }
+body[data-page] h3 { font-size: clamp(22px, 2vw, 28px); }
+body[data-page] h4 { font-size: 18px; }
+
+body[data-page] :is(h1, h2, h3, h4) em {
+  color: var(--text-accent-hover);
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* Editorial section and page headings */
+body[data-page] .section-heading h1,
+body[data-page] .section-heading h2 {
+  font-size: var(--font-size-section);
+  line-height: 1.04;
+}
+
+body[data-page] .section-heading > p:last-child {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  line-height: 1.8;
+}
+
+body[data-page] .section-kicker {
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  letter-spacing: .18em;
+}
+
+body[data-page] :is(.checkout-form-column, .success-card, .account-heading, .legal-content) h1 {
+  font-size: var(--font-size-page);
+  line-height: 1;
+}
+
+/* Hero identity is preserved: exact copy, gold italic Favorite, local backg.png. */
+body[data-page="storefront"] .hero-content h1,
+body[data-page="storefront"] #hero-title {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-hero);
+  line-height: .94;
+  letter-spacing: -.05em;
+}
+
+body[data-page="storefront"] .hero-content h1 em,
+body[data-page="storefront"] #hero-title em {
+  color: var(--text-accent-hover);
+  font-style: italic;
+  font-weight: 500;
+}
+
+body[data-page="storefront"] .hero-copy {
+  max-width: 620px;
+  color: var(--text-secondary);
+  font-size: clamp(15px, 1.4vw, 17px);
+  line-height: 1.75;
+}
+
+body[data-page="storefront"] .hero-pill {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .2em;
+}
+
+/* Navigation */
+body[data-page] .site-header .main-nav .nav-link,
+body[data-page] .site-header .auth-link,
+body[data-page] .site-header .store-link,
+body[data-page] .customer-profile-toggle {
+  font-family: var(--font-body);
+  font-size: var(--font-size-nav);
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+body[data-page] .site-header .main-nav .nav-link.active {
+  color: var(--text-accent-hover);
+  font-weight: 800;
+}
+
+/* Buttons and actions */
+body[data-page] :is(.button, .auth-submit, .place-order, .buy-now, .button-buy, .add-product, .favorite-add, .cart-button) {
+  font-family: var(--font-button);
+  font-size: var(--font-size-button);
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+body[data-page] .text-link {
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+/* Forms */
+body[data-page] label,
+body[data-page] .auth-field > span,
+body[data-page] .contact-form label,
+body[data-page] .checkout-form-column legend {
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+
+body[data-page] input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),
+body[data-page] select,
+body[data-page] textarea,
+body[data-page] .auth-control {
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+body[data-page] input::placeholder,
+body[data-page] textarea::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* Product cards and menu */
+body[data-page] :is(.product-body, .favorite-body, .combo-body) h3 {
+  font-size: var(--font-size-product);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+body[data-page] :is(.product-description, .favorite-body p, .combo-description, .product-card p) {
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+body[data-page] .product-category,
+body[data-page] .product-badge,
+body[data-page] .availability,
+body[data-page] .product-details-link {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+body[data-page] :is(.product-price, .favorite-price) {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* Cart, checkout, account and success */
+body[data-page] :is(.cart-item-copy h3, .summary-item-copy h3, .order-card h3) {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+body[data-page] :is(.cart-item-copy small, .summary-item-copy small, .cart-count-meta, .summary-meta, .account-help) {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+body[data-page] .checkout-form-column legend {
+  color: var(--text-accent);
+  text-transform: uppercase;
+}
+
+body[data-page] .order-reference strong {
+  color: var(--text-accent-hover);
+  font-size: 18px;
+}
+
+body[data-page="success"] .success-items li small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+body[data-page="success"] .success-details .success-items li span {
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+/* Auth pages */
+body[data-page] .auth-card-kicker,
+body[data-page] .checkout-kicker {
+  color: var(--text-accent);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+body[data-page] .auth-card h2 {
+  font-size: clamp(34px, 4vw, 44px);
+}
+
+body[data-page] .auth-intro {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  line-height: 1.7;
+}
+
+body[data-page] .auth-footer-note {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+body[data-page] .auth-terms {
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+body[data-page] .auth-terms a {
+  color: var(--text-accent-hover);
+  font-weight: 700;
+}
+
+/* Customer auth: centered espresso card over the coffee-shop background.
+   Shared by login, registration, and password help so every
+   auth card has the same width, padding, alignment, and overlay. */
+body.auth-centered .auth-shell-customer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: center;
+  padding: 18px;
+  background:
+    linear-gradient(155deg, rgba(22, 15, 11, .93), rgba(32, 21, 15, .82) 55%, rgba(22, 15, 11, .95)),
+    url("../../images/backg.png") center / cover no-repeat,
+    var(--tc-bg);
+}
+
+/* shell.js injects these around every data-shell page. On auth pages the
+   header overlays the background and the footer would only add scroll. */
+body.auth-centered .site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1001;
+}
+
+body.auth-centered .site-footer {
+  display: none;
+}
+
+body.auth-centered .auth-shell-customer .auth-panel {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+body.auth-centered .auth-card-customer {
+  width: min(100%, 460px);
+  max-height: calc(100vh - var(--header-height) * 2 - 4px);
+  max-height: calc(100svh - var(--header-height) * 2 - 4px);
+  overflow-y: auto;
+  padding: clamp(22px, 2.6vw, 30px);
+  text-align: center;
+}
+
+body.auth-centered .auth-card-customer .auth-card-logo {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 10px;
+}
+
+body.auth-centered .auth-card-kicker { margin-bottom: 5px; }
+body.auth-centered .auth-card h2 { margin-bottom: 7px; }
+body.auth-centered .auth-card-customer .auth-intro { margin-bottom: 12px; }
+body.auth-centered .auth-form { gap: 8px; }
+body.auth-centered .auth-control { min-height: 44px; }
+body.auth-centered .auth-divider { margin: 12px 0 10px; }
+body.auth-centered .auth-switch { margin-bottom: 0; }
+
+/* Contact and footer */
+body[data-page] .contact-details p,
+body[data-page] .contact-details a,
+body[data-page] .footer-brand > p,
+body[data-page] .footer-email {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+body[data-page] .contact-form label {
+  font-size: 14px;
+  letter-spacing: .1em;
+}
+
+body[data-page] .footer-column h2 {
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  line-height: 1.4;
+}
+
+body[data-page] .footer-column a {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+body[data-page] .footer-bottom {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Tablet */
+@media (max-width: 991.98px) {
+  body[data-page] {
+    --font-size-page: clamp(38px, 5vw, 52px);
+    --font-size-section: clamp(32px, 4vw, 40px);
+    --font-size-hero: clamp(52px, 8vw, 72px);
+  }
+
+  body[data-page] .section-heading {
+    margin-bottom: 34px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 575.98px) {
+  body[data-page] {
+    --font-size-small: 13px;
+    --font-size-label: 14px;
+    --font-size-body: 16px;
+    --font-size-button: 15px;
+    --font-size-product: 21px;
+    --font-size-page: clamp(40px, 9vw, 50px);
+    --font-size-section: clamp(32px, 7vw, 40px);
+    --font-size-hero: clamp(42px, 11vw, 58px);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  body[data-page] :is(h1, h2, h3, h4) {
+    letter-spacing: -.018em;
+  }
+
+  body[data-page] .auth-card-customer {
+    padding: 26px 20px;
+  }
+
+}
+
+/* Readable type floor for every customer-facing page. */
+body[data-page] {
+  --font-size-small: 13px;
+  --font-size-label: 14px;
+  --font-size-nav: 15px;
+  --font-size-body: 17px;
+  --font-size-button: 15px;
+  --font-size-product: 22px;
+  --tc-secondary: #C6B8A4;
+  --tc-muted: #C6B8A4;
+  --text-secondary: #C6B8A4;
+  --text-muted: #C6B8A4;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+body[data-page] p:not(.product-category):not(.product-size):not(.section-kicker),
+body[data-page] li,
+body[data-page] dd,
+body[data-page] dt {
+  font-size: max(16px, 1em);
+  line-height: 1.7;
+}
+
+body[data-page] :is(label, legend, .auth-field > span, .contact-form label, .checkout-form-column label, .menu-sort) {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+body[data-page] :is(input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]), select, textarea, .auth-control) {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+body[data-page] :is(button, .button, .auth-submit, .place-order, .buy-now, .button-buy, .add-product, .favorite-add, .cart-button, .auth-link, .product-details-link, .text-link) {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+body[data-page] :is(.product-category, .product-badge, .availability, .product-size, .product-details-link, .section-kicker, .hero-pill, .auth-card-kicker, .checkout-kicker, .footer-column h2, .secure-label) {
+  font-size: 13px;
+}
+
+body[data-page] :is(.product-description, .favorite-body p, .combo-description, .auth-intro, .success-intro, .contact-details p, .contact-details a, .footer-brand > p, .footer-email, .footer-column a, .footer-bottom) {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+body[data-page] :is(.product-body h3, .favorite-body h3, .combo-body h3, .cart-item-copy h3, .summary-item-copy h3, .order-card h3) {
+  font-size: clamp(22px, 1.8vw, 26px);
+  line-height: 1.2;
+}
+
+body[data-page] :is(.cart-item-copy small, .summary-item-copy small, .cart-count-meta, .summary-meta, .account-help, .auth-footer-note, .auth-terms, .success-items li small) {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+@media (max-width: 575.98px) {
+  body[data-page] { --font-size-body: 16px; font-size: 16px; }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- Trippers Coffee - Admin Transactions module. Access is enforced by admin/_guard.php. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<base href="../../"><script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^\/]*$/,"");document.querySelector("base").href=(location.protocol==="file:"?"../../":(b||"")+"/");})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="shared/assets/images/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <meta name="description" content="Review completed and cancelled Trippers Coffee transactions.">
+  <title>Transactions · Trippers Coffee Admin</title>
+  <link rel="stylesheet" href="shared/assets/css/admin/admin.css">
+  <link rel="stylesheet" href="shared/assets/css/theme.css">
+  <link rel="stylesheet" href="shared/assets/css/manage.css?v=payments-orders-20261204">
+  <link rel="stylesheet" href="shared/assets/css/appearance.css?v=appearance-apply-theme-20261127">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
+<script src="shared/assets/js/theme.js" defer></script>
+  <script src="shared/assets/js/constants.js" defer></script>
+    <script src="shared/assets/js/api.js" defer></script>
+  <script src="shared/assets/js/data-store.js" defer></script>
+  <script src="shared/assets/js/auth.js" defer></script>
+  <script src="shared/assets/js/ui.js?v=receipt-contact-logo-20261203a" defer></script>
+  <script src="shared/assets/js/shell.js?v=admin-shell-20261204" defer></script>
+  <script src="shared/assets/js/page.js" defer></script>
+  <script src="shared/assets/js/admin/common.js?v=order-history-payment-20261204" defer></script>
+  <script src="shared/assets/js/appearance.js?v=appearance-apply-theme-20261127c" defer></script>
+  <script src="shared/assets/js/admin/transactions.js?v=receipt-contact-logo-20261203a" defer></script>
+  <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-dashboard-final-20261202">
+  <link rel="stylesheet" href="shared/assets/css/workspace-refresh.css?v=workspace-20261203d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/assets/css/admin/admin-consistency.css?v=admin-consistency-20261204b">
+</head>
+<body class="admin-dashboard-page" data-page="admin-transactions">
+  <aside class="admin-sidebar" data-shell-sidebar></aside>
+  <div class="admin-sidebar-backdrop" id="admin-sidebar-backdrop" hidden></div>
+  <div class="admin-workspace">
+    <header class="admin-topbar" data-shell-topbar></header>
+    <main class="admin-main">
+      <div class="admin-page-heading">
+        <div>
+          <p class="admin-kicker">SALES &amp; CUSTOMERS</p>
+          <h1>Transactions, <em>all accounted for.</em></h1>
+          <p>Completed and cancelled orders with their payment and status history.</p>
+        </div>
+        <button class="admin-outline-button" id="export-transactions" type="button"><i class="bi bi-download" aria-hidden="true"></i> Export CSV</button>
+      </div>
+
+      <div class="manage-grid stats" id="transaction-summary" style="margin-bottom:18px"></div>
+
+      <section class="manage-card padded">
+        <div class="manage-toolbar">
+          <nav class="manage-tabs" id="transaction-status-tabs" aria-label="Filter transactions by status">
+            <button class="manage-tab active" type="button" data-group="all" aria-pressed="true">All records</button>
+            <button class="manage-tab" type="button" data-group="completed" aria-pressed="false">Completed</button>
+            <button class="manage-tab" type="button" data-group="cancelled" aria-pressed="false">Cancelled</button>
+            <button class="manage-tab" type="button" data-group="active" aria-pressed="false">In progress</button>
+          </nav>
+          <select id="transaction-status" class="form-select manage-select" aria-label="Filter by order status"><option value="all">All statuses</option></select>
+          <select id="transaction-method" class="form-select manage-select" aria-label="Filter by payment method"><option value="all">All methods</option></select>
+          <select id="transaction-staff" class="form-select manage-select" aria-label="Filter by staff"><option value="all">All staff</option></select>
+          <label class="admin-search"><span aria-hidden="true"><i class="bi bi-search" aria-hidden="true"></i></span><input id="transaction-search" type="search" placeholder="Search transactions..." autocomplete="off"></label>
+          <label class="manage-field"><span>From</span><input id="transaction-from" class="form-control manage-input" type="date" aria-label="Transactions from date"></label>
+          <label class="manage-field"><span>To</span><input id="transaction-to" class="form-control manage-input" type="date" aria-label="Transactions to date"></label>
+          <button class="btn manage-button ghost small" id="transaction-clear" type="button">Clear filters</button>
+        </div>
+        <div class="table-responsive manage-table-wrap"><table class="align-middle table-hover table manage-table"><thead><tr><th>Order</th><th>Customer</th><th>Staff</th><th>Channel</th><th>Method</th><th>Status</th><th>Total</th><th>Date</th><th class="cell-right">Actions</th></tr></thead><tbody id="transaction-rows"></tbody></table></div>
+        <div class="admin-table-footer" id="transaction-count"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="manage-modal" id="transaction-detail-modal" role="dialog" aria-modal="true" aria-labelledby="transaction-detail-title" aria-hidden="true">
+    <div class="manage-modal-card">
+      <div class="manage-modal-head"><h2 id="transaction-detail-title">Transaction details</h2><button class="manage-modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
+      <div class="manage-modal-body" id="transaction-detail-body"></div>
+      <div class="manage-modal-foot"><button class="btn manage-button secondary" type="button" id="print-receipt">Print receipt</button><button class="btn manage-button primary" type="button" data-modal-close>Done</button></div>
+    </div>
+  </div>
+</body>
+</html>

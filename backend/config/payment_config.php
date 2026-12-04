@@ -13,7 +13,7 @@ if (!is_array($secrets)) $secrets = [];
 
 function trippers_payment_env(string $name, array $secrets, string $key): string
 {
-    $value = (string)(getenv($name) ?: '');
+    $value = (string)(trippers_env($name) ?: '');
     if ($value === '' && isset($secrets[$key])) $value = (string)$secrets[$key];
     return trim($value);
 }
@@ -22,7 +22,7 @@ $secretKey = trippers_payment_env('PAYMONGO_SECRET_KEY', $secrets, 'secretKey');
 $webhookSecret = trippers_payment_env('PAYMONGO_WEBHOOK_SECRET', $secrets, 'webhookSecret');
 $livemodeRaw = strtolower(trippers_payment_env('PAYMONGO_LIVEMODE', $secrets, 'livemode'));
 $livemode = in_array($livemodeRaw, ['1', 'true', 'yes', 'live'], true);
-$methodValue = getenv('PAYMONGO_PAYMENT_METHODS');
+$methodValue = trippers_env('PAYMONGO_PAYMENT_METHODS');
 if ($methodValue === false || trim((string)$methodValue) === '') {
     $methodValue = $secrets['paymentMethods'] ?? ['gcash'];
 }

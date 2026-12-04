@@ -24,10 +24,6 @@
       { key: "payments", label: "Payments", icon: "credit-card", href: route("/admin/payments/") },
       { key: "transactions", label: "Sales history", icon: "arrow-left-right", href: route("/admin/transactions/") }
     ] },
-    { label: "Staff management", items: [
-      { key: "staff", label: "Staff records", icon: "person-badge", href: route("/admin/staff/") },
-      { key: "attendance", label: "Attendance", icon: "calendar-check", href: route("/admin/attendance/") }
-    ] },
     { label: "Analytics", items: [
       { key: "reports", label: "Reports & Analytics", icon: "graph-up-arrow", href: route("/admin/reports/") },
       { key: "activity-logs", label: "Activity history", icon: "clock-history", href: route("/admin/activity-logs/") }
@@ -48,8 +44,6 @@
     customers: "Sales & customers",
     payments: "Sales & customers",
     transactions: "Sales & customers",
-    staff: "Staff management",
-    attendance: "Staff management",
     reports: "Analytics",
     "activity-logs": "Analytics",
     settings: "System"

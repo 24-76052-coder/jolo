@@ -6,3 +6,11 @@ vendor/
 database/backups/
 .DS_Store
 Thumbs.db
+
+# Keep local database exports, session files, and generated deployment bundles private.
+trippers_coffee_db.sql
+**/backend/data/sessions/
+deployment/packages/
+deployment/**/database/create_admin_infinityfree.sql
+database/update_product_images_localhost.sql
+tmp/

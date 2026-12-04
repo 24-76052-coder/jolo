@@ -1,0 +1,157 @@
+/* Premium About Us presentation; scoped to the homepage About section only. */
+body[data-view="home"] #about .about-layout {
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+  gap: clamp(36px, 5.2vw, 76px);
+}
+
+body[data-view="home"] #about .about-visual {
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid rgba(229, 165, 38, .72);
+  border-radius: 16px;
+  background: #1b120d;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, .28), 0 0 0 5px rgba(229, 165, 38, .045);
+  isolation: isolate;
+}
+
+body[data-view="home"] #about .about-visual-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+  transition: transform .65s cubic-bezier(.2, .7, .2, 1);
+}
+
+body[data-view="home"] #about .about-visual::after {
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(22, 15, 11, .02) 42%, rgba(22, 15, 11, .78) 100%);
+  pointer-events: none;
+}
+
+body[data-view="home"] #about .about-visual:hover .about-visual-image {
+  transform: scale(1.035);
+}
+
+body[data-view="home"] #about .about-visual-caption {
+  z-index: 2;
+  right: clamp(20px, 3vw, 34px);
+  bottom: clamp(20px, 3vw, 32px);
+  left: clamp(20px, 3vw, 34px);
+}
+
+body[data-view="home"] #about .about-visual-caption span {
+  font-size: 11px;
+}
+
+body[data-view="home"] #about .about-visual-caption strong {
+  max-width: 560px;
+  font-size: clamp(27px, 3vw, 38px);
+  line-height: 1.08;
+}
+
+body[data-view="home"] #about .about-visual-caption em,
+body[data-view="home"] #about .about-copy h2 em {
+  color: var(--tc-gold-hover);
+  font-style: italic;
+  font-weight: 500;
+}
+
+body[data-view="home"] #about .about-copy .section-kicker {
+  margin-bottom: 16px;
+}
+
+body[data-view="home"] #about .about-copy h2 {
+  margin-bottom: 20px;
+  font-size: clamp(42px, 4.2vw, 62px);
+  line-height: 1.02;
+}
+
+body[data-view="home"] #about .about-description {
+  max-width: 560px;
+  margin: 0;
+  color: #ddcfbd;
+  font-size: clamp(16px, 1.15vw, 18px);
+  line-height: 1.8;
+}
+
+body[data-view="home"] #about .about-values {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+}
+
+body[data-view="home"] #about .about-value {
+  display: flex;
+  min-width: 0;
+  min-height: 142px;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 19px 16px;
+  border: 1px solid rgba(229, 165, 38, .28);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(66, 42, 27, .78), rgba(35, 22, 15, .94));
+  transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+}
+
+body[data-view="home"] #about .about-value:hover {
+  border-color: rgba(229, 165, 38, .68);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .2);
+  transform: translateY(-3px);
+}
+
+body[data-view="home"] #about .about-value-icon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(229, 165, 38, .4);
+  border-radius: 50%;
+  color: var(--tc-gold-hover);
+  background: rgba(229, 165, 38, .09);
+  font-size: 19px;
+}
+
+body[data-view="home"] #about .about-value > div { min-width: 0; }
+
+body[data-view="home"] #about .about-value h3 {
+  margin: 1px 0 6px;
+  color: var(--tc-text);
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+body[data-view="home"] #about .about-value p {
+  margin: 0;
+  color: #cbb9a4;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+body[data-view="home"] #about .about-menu-link { margin: 21px 0 0; }
+
+@media (max-width: 991px) {
+  body[data-view="home"] #about .about-layout { grid-template-columns: minmax(0, 1fr); }
+  body[data-view="home"] #about .about-visual { width: min(100%, 760px); justify-self: center; }
+  body[data-view="home"] #about .about-copy { width: min(100%, 760px); justify-self: center; }
+}
+
+@media (max-width: 640px) {
+  body[data-view="home"] #about .about-visual { aspect-ratio: 4 / 3; }
+  body[data-view="home"] #about .about-copy h2 { font-size: clamp(36px, 10vw, 48px); }
+  body[data-view="home"] #about .about-description { font-size: 16px; }
+  body[data-view="home"] #about .about-values { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  body[data-view="home"] #about .about-value { min-height: 0; padding: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-view="home"] #about .about-visual-image,
+  body[data-view="home"] #about .about-value { transition-duration: .01ms; }
+  body[data-view="home"] #about .about-visual:hover .about-visual-image,
+  body[data-view="home"] #about .about-value:hover { transform: none; }
+}

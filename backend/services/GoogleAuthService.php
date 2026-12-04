@@ -15,9 +15,9 @@ final class GoogleAuthService
 
     public static function config(): array
     {
-        $domain = strtolower(trim((string)(getenv('GOOGLE_ALLOWED_DOMAIN') ?: 'gmail.com')));
-        $clientId = trim((string)(getenv('GOOGLE_CLIENT_ID') ?: ''));
-        $clientSecret = trim((string)(getenv('GOOGLE_CLIENT_SECRET') ?: ''));
+        $domain = strtolower(trim((string)(trippers_env('GOOGLE_ALLOWED_DOMAIN') ?: 'gmail.com')));
+        $clientId = trim((string)(trippers_env('GOOGLE_CLIENT_ID') ?: ''));
+        $clientSecret = trim((string)(trippers_env('GOOGLE_CLIENT_SECRET') ?: ''));
         return [
             // Legacy keys used by the current controller.
             'client_id' => $clientId,
@@ -26,7 +26,7 @@ final class GoogleAuthService
             // Verification keys used by the hardened flow.
             'clientId' => $clientId,
             'clientSecret' => $clientSecret,
-            'certUrl' => trim((string)(getenv('GOOGLE_CERT_URL') ?: ''))
+            'certUrl' => trim((string)(trippers_env('GOOGLE_CERT_URL') ?: ''))
                 ?: 'https://www.googleapis.com/oauth2/v3/certs',
             'connectTimeout' => 5,
             'timeout' => 15,

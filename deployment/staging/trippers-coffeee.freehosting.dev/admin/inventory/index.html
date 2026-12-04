@@ -1,0 +1,86 @@
+<!doctype html>
+<!-- Trippers Coffee - Admin Inventory module. Access is enforced by admin/_guard.php. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<base href="../../"><script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^\/]*$/,"");document.querySelector("base").href=(location.protocol==="file:"?"../../":(b||"")+"/");})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="shared/assets/images/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <meta name="description" content="Monitor and adjust Trippers Coffee stock.">
+  <title>Inventory · Trippers Coffee Admin</title>
+  <link rel="stylesheet" href="shared/assets/css/admin/admin.css">
+  <link rel="stylesheet" href="shared/assets/css/theme.css">
+  <link rel="stylesheet" href="shared/assets/css/manage.css?v=payments-orders-20261204">
+  <link rel="stylesheet" href="shared/assets/css/appearance.css?v=appearance-apply-theme-20261127">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
+<script src="shared/assets/js/theme.js" defer></script>
+  <script src="shared/assets/js/constants.js" defer></script>
+    <script src="shared/assets/js/api.js" defer></script>
+  <script src="shared/assets/js/data-store.js" defer></script>
+  <script src="shared/assets/js/auth.js" defer></script>
+  <script src="shared/assets/js/ui.js" defer></script>
+  <script src="shared/assets/js/shell.js?v=admin-shell-20261204" defer></script>
+  <script src="shared/assets/js/page.js" defer></script>
+  <script src="shared/assets/js/admin/common.js?v=order-history-payment-20261204" defer></script>
+  <script src="shared/assets/js/appearance.js?v=appearance-apply-theme-20261127c" defer></script>
+  <script src="shared/assets/js/admin/inventory.js" defer></script>
+  <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-dashboard-final-20261202">
+  <link rel="stylesheet" href="shared/assets/css/workspace-refresh.css?v=workspace-20261203d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/assets/css/admin/admin-consistency.css?v=admin-consistency-20261204b">
+</head>
+<body class="admin-dashboard-page" data-page="admin-inventory">
+  <aside class="admin-sidebar" data-shell-sidebar></aside>
+  <div class="admin-sidebar-backdrop" id="admin-sidebar-backdrop" hidden></div>
+  <div class="admin-workspace">
+    <header class="admin-topbar" data-shell-topbar></header>
+    <main class="admin-main">
+      <div class="admin-page-heading">
+        <div>
+          <p class="admin-kicker">STOCK CONTROL</p>
+          <h1>Keep the shelves <em>ready.</em></h1>
+          <p>Track every product, adjust quantities, and review incoming and outgoing stock.</p>
+        </div>
+        <button class="admin-gold-button" id="export-stock" type="button">Export stock CSV</button>
+      </div>
+
+      <div class="manage-grid stats" id="inventory-summary" style="margin-bottom:18px"></div>
+
+      <section class="admin-dashboard-card admin-table-card" style="margin-bottom:18px">
+        <div class="admin-toolbar">
+          <div><p class="admin-kicker" style="margin:0">CURRENT STOCK</p><strong style="color:var(--admin-cream)">All products</strong></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <select id="stock-filter" class="form-select manage-select"><option value="all">All items</option><option value="low">Low stock</option><option value="out">Out of stock</option></select>
+            <label class="admin-search"><span aria-hidden="true"><i class="bi bi-search" aria-hidden="true"></i></span><input id="stock-search" type="search" placeholder="Search stock..." autocomplete="off"></label>
+          </div>
+        </div>
+        <div class="table-responsive manage-table-wrap"><table class="align-middle table-hover table manage-table"><thead><tr><th>Product</th><th>Category</th><th>In stock</th><th>Threshold</th><th>Status</th><th class="cell-right">Actions</th></tr></thead><tbody id="stock-rows"></tbody></table></div>
+      </section>
+
+      <section class="admin-dashboard-card admin-table-card">
+        <div class="admin-toolbar"><div><p class="admin-kicker" style="margin:0">MOVEMENT LOG</p><strong style="color:var(--admin-cream)">Inventory history</strong></div><button class="admin-outline-button" id="export-history" type="button">Export CSV</button></div>
+        <div class="table-responsive manage-table-wrap"><table class="align-middle table-hover table manage-table"><thead><tr><th>When</th><th>Product</th><th>Type</th><th>Quantity</th><th>Reason</th><th>Employee</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="manage-modal" id="adjust-modal" role="dialog" aria-modal="true" aria-labelledby="adjust-title" aria-hidden="true">
+    <div class="manage-modal-card">
+      <div class="manage-modal-head"><h2 id="adjust-title">Adjust stock</h2><button class="manage-modal-close" type="button" data-adjust-close aria-label="Close">×</button></div>
+      <form id="adjust-form" class="manage-modal-body manage-form">
+        <p class="manage-hint" id="adjust-product"></p>
+        <div class="manage-form-row">
+          <div class="manage-field"><label for="adjust-type">Movement</label><select class="form-select manage-select" id="adjust-type"><option value="in">Stock in</option><option value="out">Stock out</option><option value="set">Set quantity</option></select></div>
+          <div class="manage-field"><label for="adjust-quantity">Quantity</label><input class="form-control manage-input" id="adjust-quantity" type="number" min="1" step="1" value="1" required></div>
+        </div>
+        <div class="manage-field"><label for="adjust-reason">Reason</label><input class="form-control manage-input" id="adjust-reason" maxlength="120" placeholder="Delivery, spoilage, count correction..."></div>
+        <div class="manage-modal-foot"><button class="btn manage-button secondary" type="button" data-adjust-close>Cancel</button><button class="btn manage-button primary" type="submit">Apply adjustment</button></div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

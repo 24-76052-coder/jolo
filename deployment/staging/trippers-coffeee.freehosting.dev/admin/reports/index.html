@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- Trippers Coffee - Admin Reports Center module. Access is enforced by admin/_guard.php. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="../../"><script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^\/]*$/,'');document.querySelector('base').href=(location.protocol==='file:'?'../../':(b||'')+'/');})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="shared/assets/images/favicon.ico" sizes="any">
+  <meta name="description" content="Business reports and website analytics for Trippers Coffee.">
+  <title>Reports · Trippers Coffee Admin</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="shared/assets/css/admin/admin.css"><link rel="stylesheet" href="shared/assets/css/theme.css"><link rel="stylesheet" href="shared/assets/css/manage.css?v=payments-orders-20261204"><link rel="stylesheet" href="shared/assets/css/appearance.css?v=appearance-apply-theme-20261127"><link rel="stylesheet" href="shared/assets/css/admin/reports.css?v=reports-clear-20261203a">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
+  <script src="shared/assets/js/theme.js" defer></script><script src="shared/assets/js/constants.js" defer></script><script src="shared/assets/js/api.js?v=finance-api-20261128" defer></script><script src="shared/assets/js/data-store.js" defer></script><script src="shared/assets/js/auth.js" defer></script><script src="shared/assets/js/ui.js" defer></script><script src="shared/assets/js/shell.js?v=admin-shell-20261204" defer></script><script src="shared/assets/js/page.js" defer></script><script src="shared/assets/js/admin/common.js?v=order-history-payment-20261204" defer></script><script src="shared/assets/js/appearance.js?v=appearance-apply-theme-20261127c" defer></script><script src="shared/assets/js/admin/reports.js?v=reports-clear-20261203a" defer></script>
+  <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-dashboard-final-20261202">
+  <script src="shared/assets/js/admin/financial-reports.js?v=reports-clear-20261203a" defer></script>
+  <link rel="stylesheet" href="shared/assets/css/admin/finance-reports.css?v=reports-clear-20261203a">
+  <link rel="stylesheet" href="shared/assets/css/workspace-refresh.css?v=reports-clear-20261203a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/assets/css/admin/admin-consistency.css?v=admin-consistency-20261204b">
+</head>
+<body class="admin-dashboard-page" data-page="admin-reports">
+  <aside class="admin-sidebar" data-shell-sidebar></aside><div class="admin-sidebar-backdrop" id="admin-sidebar-backdrop" hidden></div>
+  <div class="admin-workspace"><header class="admin-topbar" data-shell-topbar></header>
+    <main class="admin-main reports-center">
+      <div class="admin-page-heading reports-heading"><div><p class="admin-kicker">BUSINESS INSIGHTS</p><h1>Reports <em>&amp; Analytics</em></h1><p>Review your finances, store activity, and sales outlook using your recorded data.</p></div>
+        <div class="manage-actions"><button class="admin-outline-button" id="print-report" type="button" disabled><i class="bi bi-printer"></i> Print activity report</button><button class="admin-gold-button" id="export-report" type="button" disabled><i class="bi bi-download"></i> Export activity CSV</button></div>
+      </div>
+
+      <section class="finance-workspace" aria-labelledby="finance-title">
+        <div class="finance-heading"><div><p class="admin-kicker">FINANCIAL PERFORMANCE</p><h2 id="finance-title">Income and recorded expenses</h2><p>Choose a period to update the totals. The chart shows the latest 12 months. Product costs may not be included in recorded expenses.</p></div>
+          <div class="finance-period"><label for="finance-range">Report period</label><select id="finance-range" class="form-select manage-select"><option value="today">Today</option><option value="week">This week</option><option value="month" selected>This month</option><option value="year">This year</option><option value="custom">Custom dates</option></select></div>
+        </div>
+        <div class="finance-custom-range" id="finance-custom-range" hidden><label>From<input type="date" id="finance-from" class="form-control manage-input"></label><label>To<input type="date" id="finance-to" class="form-control manage-input"></label><button class="btn manage-button primary" id="finance-apply" type="button">Apply dates</button></div>
+        <div class="finance-kpis" id="finance-kpis" aria-live="polite"></div>
+        <nav class="finance-tabs" aria-label="Financial reports">
+          <button type="button" data-finance-tab="overview" class="active" aria-selected="true">Overview</button>
+          <button type="button" data-finance-tab="income" aria-selected="false">Income</button>
+          <button type="button" data-finance-tab="expenses" aria-selected="false">Expenses</button>
+        </nav>
+        <section class="finance-tab-panel" data-finance-panel="overview">
+          <div class="finance-report-grid">
+            <article class="manage-card padded finance-chart-card"><div class="finance-card-heading"><div><p class="admin-kicker">LATEST 12 MONTHS</p><h3>Income and expenses by month</h3><p class="finance-card-help">Hover a bar for its exact amount. Values on the left show pesos.</p></div></div><div id="finance-monthly-chart" class="finance-monthly-chart"></div><div class="table-responsive finance-pl-table"><table class="table manage-table"><thead><tr><th>Month</th><th class="cell-right">Income</th><th class="cell-right">Expenses</th><th class="cell-right">After expenses</th></tr></thead><tbody id="finance-monthly-pl"></tbody></table></div></article>
+            <article class="manage-card padded"><div class="finance-card-heading"><div><p class="admin-kicker">SPENDING</p><h3>Expense categories</h3></div></div><div id="finance-category-breakdown" class="finance-breakdown"></div></article>
+          </div>
+        </section>
+        <section class="finance-tab-panel" data-finance-panel="income" hidden>
+          <div class="finance-period-cards" id="finance-period-cards"></div>
+          <article class="manage-card padded"><div class="finance-card-heading"><div><p class="admin-kicker">PAYMENTS</p><h3>Income by payment method</h3></div></div><div id="finance-payment-breakdown" class="finance-breakdown"></div></article>
+        </section>
+        <section class="finance-tab-panel" data-finance-panel="expenses" hidden>
+          <div class="finance-expense-summary" id="finance-expense-summary"></div>
+          <article class="manage-card padded">
+            <div class="finance-expense-toolbar"><div><p class="admin-kicker">EXPENSE REGISTER</p><h3>Business expenses</h3></div><button type="button" class="admin-gold-button" id="expense-add"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add expense</button></div>
+            <div class="finance-expense-filters"><label>Category<select id="expense-category-filter" class="form-select manage-select"><option value="">All categories</option><option value="electricity">Kuryente (Electricity)</option><option value="rent">Rent (Upa)</option><option value="water">Tubig (Water)</option><option value="internet">Internet</option><option value="supplies">Supplies</option><option value="maintenance">Maintenance</option><option value="other">Other Expenses</option></select></label><button type="button" class="btn manage-button ghost" id="expense-refresh">Refresh records</button></div>
+            <div class="table-responsive manage-table-wrap"><table class="table table-hover align-middle manage-table"><thead><tr><th>Date</th><th>Category</th><th>Description / Remarks</th><th class="cell-right">Amount</th><th>Recorded by</th><th class="cell-right">Actions</th></tr></thead><tbody id="expense-rows"></tbody></table></div>
+            <p class="finance-list-count" id="expense-count" aria-live="polite"></p>
+          </article>
+        </section>
+      </section>
+      <div class="finance-legacy-heading"><p class="admin-kicker">STORE ACTIVITY</p><h2>Orders, customers, and more</h2><p>These reports use their own date range. Choose a section to see actual store records.</p></div>
+
+      <section class="reports-view-switch" id="reports-view-switch" aria-label="Analytics view">
+        <button type="button" data-view="descriptive" class="active" aria-pressed="true">
+          <span class="reports-view-icon"><i class="bi bi-pie-chart-fill"></i></span>
+          <span class="reports-view-copy"><strong>Shop performance</strong><small>See what happened during the dates you choose.</small></span>
+          <span class="reports-view-badge actual">Actual data</span>
+        </button>
+        <button type="button" data-view="predictive" aria-pressed="false">
+          <span class="reports-view-icon"><i class="bi bi-graph-up-arrow"></i></span>
+          <span class="reports-view-copy"><strong>Sales forecast</strong><small>See an estimate based on your past paid sales.</small></span>
+          <span class="reports-view-badge estimate">Estimated</span>
+        </button>
+      </section>
+
+      <nav class="reports-nav" id="reports-nav" aria-label="Report sections" hidden>
+        <button type="button" id="reports-summary"><i class="bi bi-house"></i> Summary</button>
+        <button type="button" data-report="overview"><i class="bi bi-grid-1x2"></i> Overview</button>
+        <button type="button" data-report="funnel"><i class="bi bi-filter"></i> Conversion funnel</button>
+        <button type="button" data-report="traffic"><i class="bi bi-globe2"></i> Website traffic</button>
+        <button type="button" data-report="sales"><i class="bi bi-graph-up-arrow"></i> Sales</button>
+        <button type="button" data-report="products"><i class="bi bi-cup-hot"></i> Products</button>
+        <button type="button" data-report="customers"><i class="bi bi-people"></i> Customers</button>
+        <button type="button" data-report="orders"><i class="bi bi-receipt"></i> Orders</button>
+        <button type="button" data-report="inventory"><i class="bi bi-box-seam"></i> Inventory</button>
+        <button type="button" data-report="payments"><i class="bi bi-credit-card"></i> Payments</button>
+        <button type="button" data-report="cashier"><i class="bi bi-person-workspace"></i> Staff activity</button>
+        <button type="button" data-report="attendance"><i class="bi bi-clock-history"></i> Attendance</button>
+      </nav>
+
+      <section class="reports-filter manage-card" id="descriptive-filter"><div class="reports-filter-label"><strong id="report-title">Shop summary</strong><span id="report-period">Last 30 days</span></div>
+        <label class="manage-field">Activity date range<select class="form-select manage-select" id="report-range"><option value="today">Today</option><option value="this-week">This week</option><option value="yesterday">Yesterday</option><option value="last7">Last 7 days</option><option value="last30" selected>Last 30 days</option><option value="this-month">This month</option><option value="last-month">Last month</option><option value="this-year">This year</option><option value="custom">Custom dates</option></select></label>
+        <label class="manage-field custom-date" hidden>From<input class="form-control manage-input" type="date" id="report-from"></label><label class="manage-field custom-date" hidden>To<input class="form-control manage-input" type="date" id="report-to"></label>
+        <label class="manage-field orders-filter" hidden>Status<select class="form-select manage-select" id="order-status"><option value="">All statuses</option><option>New</option><option>Confirmed</option><option>Preparing</option><option>Ready for Pickup</option><option>Out for Delivery</option><option>Delivered</option><option>Completed</option><option>Cancelled</option></select></label>
+        <button class="btn manage-button primary" type="button" id="report-apply">Update report</button>
+        <button class="btn manage-button ghost" type="button" id="reports-details-toggle"><i class="bi bi-list"></i> Browse reports</button>
+      </section>
+
+      <section class="reports-filter manage-card" id="predictive-filter" hidden><div class="reports-filter-label"><strong>Forecast period</strong><span id="forecast-period">Next 30 days</span></div>
+        <label class="manage-field">Forecast period<select class="form-select manage-select" id="forecast-range"><option value="7">Next 7 days</option><option value="14">Next 14 days</option><option value="30" selected>Next 30 days</option><option value="90">Next 3 months</option></select></label>
+        <button class="btn manage-button primary" type="button" id="forecast-apply">Apply</button>
+      </section>
+
+      <p class="reports-explain" id="report-explain"></p>
+      <div id="report-content" aria-live="polite"><div class="reports-loading"><span class="spinner-border spinner-border-sm"></span> Loading real store data…</div></div>
+      <p class="reports-rules" id="reports-rules"><i class="bi bi-info-circle"></i> Revenue includes only paid orders marked Delivered or Completed. Visitor counts use a first-party random browser ID; no passwords, payment credentials, or customer contact details are tracked.</p>
+    </main>
+  </div>
+  <div class="manage-modal" id="expense-modal" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title" aria-hidden="true">
+    <div class="manage-modal-card finance-expense-modal"><div class="manage-modal-head"><h2 id="expense-modal-title">Add expense</h2><button class="manage-modal-close" type="button" data-expense-close aria-label="Close">&times;</button></div>
+      <form id="expense-form"><div class="manage-modal-body"><input type="hidden" id="expense-id"><div class="finance-expense-form-grid">
+        <label>Category<select id="expense-category" class="form-select manage-select" required><option value="electricity">Kuryente (Electricity)</option><option value="rent">Rent (Upa)</option><option value="water">Tubig (Water)</option><option value="internet">Internet</option><option value="supplies">Supplies</option><option value="maintenance">Maintenance</option><option value="other">Other Expenses</option></select></label>
+        <label>Amount (PHP)<input id="expense-amount" class="form-control manage-input" type="number" min="0.01" max="9999999999.99" step="0.01" inputmode="decimal" required></label>
+        <label>Expense date<input id="expense-date" class="form-control manage-input" type="date" required></label>
+        <label class="finance-expense-description">Description or remarks<textarea id="expense-description" class="form-control manage-input" rows="3" maxlength="500" required></textarea></label>
+      </div><p class="manage-hint" id="expense-form-error" role="alert" hidden></p></div>
+      <div class="manage-modal-foot"><button class="btn manage-button ghost" type="button" data-expense-close>Cancel</button><button class="btn manage-button primary" id="expense-save" type="submit">Save expense</button></div></form>
+    </div>
+  </div>
+</body>
+</html>

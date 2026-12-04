@@ -1,0 +1,138 @@
+/* Transparent customer login/signup panels with no inner scrolling. */
+body.auth-centered:is([data-page="login"], [data-page="register"]) {
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-shell-customer {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  place-items: center;
+}
+
+body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-shell-customer .auth-panel {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+}
+
+body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-card-customer {
+  margin-inline: auto;
+}
+
+body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-shell-customer {
+  padding: 18px;
+  background:
+    linear-gradient(155deg, rgba(22, 15, 11, .66), rgba(32, 21, 15, .52) 55%, rgba(22, 15, 11, .7)),
+    url("../../images/backg.png") center / cover no-repeat,
+    var(--tc-bg);
+}
+
+body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-card-customer {
+  max-height: none;
+  overflow: visible;
+  border-color: rgba(229, 165, 38, .48);
+  background: rgba(35, 22, 15, .58);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .035);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-card-customer .auth-card-logo {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 7px;
+}
+
+body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-card-kicker { margin-bottom: 4px; }
+body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-card h2 { margin-bottom: 6px; }
+body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-card-customer .auth-intro { margin-bottom: 13px; }
+
+body.auth-centered[data-page="login"] .auth-card-customer {
+  padding: 20px clamp(22px, 4vw, 32px) 22px;
+}
+
+body.auth-centered[data-page="login"] .auth-card h2 { font-size: clamp(32px, 4vw, 40px); }
+body.auth-centered[data-page="login"] .auth-form { gap: 9px; }
+body.auth-centered[data-page="login"] .auth-field { gap: 4px; }
+body.auth-centered[data-page="login"] .auth-control { min-height: 44px; }
+body.auth-centered[data-page="login"] .auth-row { justify-content: flex-end; }
+body.auth-centered[data-page="login"] .auth-submit { min-height: 48px; margin-top: 0; }
+body.auth-centered[data-page="login"] .auth-divider { margin: 12px 0 10px; }
+body.auth-centered[data-page="login"] .auth-google { min-height: 48px; }
+body.auth-centered[data-page="login"] .auth-signup-google { margin-top: 9px; }
+
+body.auth-centered[data-page="register"] .auth-card-customer { padding: 25px clamp(22px, 4vw, 34px); }
+body.auth-centered[data-page="register"] .auth-google { min-height: 50px; }
+
+/* Keep the header call to action gold on both account screens. */
+body.auth-centered:is([data-page="login"], [data-page="register"]) .site-header .nav-order-link {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 10px;
+  border: 1px solid #e5a526 !important;
+  border-radius: 7px;
+  color: #24170d !important;
+  background: #e5a526 !important;
+  font-family: var(--font-button, Arial, sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .025em;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+body.auth-centered:is([data-page="login"], [data-page="register"]) .site-header .nav-order-link:hover,
+body.auth-centered:is([data-page="login"], [data-page="register"]) .site-header .nav-order-link:focus-visible {
+  border-color: #f4bd43 !important;
+  color: #24170d !important;
+  background: #f4bd43 !important;
+}
+
+@media (max-width: 575.98px) {
+  body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-shell-customer {
+    padding: 12px 14px;
+  }
+  body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-card-customer {
+    padding: 18px 18px 20px;
+  }
+}
+
+@media (max-height: 760px) {
+  body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-shell-customer {
+    padding-block: 12px;
+  }
+  body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-card-customer {
+    padding-top: 13px;
+    padding-bottom: 14px;
+  }
+  body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-card-customer .auth-card-logo {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 4px;
+  }
+  body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-card h2 { font-size: 30px; }
+  body.auth-centered:is([data-page="login"], [data-page="register"]) .auth-card-customer .auth-intro { margin-bottom: 8px; }
+  body.auth-centered[data-page="login"] .auth-form { gap: 6px; }
+  body.auth-centered[data-page="login"] .auth-control { min-height: 40px; }
+  body.auth-centered[data-page="login"] .auth-submit,
+  body.auth-centered[data-page="login"] .auth-google { min-height: 42px; }
+  body.auth-centered[data-page="login"] .auth-divider { margin: 8px 0; }
+  body.auth-centered[data-page="login"] .auth-signup-google { margin-top: 6px; }
+  body.auth-centered[data-page="register"] .auth-google { min-height: 44px; }
+  body.auth-centered[data-page="register"] .auth-switch { margin-top: 8px; }
+}

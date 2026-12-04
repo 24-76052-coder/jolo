@@ -58,10 +58,12 @@
 
   const googleNext = customer.safeNext();
   const googleSuffix = googleNext ? `&next=${encodeURIComponent(googleNext)}` : "";
-  [["#google-signin", "login"], ["#google-signup", "signup"]].forEach(([selector, mode]) => {
+  [["#google-signin", "login"]].forEach(([selector, mode]) => {
     const element = document.querySelector(selector);
     if (element) element.href = `api/customer/google/start?mode=${mode}${googleSuffix}`;
   });
+  const registerLink = document.querySelector("#customer-register-link");
+  if (registerLink && googleNext) registerLink.href = `auth/customer-register.html?next=${encodeURIComponent(googleNext)}`;
   const googleStatus = new URLSearchParams(window.location.search).get("google");
   const googleBox = document.querySelector("[data-google-status]");
   const googleMessages = {
@@ -69,7 +71,7 @@
     invalid: "The Google request was invalid. Please try again.",
     denied: "Google sign-in was cancelled. You can try again any time.",
     domain: "Please use your Gmail account to continue.",
-    noaccount: "No customer account matches that Google email. Sign up with Google or contact the store.",
+    noaccount: "No customer account matches that Google email. Create an account with your name, email, and password first.",
     unavailable: "That email belongs to a staff or inactive account. Contact the store for help.",
     error: "Google sign-in is temporarily unavailable. Please try again shortly."
   };
@@ -102,6 +104,29 @@
         redirect();
       } catch (error) {
         setError(form, error.message || "We couldn't log you in. Please try again.");
+        submitButton(form, false);
+      }
+    });
+  }
+
+  if (page === "register") {
+    const form = document.querySelector("#register-form");
+    form?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      setError(form, "");
+      if (!form.checkValidity()) {
+        form.classList.add("was-validated");
+        form.reportValidity();
+        setError(form, "Enter your full name, a valid email, and a password with at least 8 characters, including a letter and a number.");
+        return;
+      }
+      const data = values(form);
+      submitButton(form, true);
+      try {
+        await customer.register({ name: data.name, email: data.email, password: data.password });
+        redirect();
+      } catch (error) {
+        setError(form, error.message || "We couldn't create your account. Please try again.");
         submitButton(form, false);
       }
     });

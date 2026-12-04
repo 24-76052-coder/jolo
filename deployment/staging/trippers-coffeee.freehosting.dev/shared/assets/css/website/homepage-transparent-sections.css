@@ -1,0 +1,6 @@
+/* Let the existing espresso page backdrop show through these homepage sections. */
+body[data-view="home"] #best-sellers,
+body[data-view="home"] #menu,
+body[data-view="home"] #menu .preview-heading {
+  background: transparent;
+}

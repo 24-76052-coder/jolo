@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Trippers Coffee - Customer sign-in form. Staff accounts use auth/login.php instead. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
+  <base href="../">
+  <script>(function(){var p=decodeURIComponent(location.pathname),m=p.match(/^(.*)\/(?:admin|website|auth)(?:\/|$)/),b=m?m[1]:p.replace(/\/[^/]*$/,"");document.querySelector("base").href=(location.protocol==="file:"?"../":(b||"")+"/");})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="shared/assets/images/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <meta name="description" content="Log in to your Trippers Coffee customer account.">
+  <title>Customer Login — Trippers Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/assets/css/theme.css">
+  <link rel="stylesheet" href="shared/assets/css/website/site.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-redesign.css">
+  <link rel="stylesheet" href="shared/assets/css/website/premium.css">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-typography.css?v=menu-background-20261201">
+  <script src="shared/assets/js/constants.js" defer></script>
+    <script src="shared/assets/js/api.js" defer></script>
+  <script src="shared/assets/js/data-store.js" defer></script>
+  <script src="shared/assets/js/ui.js" defer></script>
+  <script src="shared/assets/js/website/shell.js?v=admin-shell-20261204" defer></script>
+  <script src="shared/assets/js/website/customer-auth.js?v=customer-auth-cart-state-20261201" defer></script>
+  <script src="shared/assets/js/website/auth-pages.js?v=login-google-bottom-20261201" defer></script>
+  <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-times-20261128">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-polish.css?v=menu-backg-20261201">
+  <link rel="stylesheet" href="shared/assets/css/website/site-header-theme.css?v=site-header-actions-unified-20261202">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-auth-forms.css?v=customer-auth-actions-unified-20261202">
+</head>
+<body data-shell data-page="login" class="auth-page auth-centered">
+  <main class="auth-shell auth-shell-customer">
+    <section class="auth-panel" aria-labelledby="login-title">
+      <div class="auth-card auth-card-customer">
+        <img class="auth-card-logo" src="shared/assets/images/logo.png" alt="Trippers Coffee">
+        <p class="auth-card-kicker">CUSTOMER LOGIN</p>
+        <h2 id="login-title">Welcome Back!</h2>
+        <p class="auth-intro">Sign in with your email and password, or continue with Google.</p>
+        <p class="auth-alert" data-form-error hidden></p>
+        <p class="auth-alert success" data-form-success hidden></p>
+        <p class="auth-alert" data-google-status hidden></p>
+
+        <form class="auth-form" id="login-form" novalidate>
+          <label class="auth-field" for="login-email"><span>EMAIL ADDRESS</span><input class="form-control auth-control" id="login-email" name="email" type="email" autocomplete="email" placeholder="Enter your email" required></label>
+          <label class="auth-field" for="login-password"><span>PASSWORD</span><span class="password-wrap"><input class="form-control auth-control" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="password-toggle" type="button" data-password-toggle="#login-password" aria-label="Show password"><i class="bi bi-eye" aria-hidden="true"></i></button></span></label>
+          <div class="auth-row"><a class="auth-text-link" href="auth/forgot-password.html">Forgot Password?</a></div>
+          <button class="btn auth-submit" type="submit">LOGIN</button>
+        </form>
+
+        <div class="auth-google-footer">
+          <p class="auth-divider"><span>or continue with</span></p>
+          <a class="btn auth-google" id="google-signin" href="api/customer/google/start?mode=login"><i class="bi bi-google" aria-hidden="true"></i> Continue with Google</a>
+          <p class="auth-signup-google">New here? <a id="google-signup" href="api/customer/google/start?mode=signup">Create an account with Google</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

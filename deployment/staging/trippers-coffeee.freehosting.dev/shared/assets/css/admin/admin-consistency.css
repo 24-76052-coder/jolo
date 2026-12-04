@@ -1,0 +1,139 @@
+/* Shared typography and controls for the Admin workspace and sign-in page. */
+:is(body[data-page^="admin-"], body.admin-signin) {
+  --admin-control-radius: 10px;
+  --admin-control-height: 42px;
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+:is(body[data-page^="admin-"], body.admin-signin) :not(.bi) {
+  font-family: "Montserrat", Arial, sans-serif !important;
+}
+
+:is(body[data-page^="admin-"], body.admin-signin) :is(h1, h2, h3, h4, h5, h6) {
+  font-family: "Montserrat", Arial, sans-serif;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+
+:is(body[data-page^="admin-"], body.admin-signin) h1 { font-size: clamp(28px, 3vw, 36px) !important; font-weight: 700 !important; }
+:is(body[data-page^="admin-"], body.admin-signin) h2 { font-size: 24px !important; font-weight: 700 !important; }
+:is(body[data-page^="admin-"], body.admin-signin) h3 { font-size: 20px !important; font-weight: 700 !important; }
+:is(body[data-page^="admin-"], body.admin-signin) h4 { font-size: 17px !important; font-weight: 650 !important; }
+
+body.admin-dashboard-page .dash-summary-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 12px;
+}
+
+body.admin-dashboard-page .dash-summary-heading h2 {
+  margin: 0;
+  color: var(--text-primary, #f4e6d2);
+  font-size: 20px !important;
+  font-weight: 700 !important;
+}
+
+body.admin-dashboard-page .dash-summary-heading p {
+  margin: 0;
+  color: var(--text-secondary, #c1a68a);
+  font-size: 13px;
+}
+
+:is(body[data-page^="admin-"], body.admin-signin) :is(
+  label, .form-label, .manage-field label, .field-label, .notes-label,
+  .admin-field-label, .pos-customer-fields .form-label, .pos-payment-fields .form-label
+) {
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: 13px !important;
+}
+
+:is(body[data-page^="admin-"], body.admin-signin) :is(
+  .admin-table, .manage-table, table, input, select, textarea, .form-control, .form-select
+) {
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: 14px !important;
+}
+
+:is(body[data-page^="admin-"], body.admin-signin) table :is(th, td) { font-size: 14px !important; }
+
+:is(body[data-page^="admin-"], body.admin-signin) :is(
+  button:not(.pos-product):not(.admin-mobile-toggle), .btn, [role="button"],
+  a.admin-gold-button, a.admin-outline-button, a.admin-text-button,
+  a.manage-button, a.dash-btn, a.button, a.primary-button, .admin-view-site,
+  .admin-gold-button, .admin-outline-button, .admin-text-button,
+  .manage-button, .dash-btn, .button, .primary-button, .button-gold,
+  .button-outline, .admin-product-tabs button, .filter-button, .mode-button,
+  .charge-button, .pos-category, .admin-notification-link
+) {
+  min-height: var(--admin-control-height) !important;
+  padding: 0 16px !important;
+  border-radius: var(--admin-control-radius) !important;
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.2;
+}
+
+/* Tab and filter controls stay compact while sharing the same type and shape. */
+:is(body[data-page^="admin-"], body.admin-signin) :is(
+  [role="tab"], .manage-tab, .category-tab, .pos-category,
+  .admin-product-tabs button, .filter-button, .mode-button,
+  [data-dash-range], .dash-range button
+) {
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+/* Square footprint for icon-only controls, including accessible icon buttons. */
+:is(body[data-page^="admin-"], body.admin-signin) :is(
+  .btn-close, .admin-bell, .admin-sidebar-close, .manage-modal-close,
+  .customer-modal-close, .admin-notification-link, .pos-line-controls button, .pw-toggle
+) {
+  width: var(--admin-control-height) !important;
+  min-width: var(--admin-control-height) !important;
+  height: var(--admin-control-height) !important;
+  padding: 0 !important;
+  border-radius: var(--admin-control-radius) !important;
+}
+
+:is(body[data-page^="admin-"], body.admin-signin) .admin-mobile-toggle {
+  width: var(--admin-control-height) !important;
+  min-width: var(--admin-control-height) !important;
+  height: var(--admin-control-height) !important;
+  min-height: var(--admin-control-height) !important;
+  padding: 0 !important;
+  border-radius: var(--admin-control-radius) !important;
+}
+
+:is(body[data-page^="admin-"], body.admin-signin) :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary-hover, var(--admin-gold-bright, #F0BC48));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb, 221, 165, 45), .2);
+}
+
+:is(body[data-page^="admin-"], body.admin-signin) :is(button, .btn, [role="button"]):disabled,
+:is(body[data-page^="admin-"], body.admin-signin) :is(button, .btn, [role="button"])[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .62;
+}
+
+:is(body[data-page^="admin-"], body.admin-signin) .bi {
+  font-family: "bootstrap-icons" !important;
+  font-style: normal;
+  font-weight: 400;
+}
+
+@media (max-width: 640px) {
+  body.admin-dashboard-page .dash-summary-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+}

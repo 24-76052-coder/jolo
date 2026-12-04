@@ -31,7 +31,7 @@ function app_url(string $path = '/'): string
 /** Absolute URL for provider callbacks and other external consumers. */
 function absolute_app_url(string $path = '/', array $query = []): string
 {
-    $configured = trim((string)(getenv('TRIPPERS_APP_URL') ?: getenv('APP_BASE_URL') ?: ''));
+    $configured = trim((string)(trippers_env('TRIPPERS_APP_URL') ?: trippers_env('APP_BASE_URL') ?: ''));
     if ($configured !== '') {
         $configured = rtrim($configured, '/');
         if (!preg_match('#^https?://[A-Za-z0-9.\-]+(?::\d{1,5})?(?:/[^\s]*)?$#', $configured)) {

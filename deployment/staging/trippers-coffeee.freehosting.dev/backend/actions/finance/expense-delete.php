@@ -1,0 +1,2 @@
+<?php
+FinanceController::deleteExpense($ctx);

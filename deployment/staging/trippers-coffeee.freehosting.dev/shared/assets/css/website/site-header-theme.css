@@ -1,0 +1,193 @@
+/* Consistent espresso and gold navigation across customer-facing pages. */
+body[data-page] .site-header {
+  --tc-bg: #21130c;
+  --tc-border: #4c3324;
+  --tc-text: #f2e8d8;
+  --tc-gold: #e5a526;
+  --tc-gold-hover: #f4bd43;
+  --tc-surface: #382419;
+  --tc-elevated: #493020;
+  --tc-card: #28180f;
+  --header-accent: #e5a526;
+  border-top-color: #e5a526;
+  border-bottom-color: #4c3324;
+  background: #21130c;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .25);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  height: 96px;
+  flex: 0 0 96px;
+}
+
+/* Keep the desktop header the same height on every customer page. */
+body[data-page] .site-header .header-inner.navbar {
+  height: 91px;
+  min-height: 91px;
+}
+
+body[data-page] .site-header .trippers-logo {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+body[data-page] .site-header .trippers-logo-image {
+  display: block;
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+}
+
+/* Keep the header clean; the old scroll meter looked like an extra gold border. */
+body[data-page] .site-header .scroll-progress { display: none !important; }
+
+body[data-page] .site-header .main-nav .nav-link { color: #f2e8d8; }
+body[data-page] .site-header .main-nav .nav-link:hover,
+body[data-page] .site-header .main-nav .nav-link:focus-visible,
+body[data-page] .site-header .main-nav .nav-link.active { color: #f4bd43; }
+body[data-page] .site-header .main-nav .nav-link::after { background: #e5a526; }
+
+body[data-page] .site-header .main-nav .nav-link {
+  box-sizing: border-box;
+  height: 48px;
+  min-height: 48px;
+  font-size: clamp(16px, 1vw, 18px);
+  letter-spacing: .09em;
+}
+
+/* The home page keeps the cart entry point on its menu and product actions. */
+body[data-view="home"] .site-header .header-cart { display: none; }
+
+/* Show the cart only after a customer session is confirmed. */
+body[data-page]:not(.customer-authenticated) .site-header .header-cart {
+  display: none;
+}
+
+body[data-page].customer-authenticated:not([data-view="home"]) .site-header .header-cart {
+  display: inline-flex;
+}
+
+body[data-page] .site-header .navbar-collapse {
+  border-color: #4c3324;
+  background: #21130c;
+}
+
+body[data-page] .site-header .nav-order-link {
+  display: inline-flex;
+  min-width: 0;
+  height: 48px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  border-color: #e5a526;
+  border-radius: 7px;
+  color: #24170d;
+  background: #e5a526;
+  box-shadow: none;
+  font-family: var(--font-button, Arial, sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .025em;
+  line-height: 1.2;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+body[data-page] .site-header .nav-order-link:hover,
+body[data-page] .site-header .nav-order-link:focus-visible {
+  border-color: #f4bd43;
+  color: #24170d;
+  background: #f4bd43;
+  box-shadow: 0 4px 12px rgba(229, 165, 38, .18);
+}
+
+body[data-page] .site-header .header-cart,
+body[data-page] .site-header .theme-toggle,
+body[data-page] .site-header .customer-profile-toggle,
+body[data-page] .site-header .auth-link {
+  border-color: #60432e;
+  color: #f2e8d8;
+  background: #382419;
+}
+
+body[data-page] .site-header .header-cart b,
+body[data-page] .site-header .customer-avatar {
+  color: #24170d;
+  background: #e5a526;
+}
+
+body[data-page] .site-header .auth-link.auth-signup {
+  border-color: #e5a526;
+  color: #24170d;
+  background: #e5a526;
+}
+
+body[data-page] .site-header .header-cart:hover,
+body[data-page] .site-header .theme-toggle:hover,
+body[data-page] .site-header .customer-profile-toggle:hover,
+body[data-page] .site-header .auth-link:hover {
+  border-color: #e5a526;
+  color: #f4bd43;
+  background: #493020;
+}
+
+body[data-page] .site-header .auth-link.auth-signup:hover {
+  color: #24170d;
+  background: #f4bd43;
+}
+
+/* Give every top-bar action the same visual height and center alignment. */
+body[data-page] .site-header .header-actions > :is(
+  .nav-order-link,
+  .header-cart,
+  .theme-toggle,
+  .customer-profile-toggle,
+  .auth-link
+) {
+  box-sizing: border-box;
+  height: 48px;
+  min-height: 48px;
+  align-self: center;
+}
+
+body[data-page] .site-header .mobile-menu-toggle {
+  border-color: #60432e;
+  color: #f4bd43;
+  background: #382419;
+}
+
+body[data-page] .site-header .customer-dropdown {
+  border-color: #60432e;
+  background: #28180f;
+}
+
+body[data-page] .site-header .customer-dropdown .dropdown-item { color: #f2e8d8; }
+body[data-page] .site-header .customer-dropdown .dropdown-item:hover { color: #f4bd43; background: #493020; }
+
+body[data-page] .site-header :is(a, button):focus-visible {
+  outline-color: #f4bd43;
+  box-shadow: 0 0 0 4px rgba(229, 165, 38, .22);
+}
+
+@media (max-width: 1199.98px) {
+  body[data-page] .site-header { height: 77px; flex-basis: 77px; }
+  body[data-page] .site-header .header-inner.navbar { height: 72px; min-height: 72px; }
+}
+
+@media (min-width: 1200px) {
+  body[data-page] .site-header .main-nav { transform: translateX(-36px); }
+}
+
+@media (max-width: 575.98px) {
+  body[data-page] .site-header { height: 69px; flex-basis: 69px; }
+  body[data-page] .site-header .header-inner.navbar { height: 64px; min-height: 64px; }
+  body[data-page] .site-header .trippers-logo-image { width: 50px; height: 50px; }
+}
+
+@media (max-width: 359.98px) {
+  body[data-page] .site-header .trippers-logo-image { width: 46px; height: 46px; }
+}
