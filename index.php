@@ -3,6 +3,6 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/backend/includes/bootstrap.php';
 
-/** Root compatibility route: the administrator sign-in page lives in auth/. */
-header('Location: ' . app_url('auth/login.php') . '?force=1', true, 302);
+/** Send visitors to customer sign-in from the site root. */
+header('Location: ' . app_url('auth/customer-login.html'), true, 302);
 exit;
