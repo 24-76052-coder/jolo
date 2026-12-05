@@ -164,23 +164,9 @@ final class AuthController
 
     public static function customerLogin(array $ctx): void
     {
-        extract($ctx, EXTR_SKIP);
-                require_write();
-                $email=strtolower(trim((string)($input['email'] ?? ''))); $password=(string)($input['password'] ?? '');
-                if ($email==='') fail(422,'Enter your email address.');
-                if ($password==='') fail(422,'Enter your password.');
-                $stmt=$pdo->prepare('SELECT * FROM users WHERE email=? LIMIT 1'); $stmt->execute([$email]); $user=$stmt->fetch();
-                if (!$user) fail(401,'No customer account was found with that email.');
-                if ($user['role']==='cashier') fail(403,'Staff sign-in is no longer available. Contact an administrator for help.');
-                if ($user['role']!=='customer') fail(403,'That email belongs to an administrator account. Use the admin sign-in page.');
-                if (!password_verify($password,(string)$user['password_hash'])) fail(401,'Incorrect password.');
-                if ($user['account_status']!=='active') fail(403,'This account is deactivated. Contact the store.');
-                $guestSessionId=session_id(); $visitorId=(string)($_SESSION['analytics_visitor_id'] ?? '');
-                set_authenticated_session($user);
-                WebsiteAnalyticsService::associateGuestSession($pdo,(int)$user['id'],$visitorId,$guestSessionId);
-                WebsiteAnalyticsService::recordLogin($pdo,(int)$user['id'],$visitorId);
-                remember_session(!empty($input['remember']));
-                $pdo->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$user['id']]); respond(['user'=>public_user(current_user())]);
+        $ctx['input'] = is_array($ctx['input'] ?? null) ? $ctx['input'] : [];
+        $ctx['input']['portal'] = 'shared';
+        self::login($ctx);
     }
 
     public static function googleStart(array $ctx): void
