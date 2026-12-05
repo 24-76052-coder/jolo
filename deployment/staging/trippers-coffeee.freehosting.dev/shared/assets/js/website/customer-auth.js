@@ -20,6 +20,7 @@
       email: user.email,
       contact: user.contact || "",
       role: user.role || "customer",
+      mustChangePassword: Boolean(user.mustChangePassword),
       createdAt: user.createdAt || "",
       avatar: user.avatar || initials(user.name)
     };
@@ -55,6 +56,18 @@
     if (password.length < 8) throw new Error(`${label} must be at least 8 characters.`);
     if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) throw new Error(`${label} must include a letter and a number.`);
     return password;
+  }
+
+  async function register(payload = {}) {
+    const data = payload || {};
+    const name = requireText(data.name, "Full name", 2);
+    if (name.length > 120) throw new Error("Full name must be 120 characters or fewer.");
+    const email = requireEmail(data.email);
+    const password = requirePassword(data.password);
+    const result = await window.TrippersAPI.customerRegister({ name, email, password });
+    activeUser = result.user;
+    mount();
+    return current();
   }
 
   async function login(payload = {}) {
@@ -138,12 +151,12 @@
         <div class="login-prompt-icon"><i class="bi bi-cup-hot" aria-hidden="true"></i></div>
         <p class="section-kicker">Customer account</p>
         <h2 id="login-prompt-title">Welcome to Trippers Coffee!</h2>
-        <p>Please sign in with your Google account to start your order. Browsing the menu is always free.</p>
+        <p>Please sign in to your customer account to start your order. Browsing the menu is always free.</p>
         <div class="login-prompt-actions">
-          <a class="button button-gold full-width" data-prompt-login href="${route("/auth/customer-login.html")}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Sign in with Google</a>
+          <a class="button button-gold full-width" data-prompt-login href="${route("/auth/customer-login.html")}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Sign in</a>
           <button class="login-prompt-continue" type="button" data-bs-dismiss="modal">Continue Browsing</button>
         </div>
-        <p class="login-prompt-note">Customer accounts are provided by the store.</p>
+        <p class="login-prompt-note">Create an account to save your details and track your orders.</p>
       </div>
     </div>`;
     document.body.appendChild(modal);
@@ -234,6 +247,7 @@
     STORAGE: { cart: CART_KEY },
     current,
     ready: restoreSession,
+    register,
     login,
     logout,
     updateProfile,

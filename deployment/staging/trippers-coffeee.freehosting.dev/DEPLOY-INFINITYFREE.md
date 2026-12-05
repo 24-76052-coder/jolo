@@ -28,7 +28,7 @@ Keep `uploads/` writable by PHP so product and profile images can be saved. Do n
 
 ## 4. Sign in
 
-Open the domain. The root page redirects to `/auth/login.php`. Use an administrator account already present in the imported database. The project’s `backend/scripts/create_admin.php` is CLI-only; if no working administrator account is in the export, create one from a trusted PHP CLI environment after configuring `.env`, or contact the project maintainer for account recovery. Do not expose that CLI script as a public web installer.
+Open the domain. The root page opens `/auth/customer-login.html`, the shared sign-in for customers and administrators. Use an administrator account already present in the imported database; successful administrator sign-in opens the dashboard. The project’s `backend/scripts/create_admin.php` is CLI-only; if no working administrator account is in the export, create one from a trusted PHP CLI environment after configuring `.env`, or contact the project maintainer for account recovery. Do not expose that CLI script as a public web installer.
 
 The public storefront is at `/website/`. Google sign-in and PayMongo payments remain optional and need their own provider credentials and callback configuration.
 

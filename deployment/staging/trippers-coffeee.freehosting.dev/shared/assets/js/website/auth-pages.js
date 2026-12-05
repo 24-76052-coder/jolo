@@ -52,9 +52,29 @@
     return next.startsWith("website/") ? next : `website/${next}`;
   }
 
+  const params = new URLSearchParams(window.location.search);
+  function adminDestination() {
+    const raw = params.get("next") || "";
+    if (!raw) return "";
+    let url;
+    try { url = new URL(raw, window.location.href); } catch { return ""; }
+    if (url.origin !== window.location.origin) return "";
+    let path;
+    try { path = decodeURIComponent(url.pathname); } catch { return ""; }
+    const base = decodeURIComponent(String(window.TrippersConfig.route("/"))).replace(/\/+$/, "");
+    if (base && path.startsWith(base)) path = path.slice(base.length);
+    path = path.replace(/^\/+/, "");
+    if (!/^admin\/[A-Za-z0-9_/-]*$/i.test(path)) return "";
+    return window.TrippersConfig.route(`/${path}`) + url.search + url.hash;
+  }
+
+  function adminHome() {
+    window.location.assign(adminDestination() || window.TrippersConfig.route("/admin/dashboard/"));
+  }
+
   function redirect(user) {
     if (user?.role === "admin") {
-      window.location.assign(window.TrippersConfig.route("/admin/dashboard/"));
+      adminHome();
       return;
     }
     window.location.href = destination("index.html");
@@ -62,10 +82,12 @@
 
   const googleNext = customer.safeNext();
   const googleSuffix = googleNext ? `&next=${encodeURIComponent(googleNext)}` : "";
-  [["#google-signin", "login"], ["#google-signup", "signup"]].forEach(([selector, mode]) => {
+  [["#google-signin", "login"]].forEach(([selector, mode]) => {
     const element = document.querySelector(selector);
     if (element) element.href = `api/customer/google/start?mode=${mode}${googleSuffix}`;
   });
+  const registerLink = document.querySelector("#customer-register-link");
+  if (registerLink && googleNext) registerLink.href = `auth/customer-register.html?next=${encodeURIComponent(googleNext)}`;
   const googleStatus = new URLSearchParams(window.location.search).get("google");
   const googleBox = document.querySelector("[data-google-status]");
   const googleMessages = {
@@ -73,7 +95,7 @@
     invalid: "The Google request was invalid. Please try again.",
     denied: "Google sign-in was cancelled. You can try again any time.",
     domain: "Please use your Gmail account to continue.",
-    noaccount: "No customer account matches that Google email. Sign up with Google or contact the store.",
+    noaccount: "No customer account matches that Google email. Create an account with your name, email, and password first.",
     unavailable: "That email belongs to a staff or inactive account. Contact the store for help.",
     error: "Google sign-in is temporarily unavailable. Please try again shortly."
   };
@@ -84,10 +106,35 @@
 
   if (page === "login") {
     const form = document.querySelector("#login-form");
+    const heading = document.querySelector("#login-title");
+    const intro = document.querySelector(".auth-intro");
+    const googleFooter = document.querySelector(".auth-google-footer");
+    let passwordSetup = false;
+    let temporaryPassword = "";
+
+    function beginPasswordSetup(requireCurrentPassword) {
+      passwordSetup = true;
+      if (heading) heading.textContent = "Set your administrator password";
+      if (intro) intro.textContent = "Create a new password to secure your administrator account.";
+      if (googleFooter) googleFooter.hidden = true;
+      form.innerHTML = `
+        ${requireCurrentPassword ? '<label class="auth-field" for="setup-current"><span>CURRENT PASSWORD</span><input class="form-control auth-control" id="setup-current" type="password" autocomplete="current-password" required></label>' : ""}
+        <label class="auth-field" for="setup-password"><span>NEW PASSWORD</span><input class="form-control auth-control" id="setup-password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label class="auth-field" for="setup-confirm"><span>CONFIRM NEW PASSWORD</span><input class="form-control auth-control" id="setup-confirm" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p class="auth-intro">Use at least 8 characters, including a letter and a number.</p>
+        <button class="btn auth-submit" type="submit">SAVE PASSWORD</button>`;
+      form.querySelector("input")?.focus();
+    }
+
     Promise.resolve(window.TrippersAPI?.me?.()).then((result) => {
       if (result?.user?.role === "admin") {
-        redirect(result.user);
+        if (result.user.mustChangePassword || params.get("setup") === "1") beginPasswordSetup(true);
+        else adminHome();
         return;
+      }
+      if (params.get("setup") === "1") {
+        const errorBox = document.querySelector("[data-form-error]");
+        if (errorBox) { errorBox.textContent = "Sign in as an administrator to continue password setup."; errorBox.hidden = false; }
       }
       return customer.ready?.();
     }).then(() => {
@@ -99,6 +146,26 @@
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       setError(form, "");
+      if (passwordSetup) {
+        const password = form.querySelector("#setup-password")?.value || "";
+        const confirmation = form.querySelector("#setup-confirm")?.value || "";
+        if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+          setError(form, "Use at least 8 characters, including a letter and a number.");
+          return;
+        }
+        if (password !== confirmation) { setError(form, "The passwords do not match."); return; }
+        const currentPassword = temporaryPassword || form.querySelector("#setup-current")?.value || "";
+        const button = form.querySelector('[type="submit"]');
+        submitButton(form, true);
+        try {
+          await window.TrippersAPI.changePassword(currentPassword, password);
+          adminHome();
+        } catch (error) {
+          setError(form, error.message || "Could not save your password. Please try again.");
+          if (button) button.disabled = false;
+        }
+        return;
+      }
       if (!form.checkValidity()) {
         form.classList.add("was-validated");
         form.reportValidity();
@@ -109,9 +176,39 @@
       submitButton(form, true);
       try {
         const user = await customer.login({ identifier: data.identifier, password: data.password });
+        if (user?.role === "admin" && user.mustChangePassword) {
+          temporaryPassword = data.password;
+          beginPasswordSetup(false);
+          return;
+        }
         redirect(user);
       } catch (error) {
         setError(form, error.message || "We couldn't log you in. Please try again.");
+        submitButton(form, false);
+      }
+    });
+    const errorMessages = { forbidden: "Administrator access is required for that page." };
+    if (errorMessages[params.get("error")]) setError(form, errorMessages[params.get("error")]);
+  }
+
+  if (page === "register") {
+    const form = document.querySelector("#register-form");
+    form?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      setError(form, "");
+      if (!form.checkValidity()) {
+        form.classList.add("was-validated");
+        form.reportValidity();
+        setError(form, "Enter your full name, a valid email, and a password with at least 8 characters, including a letter and a number.");
+        return;
+      }
+      const data = values(form);
+      submitButton(form, true);
+      try {
+        const user = await customer.register({ name: data.name, email: data.email, password: data.password });
+        redirect(user);
+      } catch (error) {
+        setError(form, error.message || "We couldn't create your account. Please try again.");
         submitButton(form, false);
       }
     });

@@ -19,7 +19,7 @@ The application is organized into small server-side layers and front-end modules
    - `php backend/scripts/migrate_promotion_image.php`
    - `php backend/scripts/migrate_analytics_reports.php` (enables Reports Center event tracking)
 7. Create or repair the admin account. Set `TRIPPERS_ADMIN_NAME`, `TRIPPERS_ADMIN_EMAIL`, and `TRIPPERS_ADMIN_PASSWORD` (at least 12 characters), then run `php backend/scripts/create_admin.php`. `TRIPPERS_ADMIN_USERNAME` is optional and defaults to `admin`.
-8. Open `http://localhost/trippers%20coffee/`; the root redirects to the administrator sign-in page at `auth/login.php`. The customer storefront is at `website/index.html`.
+8. Open `http://localhost/trippers%20coffee/`; the root opens the shared sign-in page. Customers continue to the storefront after sign-in, while administrators go to the dashboard.
 
 The API health check is `http://localhost/trippers%20coffee/api/health`. A connected response confirms PHP can reach MySQL. If it fails, verify the database credentials, PDO MySQL support, and that Apache allows `.htaccess` overrides.
 
@@ -52,7 +52,7 @@ Admin bootstrap keys: `TRIPPERS_ADMIN_NAME`, `TRIPPERS_ADMIN_EMAIL`, `TRIPPERS_A
 
 ## Customer accounts
 
-Customers can create an account at `/auth/customer-register.html` with their full name, email, and password, then sign in at `/auth/customer-login.html` with email/password or Google. New accounts are active customer-only accounts and are signed in immediately after registration. Email verification and password-reset email delivery are not configured; the forgot-password page directs customers to contact the store administrator. Administrator accounts sign in with email/password at `/auth/login.php`. Staff records no longer have sign-in access; they are retained for attendance, sales, and transaction history.
+Customers can create an account at `/auth/customer-register.html` with their full name, email, and password, then sign in at `/auth/customer-login.html` with email/password or Google. New accounts are active customer-only accounts and are signed in immediately after registration. Administrators use the same sign-in form with email or username and password, then continue to the dashboard. Email verification and password-reset email delivery are not configured; the forgot-password page directs customers to contact the store administrator. Staff records no longer have sign-in access; they are retained for attendance, sales, and transaction history.
 
 To enable Google Sign-In, create an OAuth client in Google Cloud with an authorized redirect URI matching `GOOGLE_REDIRECT_URI`, then add the keys above to the private `.env` file. If it is not configured, the Google button shows a safe “not configured yet” message on the sign-in page.
 
@@ -60,8 +60,7 @@ To enable Google Sign-In, create an OAuth client in Google Cloud with an authori
 
 | Area | URL | Access |
 | --- | --- | --- |
-| Administrator sign-in | `/auth/login.php` | Public |
-| Customer sign-in | `/auth/customer-login.html` | Public |
+| Customer and administrator sign-in | `/auth/customer-login.html` | Public |
 | Customer registration (email and password) | `/auth/customer-register.html` | Public |
 | Forgot password | `/auth/forgot-password.html` | Public stub with administrator contact message |
 | Customer storefront | `/website/index.html`, `/website/menu.html`, `/website/cart.html` | Public |

@@ -29,18 +29,18 @@ if (!is_file($file)) {
 $user = current_user();
 if (!$user) {
     $next = rawurldecode((string)($_SERVER['REQUEST_URI'] ?? '/'));
-    header('Location: ' . app_url('auth/login.php') . '?next=' . rawurlencode($next), true, 302);
+    header('Location: ' . app_url('auth/customer-login.html') . '?next=' . rawurlencode($next), true, 302);
     exit;
 }
 
 if ($user['role'] !== 'admin') {
-    $target = $user['role'] === 'customer' ? 'website/index.html' : 'auth/login.php?error=forbidden';
+    $target = $user['role'] === 'customer' ? 'website/index.html' : 'auth/customer-login.html?error=forbidden';
     header('Location: ' . app_url($target), true, 302);
     exit;
 }
 
 if (!empty($user['must_change_password'])) {
-    header('Location: ' . app_url('auth/login.php') . '?setup=1', true, 302);
+    header('Location: ' . app_url('auth/customer-login.html') . '?setup=1&next=' . rawurlencode((string)($_SERVER['REQUEST_URI'] ?? '/admin/dashboard/')), true, 302);
     exit;
 }
 

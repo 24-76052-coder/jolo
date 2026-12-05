@@ -8,7 +8,7 @@ Apache, except the folders denied in `.htaccess`.
 
 | Path | Purpose |
 | --- | --- |
-| `index.php` | Root redirect to the administrator sign-in page. |
+| `index.php` | Root redirect to the shared customer and administrator sign-in page. |
 | `.htaccess` | URL rewrites and access rules (blocks `backend/`, `database/`, `vendor/`). |
 | `README.md` | Setup, configuration, and behaviour reference. |
 | `docs/` | Architecture and database notes. Not served over HTTP. |

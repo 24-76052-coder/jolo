@@ -16,7 +16,7 @@
 
   function redirectToLogin(next, error, portal) {
     const targetPortal = portal || portalFor(window.location.pathname);
-    const login = window.TrippersConfig?.portals?.[targetPortal]?.login || "/auth/login.php";
+    const login = window.TrippersConfig?.portals?.[targetPortal]?.login || "/auth/customer-login.html";
     const target = window.TrippersConfig?.route ? window.TrippersConfig.route(login) : login;
     const params = new URLSearchParams();
     if (next) params.set("next", next);
@@ -55,7 +55,7 @@
     try { await window.TrippersAPI.logout(); } catch { /* Clear the page anyway. */ }
     document.cookie = "trippers_demo_role=; path=/; max-age=0; SameSite=Lax";
     currentUser = null;
-    const login = window.TrippersConfig.portals[portal]?.login || "/auth/login.php";
+    const login = window.TrippersConfig.portals[portal]?.login || "/auth/customer-login.html";
     window.location.assign(`${window.TrippersConfig.route(login)}?loggedout=1`);
   }
 

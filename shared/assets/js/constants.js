@@ -46,7 +46,7 @@
     route: appRoute,
     activeStatuses: flow.filter((status) => !terminal.has(status)),
     portals: {
-      admin: { login: "/auth/login.php", home: "/admin/dashboard/" },
+      admin: { login: "/auth/customer-login.html", home: "/admin/dashboard/" },
       customer: { login: "/auth/customer-login.html", home: "/website/index.html" }
     },
     next(status) {

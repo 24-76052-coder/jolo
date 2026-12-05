@@ -47,7 +47,7 @@
   // ---- Public API surface used by every page ----
   window.TrippersAPI = {
     request,
-    redirectToLogin() { window.location.assign(base("/auth/login.php")); },
+    redirectToLogin() { window.location.assign(base("/auth/customer-login.html")); },
     me: () => get("/api/auth/me"),
     login: async (identifier, password, portal) => {
       const result = await post("/api/auth/login", { identifier, password, portal });

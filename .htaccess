@@ -17,6 +17,9 @@ RewriteRule ^api(?:/.*)?$ backend/api/index.php [QSA,L,NC]
 # The former staff/cashier workspace has been retired. Deny every old URL.
 RewriteRule ^(?:staff|cashier)(?:/|$) - [R=404,L,NC]
 
+# Keep bookmarked administrator sign-in URLs pointed at the shared sign-in.
+RewriteRule ^auth/login\.php$ auth/customer-login.html [R=302,L,NC]
+
 # Enforce role access on the server for every portal module. Public URLs stay
 # clean (/admin/products/) while the assets remain centralized.
 RewriteRule ^admin/([A-Za-z0-9_-]+)/?$ admin/_guard.php?page=$1 [L,QSA,NC]

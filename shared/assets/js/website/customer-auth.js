@@ -20,6 +20,7 @@
       email: user.email,
       contact: user.contact || "",
       role: user.role || "customer",
+      mustChangePassword: Boolean(user.mustChangePassword),
       createdAt: user.createdAt || "",
       avatar: user.avatar || initials(user.name)
     };
