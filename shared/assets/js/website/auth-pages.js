@@ -52,7 +52,11 @@
     return next.startsWith("website/") ? next : `website/${next}`;
   }
 
-  function redirect() {
+  function redirect(user) {
+    if (user?.role === "admin") {
+      window.location.assign(window.TrippersConfig.route("/admin/dashboard/"));
+      return;
+    }
     window.location.href = destination("index.html");
   }
 
@@ -82,7 +86,13 @@
 
   if (page === "login") {
     const form = document.querySelector("#login-form");
-    Promise.resolve(customer.ready?.()).then(() => {
+    Promise.resolve(window.TrippersAPI?.me?.()).then((result) => {
+      if (result?.user?.role === "admin") {
+        redirect(result.user);
+        return;
+      }
+      return customer.ready?.();
+    }).then(() => {
       if (customer.current()) {
         const note = document.querySelector("[data-already-signed-in]");
         if (note) note.hidden = false;
@@ -94,14 +104,14 @@
       if (!form.checkValidity()) {
         form.classList.add("was-validated");
         form.reportValidity();
-        setError(form, "Please enter a valid email and password.");
+        setError(form, "Please enter your email or username and password.");
         return;
       }
       const data = values(form);
       submitButton(form, true);
       try {
-        await customer.login({ email: data.email, password: data.password });
-        redirect();
+        const user = await customer.login({ identifier: data.identifier, password: data.password });
+        redirect(user);
       } catch (error) {
         setError(form, error.message || "We couldn't log you in. Please try again.");
         submitButton(form, false);
@@ -123,8 +133,8 @@
       const data = values(form);
       submitButton(form, true);
       try {
-        await customer.register({ name: data.name, email: data.email, password: data.password });
-        redirect();
+        const user = await customer.register({ name: data.name, email: data.email, password: data.password });
+        redirect(user);
       } catch (error) {
         setError(form, error.message || "We couldn't create your account. Please try again.");
         submitButton(form, false);

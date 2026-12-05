@@ -10,8 +10,8 @@
   <link rel="icon" href="shared/assets/images/favicon.ico" sizes="any">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <meta name="description" content="Log in to your Trippers Coffee customer account.">
-  <title>Customer Login — Trippers Coffee</title>
+  <meta name="description" content="Sign in to your Trippers Coffee account.">
+  <title>Sign In — Trippers Coffee</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
@@ -26,8 +26,8 @@
   <script src="shared/assets/js/data-store.js" defer></script>
   <script src="shared/assets/js/ui.js" defer></script>
   <script src="shared/assets/js/website/shell.js?v=admin-shell-20261204" defer></script>
-  <script src="shared/assets/js/website/customer-auth.js?v=customer-auth-cart-state-20261201" defer></script>
-  <script src="shared/assets/js/website/auth-pages.js?v=login-google-bottom-20261201" defer></script>
+  <script src="shared/assets/js/website/customer-auth.js?v=shared-role-login-20261205a" defer></script>
+  <script src="shared/assets/js/website/auth-pages.js?v=shared-role-login-20261205a" defer></script>
   <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-times-20261128">
   <link rel="stylesheet" href="shared/assets/css/website/customer-polish.css?v=menu-backg-20261201">
   <link rel="stylesheet" href="shared/assets/css/website/site-header-theme.css?v=site-header-actions-unified-20261202">
@@ -38,24 +38,24 @@
     <section class="auth-panel" aria-labelledby="login-title">
       <div class="auth-card auth-card-customer">
         <img class="auth-card-logo" src="shared/assets/images/logo.png" alt="Trippers Coffee">
-        <p class="auth-card-kicker">CUSTOMER LOGIN</p>
+        <p class="auth-card-kicker">SIGN IN</p>
         <h2 id="login-title">Welcome Back!</h2>
-        <p class="auth-intro">Sign in with your email and password, or continue with Google.</p>
+        <p class="auth-intro">Sign in with your email or username and password. Google sign-in and account creation are for customers.</p>
         <p class="auth-alert" data-form-error hidden></p>
         <p class="auth-alert success" data-form-success hidden></p>
         <p class="auth-alert" data-google-status hidden></p>
 
         <form class="auth-form" id="login-form" novalidate>
-          <label class="auth-field" for="login-email"><span>EMAIL ADDRESS</span><input class="form-control auth-control" id="login-email" name="email" type="email" autocomplete="email" placeholder="Enter your email" required></label>
+          <label class="auth-field" for="login-email"><span>EMAIL OR USERNAME</span><input class="form-control auth-control" id="login-email" name="identifier" type="text" autocomplete="username" placeholder="Enter your email or username" required></label>
           <label class="auth-field" for="login-password"><span>PASSWORD</span><span class="password-wrap"><input class="form-control auth-control" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="password-toggle" type="button" data-password-toggle="#login-password" aria-label="Show password"><i class="bi bi-eye" aria-hidden="true"></i></button></span></label>
           <div class="auth-row"><a class="auth-text-link" href="auth/forgot-password.html">Forgot Password?</a></div>
-          <button class="btn auth-submit" type="submit">LOGIN</button>
+          <button class="btn auth-submit" type="submit">SIGN IN</button>
         </form>
 
         <div class="auth-google-footer">
           <p class="auth-divider"><span>or continue with</span></p>
           <a class="btn auth-google" id="google-signin" href="api/customer/google/start?mode=login"><i class="bi bi-google" aria-hidden="true"></i> Continue with Google</a>
-          <p class="auth-signup-google">New here? <a id="google-signup" href="api/customer/google/start?mode=signup">Create an account with Google</a></p>
+          <p class="auth-signup-google">New customers? <a id="google-signup" href="api/customer/google/start?mode=signup">Create an account with Google</a></p>
         </div>
       </div>
     </section>

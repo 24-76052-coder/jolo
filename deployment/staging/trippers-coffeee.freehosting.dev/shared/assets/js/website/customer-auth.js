@@ -46,6 +46,10 @@
     return email;
   }
 
+  function requireLoginIdentifier(value) {
+    return requireText(value, "Email address or username");
+  }
+
   function requirePassword(value, label = "Password") {
     const password = String(value || "");
     if (password.length < 8) throw new Error(`${label} must be at least 8 characters.`);
@@ -55,14 +59,14 @@
 
   async function login(payload = {}) {
     const data = payload || {};
-    const email = requireEmail(data.email);
+    const identifier = requireLoginIdentifier(data.identifier || data.email);
     const password = String(data.password || "");
     if (!password) throw new Error("Enter your password.");
     const remember = Boolean(data.remember);
-    const result = await window.TrippersAPI.customerLogin(email, password, remember);
-    // Customer sign-ins are recorded server-side.
+    const result = await window.TrippersAPI.login(identifier, password, "shared");
+    // Customer sign-ins are recorded server-side; admins use the same session.
     try {
-      if (remember) localStorage.setItem("trippersRememberedEmail", email);
+      if (remember) localStorage.setItem("trippersRememberedEmail", identifier);
       else localStorage.removeItem("trippersRememberedEmail");
     } catch { /* Storage may be unavailable. */ }
     activeUser = result.user;

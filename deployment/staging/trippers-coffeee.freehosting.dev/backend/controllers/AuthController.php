@@ -26,13 +26,25 @@ final class AuthController
                 if ($user['account_status']!=='active') fail(403,'This account is deactivated. Ask an administrator for help.');
                 $role=(string)$user['role'];
                 if ($role==='cashier') fail(403,'Staff sign-in has been retired. Ask an administrator for help.');
-                if ($role==='customer') fail(403,'This account belongs to the customer storefront. Use the customer sign-in page.');
-                if ($role!=='admin') fail(403,'This account does not have an administrator workspace.');
                 $portal=strtolower(trim((string)($input['portal'] ?? '')));
-                if ($portal!=='' && $portal!=='admin') fail(403,'Use the administrator sign-in page.');
+                if ($portal==='shared') {
+                    if (!in_array($role,['admin','customer'],true)) fail(403,'This account cannot sign in here.');
+                } else {
+                    if ($portal!=='' && $portal!=='admin') fail(403,'Use the administrator sign-in page.');
+                    if ($role==='customer') fail(403,'This account belongs to the customer storefront. Use the customer sign-in page.');
+                    if ($role!=='admin') fail(403,'This account does not have an administrator workspace.');
+                }
+                $guestSessionId = $role==='customer' && $portal==='shared' ? session_id() : '';
+                $visitorId = $role==='customer' && $portal==='shared' ? (string)($_SESSION['analytics_visitor_id'] ?? '') : '';
                 set_authenticated_session($user);
                 remember_session(!empty($input['remember']));
-                $pdo->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$user['id']]); audit($user,'auth.login',$identifier,ucfirst($role).' login');
+                if ($role==='customer' && $portal==='shared') {
+                    WebsiteAnalyticsService::associateGuestSession($pdo,(int)$user['id'],$visitorId,$guestSessionId);
+                    WebsiteAnalyticsService::recordLogin($pdo,(int)$user['id'],$visitorId);
+                } else {
+                    audit($user,'auth.login',$identifier,ucfirst($role).' login');
+                }
+                $pdo->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$user['id']]);
                 $user=current_user(); respond(['user'=>public_user($user),'role'=>$role]);
     }
 
