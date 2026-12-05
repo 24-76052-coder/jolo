@@ -33,11 +33,19 @@ TRIPPERS_DB_PORT=3306
 TRIPPERS_DB_NAME=trippers_coffee_db
 TRIPPERS_DB_USER=root
 TRIPPERS_DB_PASSWORD=
+TRIPPERS_SMTP_HOST=smtp.gmail.com
+TRIPPERS_SMTP_PORT=587
+TRIPPERS_SMTP_USER=
+TRIPPERS_SMTP_PASSWORD=
+TRIPPERS_MAIL_FROM=
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GOOGLE_REDIRECT_URI=
 GOOGLE_ALLOWED_DOMAIN=gmail.com
+TRIPPERS_MAIL_FROM=noreply@example.com
 ```
+
+Password recovery sends a one-hour reset link over authenticated SMTP. Configure `TRIPPERS_SMTP_HOST`, `TRIPPERS_SMTP_PORT`, `TRIPPERS_SMTP_USER`, `TRIPPERS_SMTP_PASSWORD`, and `TRIPPERS_MAIL_FROM` in the private `.env` file. Port 587 with TLS is supported on InfinityFree; for Gmail, use an app password. Until SMTP is configured, the page tells users to contact the store administrator.
 
 Google Sign-In is optional until configured. Set `GOOGLE_CLIENT_ID` and
 `GOOGLE_CLIENT_SECRET` from a Google Cloud OAuth client. `GOOGLE_REDIRECT_URI`
@@ -62,7 +70,7 @@ To enable Google Sign-In, create an OAuth client in Google Cloud with an authori
 | --- | --- | --- |
 | Customer and administrator sign-in | `/auth/customer-login.html` | Public |
 | Customer registration (email and password) | `/auth/customer-register.html` | Public |
-| Forgot password | `/auth/forgot-password.html` | Public stub with administrator contact message |
+| Forgot password | `/auth/forgot-password.html` | Public one-hour email reset link |
 | Customer storefront | `/website/index.html`, `/website/menu.html`, `/website/cart.html` | Public |
 | Customer account, checkout, order success | `/website/account.html`, `/website/checkout.html`, `/website/order-success.html` | Customer only |
 | Admin modules | `/admin/<module>/` | Admin only |

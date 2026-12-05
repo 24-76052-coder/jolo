@@ -30,6 +30,8 @@ Keep `uploads/` writable by PHP so product and profile images can be saved. Do n
 
 Open the domain. The root page opens `/auth/customer-login.html`, the shared sign-in for customers and administrators. Use an administrator account already present in the imported database; successful administrator sign-in opens the dashboard. The project’s `backend/scripts/create_admin.php` is CLI-only; if no working administrator account is in the export, create one from a trusted PHP CLI environment after configuring `.env`, or contact the project maintainer for account recovery. Do not expose that CLI script as a public web installer.
 
+Password recovery sends a one-hour reset link over external SMTP. Add `TRIPPERS_SMTP_HOST`, `TRIPPERS_SMTP_PORT=587`, `TRIPPERS_SMTP_USER`, `TRIPPERS_SMTP_PASSWORD`, and `TRIPPERS_MAIL_FROM` to the private `.env` file. InfinityFree restricts PHP `mail()`; use an external SMTP provider. For Gmail, use an app password. The public page will show an administrator contact message until SMTP is configured.
+
 The public storefront is at `/website/`. Google sign-in and PayMongo payments remain optional and need their own provider credentials and callback configuration.
 
 ## Included files

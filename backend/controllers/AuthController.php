@@ -82,7 +82,84 @@ final class AuthController
     public static function forgot(array $ctx): void
     {
         extract($ctx, EXTR_SKIP);
-         require_write(); respond(['ok'=>true,'message'=>'Password reset delivery is not configured. Contact the store administrator.']);
+        require_write();
+        $email = strtolower(trim((string)($input['email'] ?? '')));
+        if (!valid_email($email)) fail(422, 'Enter a valid email address.');
+
+        $mailFrom = trim((string)(trippers_env('TRIPPERS_MAIL_FROM') ?? ''));
+        $smtpHost = trim((string)(trippers_env('TRIPPERS_SMTP_HOST') ?? ''));
+        $smtpUser = trim((string)(trippers_env('TRIPPERS_SMTP_USER') ?? ''));
+        $smtpPassword = (string)(trippers_env('TRIPPERS_SMTP_PASSWORD') ?? '');
+        if (!valid_email($mailFrom) || $smtpHost === '' || $smtpUser === '' || $smtpPassword === '') {
+            respond(['ok' => true, 'message' => 'Password reset email is not configured on this server yet. Please contact the store administrator.']);
+        }
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS password_reset_tokens (
+            token_hash CHAR(64) NOT NULL PRIMARY KEY,
+            user_id BIGINT UNSIGNED NOT NULL,
+            expires_at DATETIME NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_password_reset_user_created (user_id, created_at),
+            CONSTRAINT fk_password_reset_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+        $stmt = $pdo->prepare("SELECT id, full_name FROM users WHERE email=? AND account_status='active' AND role IN ('admin','customer') LIMIT 1");
+        $stmt->execute([$email]);
+        $user = $stmt->fetch();
+        $message = 'If an active account uses that email, a reset link will arrive shortly. Check your spam folder, or contact the store administrator.';
+        if (!$user) respond(['ok' => true, 'message' => $message]);
+
+        $recent = $pdo->prepare('SELECT 1 FROM password_reset_tokens WHERE user_id=? AND created_at > DATE_SUB(NOW(), INTERVAL 60 SECOND) LIMIT 1');
+        $recent->execute([$user['id']]);
+        if ($recent->fetchColumn()) respond(['ok' => true, 'message' => $message]);
+
+        $token = bin2hex(random_bytes(32));
+        $pdo->prepare('DELETE FROM password_reset_tokens WHERE user_id=?')->execute([$user['id']]);
+        $pdo->prepare('INSERT INTO password_reset_tokens (token_hash,user_id,expires_at) VALUES (?,?,DATE_ADD(NOW(), INTERVAL 1 HOUR))')
+            ->execute([hash('sha256', $token), $user['id']]);
+
+        $resetUrl = absolute_app_url('auth/forgot-password.html', ['token' => $token]);
+        $subject = 'Reset your Trippers Coffee password';
+        $body = "Hello {$user['full_name']},\n\nUse this link within one hour to reset your password:\n{$resetUrl}\n\nIf you did not request this, you can ignore this email.\n";
+        try {
+            SmtpMailer::send($mailFrom, $email, $subject, $body);
+        } catch (Throwable $error) {
+            $pdo->prepare('DELETE FROM password_reset_tokens WHERE token_hash=?')->execute([hash('sha256', $token)]);
+            error_log('Trippers password reset email could not be sent: ' . $error->getMessage());
+        }
+        respond(['ok' => true, 'message' => $message]);
+    }
+
+    public static function resetPassword(array $ctx): void
+    {
+        extract($ctx, EXTR_SKIP);
+        require_write();
+        $token = strtolower(trim((string)($input['token'] ?? '')));
+        $password = (string)($input['password'] ?? '');
+        if (!preg_match('/^[a-f0-9]{64}$/', $token)) fail(422, 'This reset link is invalid or has expired. Request a new one.');
+        if (mb_strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
+            fail(422, 'Choose a password with at least 8 characters, including a letter and a number.');
+        }
+
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare('SELECT user_id FROM password_reset_tokens WHERE token_hash=? AND expires_at>NOW() LIMIT 1 FOR UPDATE');
+            $stmt->execute([hash('sha256', $token)]);
+            $userId = $stmt->fetchColumn();
+            if (!$userId) {
+                $pdo->rollBack();
+                fail(422, 'This reset link is invalid or has expired. Request a new one.');
+            }
+            $pdo->prepare('UPDATE users SET password_hash=?,must_change_password=0 WHERE id=?')
+                ->execute([password_hash($password, PASSWORD_DEFAULT), $userId]);
+            $pdo->prepare('DELETE FROM password_reset_tokens WHERE user_id=?')->execute([$userId]);
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+        end_session();
+        respond(['ok' => true, 'message' => 'Your password was reset. Sign in with your new password.']);
     }
 
     public static function customerLogin(array $ctx): void

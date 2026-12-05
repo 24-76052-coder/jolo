@@ -20,14 +20,14 @@
   <link rel="stylesheet" href="shared/assets/css/website/customer.css">
   <link rel="stylesheet" href="shared/assets/css/website/customer-redesign.css">
   <link rel="stylesheet" href="shared/assets/css/website/premium.css">
-  <link rel="stylesheet" href="shared/assets/css/website/customer-typography.css?v=menu-background-20261201">
+  <link rel="stylesheet" href="shared/assets/css/website/customer-typography.css?v=auth-clean-background-20261205c">
   <script src="shared/assets/js/constants.js" defer></script>
     <script src="shared/assets/js/api.js" defer></script>
   <script src="shared/assets/js/data-store.js" defer></script>
   <script src="shared/assets/js/ui.js" defer></script>
   <script src="shared/assets/js/website/shell.js?v=admin-shell-20261204" defer></script>
-  <script src="shared/assets/js/website/customer-auth.js?v=shared-login-flow-20261205b" defer></script>
-  <script src="shared/assets/js/website/auth-pages.js?v=shared-login-flow-20261205b" defer></script>
+  <script src="shared/assets/js/website/customer-auth.js?v=shared-login-visible-20261205c" defer></script>
+  <script src="shared/assets/js/website/auth-pages.js?v=shared-login-visible-20261205c" defer></script>
   <link rel="stylesheet" href="shared/assets/css/typography-refresh.css?v=typography-times-20261128">
   <link rel="stylesheet" href="shared/assets/css/website/customer-polish.css?v=menu-backg-20261201">
   <link rel="stylesheet" href="shared/assets/css/website/site-header-theme.css?v=site-header-actions-unified-20261202">
@@ -44,6 +44,7 @@
         <p class="auth-alert" data-form-error hidden></p>
         <p class="auth-alert success" data-form-success hidden></p>
         <p class="auth-alert" data-google-status hidden></p>
+        <p class="auth-alert success" data-already-signed-in hidden>You’re already signed in. <a data-session-destination href="website/index.html">Continue</a>, or sign in below with another account.</p>
 
         <form class="auth-form" id="login-form" novalidate>
           <label class="auth-field" for="login-email"><span>EMAIL OR USERNAME</span><input class="form-control auth-control" id="login-email" name="identifier" type="text" autocomplete="username" placeholder="Enter your email or username" required></label>

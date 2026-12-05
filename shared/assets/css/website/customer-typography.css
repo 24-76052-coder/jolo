@@ -290,7 +290,7 @@ body[data-page] .auth-terms a {
   font-weight: 700;
 }
 
-/* Customer auth: centered espresso card over the coffee-shop background.
+/* Customer auth: centered espresso card on a clean espresso background.
    Shared by login, registration, and password help so every
    auth card has the same width, padding, alignment, and overlay. */
 body.auth-centered .auth-shell-customer {
@@ -300,10 +300,7 @@ body.auth-centered .auth-shell-customer {
   min-height: 100svh;
   place-items: center;
   padding: 18px;
-  background:
-    linear-gradient(155deg, rgba(22, 15, 11, .93), rgba(32, 21, 15, .82) 55%, rgba(22, 15, 11, .95)),
-    url("../../images/backg.png") center / cover no-repeat,
-    var(--tc-bg);
+  background: linear-gradient(155deg, #160f0b, #24170f 55%, #160f0b);
 }
 
 /* shell.js injects these around every data-shell page. On auth pages the

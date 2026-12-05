@@ -24,6 +24,7 @@ return [
     ['pattern' => '/api/auth/forgot', 'methods' => array (
   0 => 'POST',
 ), 'controller' => 'AuthController', 'method' => 'forgot', 'file' => __DIR__ . '/../actions/auth/forgot-password.php'],
+    ['pattern' => '/api/auth/reset', 'methods' => ['POST'], 'controller' => 'AuthController', 'method' => 'resetPassword', 'file' => __DIR__ . '/../actions/auth/reset-password.php'],
     ['pattern' => '/api/customer/register', 'methods' => array (
   0 => 'POST',
 ), 'controller' => 'AuthController', 'method' => 'customerRegister', 'file' => __DIR__ . '/../actions/auth/customer-register.php'],

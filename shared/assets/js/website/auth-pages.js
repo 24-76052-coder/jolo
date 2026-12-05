@@ -112,6 +112,18 @@
     let passwordSetup = false;
     let temporaryPassword = "";
 
+    function showSignedInNotice(user) {
+      const notice = document.querySelector("[data-already-signed-in]");
+      if (!notice) return;
+      const link = notice.querySelector("[data-session-destination]");
+      const admin = user?.role === "admin";
+      if (link) {
+        link.href = window.TrippersConfig.route(admin ? "/admin/dashboard/" : "/website/index.html");
+        link.textContent = admin ? "Open the administrator dashboard" : "Continue to the store";
+      }
+      notice.hidden = false;
+    }
+
     function beginPasswordSetup(requireCurrentPassword) {
       passwordSetup = true;
       if (heading) heading.textContent = "Set your administrator password";
@@ -129,7 +141,7 @@
     Promise.resolve(window.TrippersAPI?.me?.()).then((result) => {
       if (result?.user?.role === "admin") {
         if (result.user.mustChangePassword || params.get("setup") === "1") beginPasswordSetup(true);
-        else adminHome();
+        else showSignedInNotice(result.user);
         return;
       }
       if (params.get("setup") === "1") {
@@ -139,8 +151,7 @@
       return customer.ready?.();
     }).then(() => {
       if (customer.current()) {
-        const note = document.querySelector("[data-already-signed-in]");
-        if (note) note.hidden = false;
+        showSignedInNotice(customer.current());
       }
     }).catch(() => { /* Guest sign-in stays available. */ });
     form?.addEventListener("submit", async (event) => {
@@ -216,9 +227,43 @@
 
   if (page === "forgot") {
     const form = document.querySelector("#forgot-form");
+    const token = new URLSearchParams(window.location.search).get("token") || "";
+    const heading = document.querySelector("#forgot-title");
+    const intro = document.querySelector(".auth-intro");
+    const submit = form?.querySelector('[type="submit"]');
+    if (token) {
+      if (heading) heading.textContent = "Reset your password";
+      if (intro) intro.textContent = "Choose a new password for your account.";
+      form.innerHTML = `
+        <label class="auth-field" for="reset-password"><span>NEW PASSWORD</span><input class="form-control auth-control" id="reset-password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label class="auth-field" for="reset-confirm"><span>CONFIRM NEW PASSWORD</span><input class="form-control auth-control" id="reset-confirm" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button class="btn auth-submit" type="submit">RESET PASSWORD</button>`;
+    } else if (intro) {
+      intro.textContent = "Enter the email for your account. If it exists, we will send a secure reset link.";
+    }
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       setError(form, "");
+      if (token) {
+        const password = form.querySelector("#reset-password")?.value || "";
+        const confirmation = form.querySelector("#reset-confirm")?.value || "";
+        if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+          setError(form, "Use at least 8 characters, including a letter and a number.");
+          return;
+        }
+        if (password !== confirmation) { setError(form, "The passwords do not match."); return; }
+        submitButton(form, true);
+        try {
+          const result = await window.TrippersAPI.resetPassword(token, password);
+          showSuccess(form, result.message || "Your password was reset. You can sign in now.");
+          form.hidden = true;
+          window.history.replaceState({}, "", window.location.pathname);
+        } catch (error) {
+          setError(form, error.message || "This reset link is invalid or has expired. Request a new one.");
+          submitButton(form, false);
+        }
+        return;
+      }
       if (!form.checkValidity()) {
         form.classList.add("was-validated");
         form.reportValidity();
@@ -229,8 +274,11 @@
         const result = await customer.forgotPassword(values(form));
         showSuccess(form, result.message);
         setError(form, "");
+        form.reset();
+        if (submit) submit.disabled = false;
       } catch (error) {
         setError(form, error.message || "Please enter a valid email address.");
+        submitButton(form, false);
       }
     });
   }
